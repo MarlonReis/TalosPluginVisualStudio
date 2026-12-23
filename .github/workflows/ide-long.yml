@@ -4,7 +4,7 @@ name: Visual Studio extension, long checks
 # A push that changes this file starts it too, so a branch can run it before the workflow is on main.
 on:
   push:
-    paths: ['.github/workflows/ide-long.yml']
+    paths: ['.github/workflows/ide-long.yml', '.github/scripts/**']
   schedule:
     - cron: '0 4 * * 0'
   workflow_dispatch:

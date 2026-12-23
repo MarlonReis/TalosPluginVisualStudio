@@ -257,6 +257,8 @@ public sealed class AnalysisWorkspaceTests
         Assert.IsFalse((await small.ListBindingsAsync(project, Token)).IsPartial);
         FeatureResult typed = await small.AnalyzeAsync(Request(feature, Feature + new string('x', 60), 1), Token);
         Assert.AreEqual(DiagnosticCode.TooLarge, typed.Diagnostics.Single().Code);
+        Assert.AreEqual("The file is too large to analyze.", typed.Diagnostics.Single().Message);
+        Assert.AreEqual((1, 1), (typed.Diagnostics.Single().Position.Line, typed.Diagnostics.Single().Position.Column));
     }
 
     [TestMethod]

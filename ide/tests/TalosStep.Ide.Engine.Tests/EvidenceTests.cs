@@ -242,6 +242,27 @@ public sealed class EvidenceTests : IDisposable
         ];
     }
 
+    /// <summary>Every pair of short runs keeps as many common steps as possible.</summary>
+    [TestMethod]
+    public void TheLongestCommonPartIsKept()
+    {
+        int[][] runs = [.. Enumerable.Range(0, 81).Select(number => new[] { number / 27, number / 9 % 3, number / 3 % 3, number % 3 })];
+        foreach (int[] current in runs)
+        {
+            foreach (int[] passed in runs)
+            {
+                int kept = EvidenceComparer.Compare(Steps(current), Steps(passed)).Pairs.Count(pair => pair is { Current: not null, Passed: not null });
+                Assert.AreEqual(Common(current, passed), kept, $"{string.Join(' ', current)} / {string.Join(' ', passed)}");
+            }
+        }
+
+        static EvidenceStep[] Steps(int[] lines) => [.. lines.Select((line, index) => new EvidenceStep { Order = index, Line = line, State = "Passed" })];
+
+        static int Common(ReadOnlySpan<int> first, ReadOnlySpan<int> second) => first.IsEmpty || second.IsEmpty ? 0
+            : first[0] == second[0] ? 1 + Common(first[1..], second[1..])
+            : Math.Max(Common(first[1..], second), Common(first, second[1..]));
+    }
+
     [TestMethod]
     public void AnotherFileOperationOrControlIsAnotherStep()
     {

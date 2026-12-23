@@ -385,6 +385,21 @@ public sealed class TestWriterTests
         Assert.IsFalse(unknown.IsCertain);
     }
 
+    /// <summary>The cursor is above the second method, so the test goes between both.</summary>
+    [TestMethod]
+    [DataRow(9, "A New B")]
+    [DataRow(10, "A New B")]
+    [DataRow(11, "A B New")]
+    public async Task ATestIsInsertedWhereTheCursorIs(int line, string expected)
+    {
+        string path = project.Write("Two.cs", Usings + "class Two\n{\n    void A() { }\n\n    void B() { }\n}\n");
+        int above = Usings.Count(letter => letter == '\n') - 7;
+
+        string text = project.Apply((await InsertAsync(path, line + 1 + above, TestStyle.Fluent, "void New() { }")).Files.Single());
+
+        Assert.AreEqual(expected, string.Join(' ', System.Text.RegularExpressions.Regex.Matches(text, @"void (\w+)").Select(match => match.Groups[1].Value)));
+    }
+
     private static RecordedStep Step(TestCommand command, string selector, params ScreenScope[] scopes) =>
         new() { Command = command, Selector = selector, Scopes = scopes };
 

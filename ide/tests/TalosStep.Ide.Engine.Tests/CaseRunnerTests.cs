@@ -219,6 +219,7 @@ public sealed class CaseRunnerTests : IDisposable
         RunReport report = await RunAsync(false, "X-1");
 
         Assert.AreEqual((RunOutcome.Cancelled, CaseOutcome.Cancelled), (report.Outcome, report.Cases.Single().Outcome));
+        Assert.AreEqual(0, report.Cases.Single().DurationMs);
         CollectionAssert.AreEqual(new[] { "interrupt", "end", "dispose" }, starter.Last!.Calls);
     }
 
@@ -252,7 +253,7 @@ public sealed class CaseRunnerTests : IDisposable
         RunReport report = await NewRunner(longestCommand: 1).RunAsync(Order(false, "X-1", "X-2"), observer, stop.Token);
 
         Assert.AreEqual(3, starter.Commands.Count);
-        Assert.IsTrue(report.Cases.All(item => item.Outcome == CaseOutcome.Cancelled));
+        Assert.IsTrue(report.Cases.All(item => item is { Outcome: CaseOutcome.Cancelled, DurationMs: 0 }));
         Assert.AreEqual(2, report.Cases.Length);
     }
 

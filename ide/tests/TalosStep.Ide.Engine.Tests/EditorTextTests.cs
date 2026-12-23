@@ -29,6 +29,8 @@ public sealed class EditorTextTests
     [DataRow("a\nbc", -1, -5, 0, 0)]
     [DataRow("a\u2028bc", 0, 3, 1, 1)]
     [DataRow("a\n", 1, 0, 1, 0)]
+    [DataRow("a\r", 1, 0, 1, 0)]
+    [DataRow("a\n\rb", 2, 1, 2, 1)]
     [DataRow("", 0, 0, 0, 0)]
     [DataRow("\uFEFFab", 0, 0, 0, 0)]
     [DataRow("\uFEFFab", 0, 2, 0, 1)]

@@ -111,6 +111,17 @@ public sealed class RecordingBuilderTests
     }
 
     [TestMethod]
+    [DataRow("A", "Id", "A")]
+    [DataRow("", "I", "#I")]
+    [DataRow("", "", "Button")]
+    public void ADoubtNamesTheControlAsShortAsPossible(string name, string automationId, string expected)
+    {
+        builder.Add(Action(TestCommand.Click, name) with { Suggestion = null, Control = new ControlDetail { Control = Control("1", name, automationId) } });
+
+        Assert.AreEqual(expected, builder.Read(true).Doubts.Single().Control);
+    }
+
+    [TestMethod]
     public void AScrollOfAnUnknownControlIsIgnored()
     {
         builder.Add(new ScreenAction(TestCommand.Scroll, null, null) { IsByPerson = true });

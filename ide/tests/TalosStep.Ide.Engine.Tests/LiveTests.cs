@@ -61,7 +61,7 @@ public sealed class LiveTests : IDisposable
         CaseOutline outline = CaseOutline.Read(await project.ReadAsync(Token), ["o-2"], new StepMatcher(), Token).Single();
 
         Assert.AreEqual(("O-2", "open b"), (outline.CaseId, outline.Title));
-        CollectionAssert.AreEqual(new[] { "Given|the file b|3", "When|nothing knows this|4" }, outline.Steps.Select(step => $"{step.Keyword}|{step.Text}|{step.Position.Line}").ToArray());
+        CollectionAssert.AreEqual(new[] { "Given|the file b|3|1", "When|nothing knows this|4|1" }, outline.Steps.Select(step => $"{step.Keyword}|{step.Text}|{step.Position.Line}|{step.Position.Column}").ToArray());
         Assert.IsNull(outline.Steps[1].Definition);
         Assert.IsTrue(outline.Steps[0].Definition is null || outline.Steps[0].Definition!.Path == code);
     }
@@ -184,6 +184,7 @@ public sealed class LiveTests : IDisposable
 
         LiveCase ended = (await board.WaitAsync(0, Token)).Live.Single();
         session.Receive(Started(1, 1) with { Attempt = new LiveAttempt("other", "A-1", 9) });
+        session.Receive(Event(1, LiveEventKind.AttemptStarted) with { Attempt = new LiveAttempt("other", "A-1", 9) });
         Assert.AreSame(ended, (await board.WaitAsync(0, Token)).Live.Single());
         RunBoard both = new();
         both.Set(new LiveCase { RunId = "r", CaseId = "1", Title = "" });
@@ -195,6 +196,36 @@ public sealed class LiveTests : IDisposable
         small.Set(new LiveCase { RunId = "r", CaseId = "2", Title = "" });
         small.Set(new LiveCase { RunId = "s", CaseId = "2", Title = "" });
         Assert.AreEqual("s", (await small.WaitAsync(0, Token)).Live.Single().RunId);
+    }
+
+    [TestMethod]
+    public async Task ARunAtTheLimitShowsEveryCase()
+    {
+        CaseOutline[] all = [.. Enumerable.Range(0, LiveSession.MostWaiting).Select(index => Outline(1) with { CaseId = "A-" + index })];
+        await using LiveSession session = new("r", [.. all], board);
+        LiveCase last = (await board.WaitAsync(0, Token)).Live[^1];
+        Assert.AreEqual((all[^1].CaseId, LiveView.Waiting), (last.CaseId, last.View));
+
+        session.Finish(all.Select(item => new CaseRun(item.CaseId, CaseOutcome.Passed, 0)));
+
+        Assert.IsTrue((await board.WaitAsync(0, Token)).Live.All(item => item.IsFinished));
+    }
+
+    [TestMethod]
+    public async Task AnEventCanArriveInParts()
+    {
+        await using LiveSession session = new("r", [Outline(2)], board);
+        using NamedPipeClientStream pipe = await ConnectAsync(session);
+        byte[] bytes = [.. new[] { Started(1, 1), Finished(2, 1), Started(3, 2) }.SelectMany(item =>
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(item, System.Text.Json.JsonSerializerOptions.Web).Append((byte)'\n'))];
+        int first = Array.IndexOf(bytes, (byte)'\n') + 9;
+
+        await pipe.WriteAsync(bytes.AsMemory(0, first), Token);
+        await CaseAsync(item => item.Steps[0].State == LiveState.Running);
+        await pipe.WriteAsync(bytes.AsMemory(first), Token);
+
+        LiveCase end = await CaseAsync(item => item.Steps[1].State == LiveState.Running);
+        Assert.AreEqual(LiveState.Passed, end.Steps[0].State);
     }
 
     [TestMethod]
@@ -305,6 +336,8 @@ public sealed class LiveTests : IDisposable
         Assert.IsNull(EvidenceReader.Read(folder.Root, "A-1", null));
         WriteEvidence(1, Outcome.Passed);
         Assert.IsNotNull(EvidenceReader.Read(folder.Root, "a-1", null));
+        long[] numbers = [.. EvidenceReader.Read(folder.Root, "A-1", null)!.Value.Select(item => (long)item.Sequence)];
+        CollectionAssert.AreEqual(Enumerable.Range(1, 7).Select(number => (long)number).ToArray(), numbers);
         Assert.IsNotNull(EvidenceReader.Read(folder.Root, "A-1", Attempt));
         Assert.IsNull(EvidenceReader.Read(folder.Root, "A-1", Attempt with { Number = 2 }));
         Assert.IsNull(EvidenceReader.Read(folder.Root, "A-2", null));
@@ -318,6 +351,8 @@ public sealed class LiveTests : IDisposable
         Assert.IsNull(EvidenceReader.Read(folder.Root, "A-1", null));
         folder.Write("steps.jsonl", "");
         folder.Write("manifest.json", """{"attempt":{"runId":"r","caseId":"A-1","number":1},"status":"Passed"}""");
+        Assert.AreEqual(2, EvidenceReader.Read(folder.Root, "A-1", null)!.Value.Length);
+        File.WriteAllText(folder.PathOf("steps.jsonl"), new string('\n', 16 * 1024 * 1024));
         Assert.AreEqual(2, EvidenceReader.Read(folder.Root, "A-1", null)!.Value.Length);
         using (FileStream large = new(folder.PathOf("steps.jsonl"), FileMode.Create))
         {

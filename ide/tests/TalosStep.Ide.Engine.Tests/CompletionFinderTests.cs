@@ -232,6 +232,7 @@ public sealed class CompletionFinderTests
 
     [TestMethod]
     [DataRow("Feature: F\nScenario Outline: <\u2588\nGiven a\nExamples:\n| v |", "v")]
+    [DataRow("Feature: F\nScenario Outline: s\nGiven a\n| t |\nWhen <\u2588\nExamples:\n| v |", "v")]
     [DataRow("Feature: F\nScenario: s\nGiven <\u2588\nScenario Outline: t\nExamples:\n| v |", "")]
     [DataRow("Feature: F\nScenario Outline: s\nGiven <\u2588\nExamples:\n| v", "")]
     public async Task ColumnsBelongToTheirOutline(string marked, string expected) =>

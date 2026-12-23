@@ -143,6 +143,26 @@ public sealed class SettingsTests
     }
 
     [TestMethod]
+    public async Task AReadableVariableAndCodeWithoutAConstantHaveNoProblem()
+    {
+        project.Write("talosstep.json", """{ "pollMs": 201 }""");
+        variables["TALOSSTEP_OPEN_TIMEOUT_MS"] = "20";
+        project.Write("Suite.cs", """
+            using System;
+            using TalosStep;
+            class S
+            {
+                Suite A() => Talos.Configure().PollEvery(TimeSpan.FromMilliseconds(Environment.TickCount)).Build();
+            }
+            """);
+
+        SettingsResult result = await ReadAsync();
+
+        Assert.AreEqual((SettingOrigin.Variable, SettingProblem.None), (Find(result, "openTimeoutMs").Origin, Find(result, "openTimeoutMs").Problem));
+        Assert.AreEqual((SettingOrigin.SetInCode, SettingProblem.None), (Find(result, "pollMs").Origin, Find(result, "pollMs").Problem));
+    }
+
+    [TestMethod]
     public async Task EachWrongValueIsShownWithItsOwnReason()
     {
         project.Write("talosstep.json", """{ "stepTimeoutMs": "x", "pollMs": 201, "video": 1, "mainWindow": " ", "application": "app.exe", "other": [1, {"a": 2}], "framesPerSecond": 0 }""");

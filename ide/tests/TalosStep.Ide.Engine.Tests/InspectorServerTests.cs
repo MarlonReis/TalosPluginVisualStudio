@@ -66,7 +66,7 @@ public sealed class InspectorServerTests
         PictureResult picture = await SendAsync<PictureResult>(ProtocolInfo.PictureMethod, new PictureRequest("w", "a1", ["Salary"]));
         FrameResult frame = await SendAsync<FrameResult>(ProtocolInfo.FrameMethod, new FrameRequest("/x.mp4", 7));
         DifferenceResult difference = await SendAsync<DifferenceResult>(ProtocolInfo.DifferenceMethod, new DifferenceRequest([1], [2]));
-        await SendAsync<bool>(ProtocolInfo.HighlightMethod, new HighlightRequest("w", ["a1", "c1"]));
+        Assert.IsTrue(await SendAsync<bool>(ProtocolInfo.HighlightMethod, new HighlightRequest("w", ["a1", "c1"])));
 
         Assert.AreEqual("Registration", windows.Windows.Single().Title);
         Assert.AreEqual("w", children.Controls.Single().Id);
