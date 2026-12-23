@@ -32,8 +32,8 @@ internal sealed class VideoReader : IVideoReader, IDisposable
         {
             StorageFile file = await StorageFile.GetFileFromPathAsync(request.VideoPath).AsTask(cancellationToken).ConfigureAwait(false);
             composition.Clips.Add(await MediaClip.CreateFromFileAsync(file).AsTask(cancellationToken).ConfigureAwait(false));
-            TimeSpan last = composition.Duration > _beforeEnd ? composition.Duration - _beforeEnd : TimeSpan.Zero;
-            TimeSpan wanted = TimeSpan.FromMilliseconds(Math.Clamp(request.OffsetMs, 0, last.TotalMilliseconds));
+            double last = Math.Max(0, (composition.Duration - _beforeEnd).TotalMilliseconds);
+            TimeSpan wanted = TimeSpan.FromMilliseconds(Math.Clamp(request.OffsetMs, 0, last));
             using Windows.Graphics.Imaging.ImageStream image = await composition
                 .GetThumbnailAsync(wanted, Width, Height, VideoFramePrecision.NearestFrame).AsTask(cancellationToken).ConfigureAwait(false);
             using Stream source = image.AsStreamForRead();

@@ -82,15 +82,9 @@ internal static class ElementReader
     public static bool IsReadOnly(AutomationElement element) => element.GetCachedPropertyValue(ValuePattern.IsReadOnlyProperty) is true;
 
     /// <summary>Returns an empty area for a control that is not on the screen.</summary>
-    public static Rectangle AreaOf(AutomationElement element) => AreaOf(element.Current);
-
-    /// <inheritdoc cref="AreaOf(AutomationElement)"/>
-    public static Rectangle AreaOf(AutomationElement.AutomationElementInformation facts)
-    {
-        System.Windows.Rect area = facts.BoundingRectangle;
-        return area.IsEmpty || double.IsInfinity(area.Width) ? Rectangle.Empty
-            : Rectangle.FromLTRB((int)Math.Floor(area.Left), (int)Math.Floor(area.Top), (int)Math.Ceiling(area.Right), (int)Math.Ceiling(area.Bottom));
-    }
+    public static Rectangle AreaOf(System.Windows.Rect area) => area.IsEmpty
+        ? Rectangle.Empty
+        : Rectangle.FromLTRB((int)Math.Floor(area.Left), (int)Math.Floor(area.Top), (int)Math.Ceiling(area.Right), (int)Math.Ceiling(area.Bottom));
 
     /// <summary>What contains the control, from the direct parent to the window.</summary>
     public static IEnumerable<AutomationElement> ParentsOf(AutomationElement element, CacheRequest request)
@@ -103,5 +97,5 @@ internal static class ElementReader
     }
 
     /// <summary>The name of a text control can be a whole document.</summary>
-    private static string Shorten(string? text) => text is null ? string.Empty : text.Length <= MostText ? text : text[..MostText];
+    internal static string Shorten(string? text) => text is null ? string.Empty : text.Length <= MostText ? text : text[..MostText];
 }

@@ -7,6 +7,7 @@
   "TalosStep.VisualStudio": "measured",
   "TalosStep.VisualStudio.InProc": "measured",
   "TalosStep.Ide.Engine.Tests": "test",
+  "TalosStep.Ide.Inspector.TestApp": "test",
   "TalosStep.Ide.Inspector.Tests": "test",
   "TalosStep.VisualStudio.InProc.Tests": "test",
   "TalosStep.VisualStudio.Tests": "test"

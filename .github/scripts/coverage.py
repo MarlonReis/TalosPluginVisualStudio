@@ -23,6 +23,8 @@ def main(folder, root, badges):
         modules = [name for name, kind in json.load(file).items() if kind in ("production", "measured")]
     lines, tests = read(folder, modules)
     totals, report, gaps = [0, 0, 0, 0], [], collections.defaultdict(list)
+    generated = {key: found for key, found in lines.items() if key[1].endswith(".g.cs")}
+    lines = {key: found for key, found in lines.items() if key not in generated}
     for module in modules:
         counts = [0, 0, 0, 0]
         for (name, file, number), found in sorted(lines.items()):
@@ -30,8 +32,8 @@ def main(folder, root, badges):
                 continue
             covered, total = max(item["covered"] for item in found), max(item["total"] for item in found)
             # The answer never changes on one system, so a run on Windows takes one side and a run outside of it takes the other one.
-            if total == 2 and SYSTEM in line_of(root, module, file, number):
-                covered = max(covered, len({item["windows"] for item in found if item["hits"]}))
+            if covered < total and SYSTEM in line_of(root, module, file, number) and len({item["windows"] for item in found if item["hits"]}) == 2:
+                covered += 1
             is_hit = any(item["hits"] for item in found)
             counts = [counts[0] + is_hit, counts[1] + 1, counts[2] + covered, counts[3] + total]
             if not is_hit or covered < total:
@@ -39,7 +41,10 @@ def main(folder, root, badges):
         totals = [old + new for old, new in zip(totals, counts)]
         report.append(f"{module}: " + (text_of(counts) if counts[1] else "Pending, no report"))
     is_complete = all(any(key[0] == module for key in lines) for module in modules)
-    annotate.show("notice", "Coverage of all systems", [*report, f"Total: {text_of(totals)}"])
+    annotate.show("notice", "Coverage of all systems", [
+        *report, f"Total: {text_of(totals)}",
+        f"Not in the total, because the compiler generates it: lines {sum(any(item['hits'] for item in found) for found in generated.values())}/{len(generated)}",
+    ])
     annotate.show("warning", "Lines that no system reaches", [f"{name}: " + ", ".join(numbers) for name, numbers in gaps.items()], 3400)
 
     outcomes = {name: "Failed" if "Failed" in found else "Passed" if "Passed" in found else "Skipped" for name, found in tests.items()}

@@ -1,8 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Automation;
@@ -28,6 +28,9 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
     private OutlineForm? notice;
     private System.Windows.Forms.Timer? timer;
     private int isLearning;
+
+    // Where each control was in the last snapshot. A click can close its dialog, and then the event has no place any more.
+    private readonly ConcurrentDictionary<string, Rectangle> places = [];
     private int isDisposed;
 
     /// <summary>Runs on the thread of the worker.</summary>
@@ -61,8 +64,8 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         recorder.Stop();
         overlay.Post(() =>
         {
-            timer?.Dispose();
-            notice?.Dispose();
+            timer!.Dispose();
+            notice!.Dispose();
         });
         _ = Task.Run(() =>
         {
@@ -89,15 +92,11 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         {
             // The recording ends with the application. What was recorded stays.
             Dispose();
+            return;
         }
-        else if (!Desktop.IsIconic(window) && NativeMethods.GetWindowRect(window, out NativeMethods.Bounds bounds))
-        {
-            notice!.Surround(Rectangle.FromLTRB(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom));
-        }
-        else
-        {
-            notice!.Hide();
-        }
+
+        NativeMethods.GetWindowRect(window, out NativeMethods.Bounds bounds);
+        notice!.Surround(Desktop.IsIconic(window) ? Rectangle.Empty : bounds.ToRectangle());
     }
 
     /// <summary>One request reads the whole tree, with the dialogs, because UI Automation keeps them under their owner.</summary>
@@ -109,6 +108,7 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         {
             AutomationElementCollection children = next.Element.CachedChildren;
             ScreenControl control = ElementReader.Describe(next.Element, children.Count > 0);
+            places[control.Id] = ElementReader.AreaOf(next.Element.Cached.BoundingRectangle);
             nint own = next.Element.Cached.NativeWindowHandle;
             nodes.Add(new ScreenNode(
                 control,
@@ -161,9 +161,12 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         }
     });
 
-    private void OnOpened(object sender, AutomationEventArgs e) => Handle(sender, _ => recorder.Learn(TakeSnapshot()));
+    private void OnOpened(object sender, AutomationEventArgs e) => LearnSoon();
 
-    private void OnStructureChanged(object sender, StructureChangedEventArgs e)
+    private void OnStructureChanged(object sender, StructureChangedEventArgs e) => LearnSoon();
+
+    /// <summary>The thread of the events does not wait for the snapshot, because a late event looks like the work of the application.</summary>
+    private void LearnSoon()
     {
         if (Interlocked.Exchange(ref isLearning, 1) == 0)
         {
@@ -176,20 +179,15 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
     {
         await Task.Delay(LearnDelay).ConfigureAwait(false);
         Volatile.Write(ref isLearning, 0);
-        try
-        {
-            await worker.InvokeAsync(
-                () =>
-                {
-                    recorder.Learn(TakeSnapshot());
-                    return true;
-                },
-                CancellationToken.None).ConfigureAwait(false);
-        }
-        catch (Exception exception) when (IsExpected(exception))
-        {
-            // The window changed again or closed. Another event follows, or the recording ends.
-        }
+
+        // Without an answer, the window changed again or closed. Another event follows, or the recording ends.
+        await worker.InvokeAsync(() => Answers.OrGone(Learn, false), CancellationToken.None).ConfigureAwait(false);
+    }
+
+    private bool Learn()
+    {
+        recorder.Learn(TakeSnapshot());
+        return true;
     }
 
     private void ReportClick(AutomationElement button, bool isInvoked)
@@ -207,11 +205,12 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
     private void Report(TestCommand command, AutomationElement target, AutomationElement touched, string? argument)
     {
         TimeSpan sinceInput = NativeMethods.SinceInput();
-        bool isTouched = IsTouched(touched.Cached) || (target != touched && IsTouched(target.Current));
         string id = target == touched ? ElementReader.CachedIdOf(target) : ElementReader.IdOf(target);
+        bool isTouched = IsTouched(touched.Cached) || IsUnderPointer(places.GetValueOrDefault(ElementReader.CachedIdOf(touched)))
+            || (target != touched && IsTouched(target.Current));
         if (!recorder.Knows(id))
         {
-            recorder.Learn(TakeSnapshot());
+            Learn();
         }
 
         recorder.Add(new ScreenEvent(command, id, argument, sinceInput, isTouched));
@@ -219,22 +218,20 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
 
     /// <summary>The user acts on the control that has the focus or that is under the pointer.</summary>
     private static bool IsTouched(AutomationElement.AutomationElementInformation facts) =>
-        facts.HasKeyboardFocus
-        || (NativeMethods.GetCursorPos(out NativeMethods.Position position) && ElementReader.AreaOf(facts).Contains(position.X, position.Y));
+        facts.HasKeyboardFocus || IsUnderPointer(ElementReader.AreaOf(facts.BoundingRectangle));
 
-    private static bool IsExpected(Exception exception) =>
-        exception is ElementNotAvailableException or COMException or InvalidOperationException or ArgumentException;
+    private static bool IsUnderPointer(Rectangle area)
+    {
+        NativeMethods.Position position = NativeMethods.Pointer();
+        return area.Contains(position.X, position.Y);
+    }
 
     /// <summary>An exception in a handler would end the process, and with it the recording.</summary>
-    private static void Handle(object sender, Action<AutomationElement> action)
-    {
-        try
+    private static void Handle(object sender, Action<AutomationElement> action) => Answers.OrGone(
+        () =>
         {
             action((AutomationElement)sender);
-        }
-        catch (Exception exception) when (IsExpected(exception))
-        {
-            // The control closed before it could be read.
-        }
-    }
+            return true;
+        },
+        false);
 }

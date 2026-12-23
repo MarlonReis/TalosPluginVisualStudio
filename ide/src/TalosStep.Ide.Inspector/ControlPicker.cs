@@ -63,7 +63,7 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
         timer.Start();
     }
 
-    private nint OnMouse(int code, nint message, nint data)
+    internal nint OnMouse(int code, nint message, nint data)
     {
         if (code >= 0 && message == NativeMethods.LeftButtonDown && current is { } element && IsOverWindow())
         {
@@ -82,7 +82,7 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
         return NativeMethods.CallNextHookEx(mouse, code, message, data);
     }
 
-    private nint OnKey(int code, nint message, nint data)
+    internal nint OnKey(int code, nint message, nint data)
     {
         if (code >= 0 && message == NativeMethods.KeyDown && Marshal.ReadInt32(data) == NativeMethods.EscapeKey)
         {
@@ -95,13 +95,8 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
 
     private bool IsOverWindow()
     {
-        if (!NativeMethods.GetCursorPos(out NativeMethods.Position position))
-        {
-            return false;
-        }
-
-        nint under = NativeMethods.GetAncestor(NativeMethods.WindowFromPoint(position), NativeMethods.RootAncestor);
-        return under == window || (under != 0 && Desktop.GetWindow(under, NativeMethods.OwnerRelation) == window);
+        nint under = NativeMethods.GetAncestor(NativeMethods.WindowFromPoint(NativeMethods.Pointer()), NativeMethods.RootAncestor);
+        return under == window || Desktop.GetWindow(under, NativeMethods.OwnerRelation) == window;
     }
 
     /// <summary>Asks one question at a time. A slow application only makes the outline late.</summary>
@@ -112,34 +107,27 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
             return;
         }
 
-        try
+        // Without an answer, the control under the pointer closed. The next tick asks again.
+        (AutomationElement? element, Rectangle area) = await worker.InvokeAsync(
+            () => Answers.OrGone(ReadPointer, (null, Rectangle.Empty)), CancellationToken.None).ConfigureAwait(false);
+        if (!result.Task.IsCompleted)
         {
-            (AutomationElement? element, Rectangle area) = await worker.InvokeAsync(
-                (AutomationElement?, Rectangle) () =>
-                {
-                    if (!IsOverWindow() || !NativeMethods.GetCursorPos(out NativeMethods.Position position))
-                    {
-                        return (null, Rectangle.Empty);
-                    }
+            current = element;
+            overlay.Show([area]);
+        }
 
-                    AutomationElement found = AutomationElement.FromPoint(new System.Windows.Point(position.X, position.Y));
-                    return (found, ElementReader.AreaOf(found));
-                },
-                CancellationToken.None).ConfigureAwait(false);
-            if (!result.Task.IsCompleted)
-            {
-                current = element;
-                overlay.Show(element is null ? [] : [area]);
-            }
-        }
-        catch (Exception exception) when (exception is ElementNotAvailableException or COMException or InvalidOperationException or ArgumentException)
+        Volatile.Write(ref isReading, 0);
+    }
+
+    private (AutomationElement? Element, Rectangle Area) ReadPointer()
+    {
+        if (!IsOverWindow())
         {
-            // The control under the pointer closed. The next tick asks again.
-            current = null;
+            return (null, Rectangle.Empty);
         }
-        finally
-        {
-            Volatile.Write(ref isReading, 0);
-        }
+
+        NativeMethods.Position position = NativeMethods.Pointer();
+        AutomationElement found = AutomationElement.FromPoint(new System.Windows.Point(position.X, position.Y));
+        return (found, ElementReader.AreaOf(found.Current.BoundingRectangle));
     }
 }

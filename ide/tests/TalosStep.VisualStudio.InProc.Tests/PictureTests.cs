@@ -73,7 +73,11 @@ public sealed class PictureTests : StudioTest
                     Assert.AreEqual(expected, zoom.ScaleX, 0.0001, key.ToString());
                 }
 
-                Assert.IsFalse(Press(Key.A));
+                foreach (Key other in new[] { Key.Up, Key.A, Key.NumPad1, Key.Separator, Key.F1, Key.OemComma, Key.OemPeriod })
+                {
+                    Assert.IsFalse(Press(other), other.ToString());
+                }
+
                 for (int count = 0; count < 20; count++)
                 {
                     Turn(120);
@@ -107,7 +111,8 @@ public sealed class PictureTests : StudioTest
     [TestMethod]
     public async Task AClosedWindowKeepsNoPicture()
     {
-        SetExtensionContext(new ServiceCollection().BuildServiceProvider(), new BridgeTests.Broker());
+        BridgeTests.Broker broker = new();
+        SetExtensionContext(new ServiceCollection().AddSingleton(BridgeTests.CreateExtensibility(broker)).BuildServiceProvider(), broker);
         PictureWindow window = new();
         Assert.AreEqual("TalosStep", window.Title);
         Assert.AreEqual(ToolWindowPlacement.DocumentWell, window.ToolWindowConfiguration.Placement);

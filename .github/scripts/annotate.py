@@ -2,6 +2,7 @@
 
 annotate.py tests <folder>      the failed tests of every .trx file, the coverage gaps and the measurements
 annotate.py build <log>         the errors of a build
+annotate.py gaps <folder>       the lines of the inspector and of the part inside Visual Studio that no test of this run reached
 annotate.py end <log>           the last lines of a program, which say where it stopped
 """
 import glob
@@ -47,10 +48,12 @@ def tests(folder):
             modules = json.load(file)["modules"]
         show("notice", "Coverage", [f"{item['module']}: {item['status']}, lines {item['coveredLines']}/{item['lines']}, branches {item['coveredBranches']}/{item['branches']}" for item in modules])
         show("error", "Coverage gaps", [json.dumps(gap) for item in modules if item["isGated"] for gap in item["gaps"]])
-
-
         measured = {item["module"] for item in modules if not item["isGated"]}
         show("warning", "Lines without a test", uncovered(folder, measured))
+
+
+def gaps(folder):
+    show("warning", "Lines without a test", uncovered(folder, {"TalosStep.Ide.Inspector", "TalosStep.VisualStudio.InProc"}))
 
 
 def uncovered(folder, modules):
@@ -69,10 +72,12 @@ def uncovered(folder, modules):
                     old = lines.setdefault((name, file), {}).get(int(line.get("number")), (0, 0, 0))
                     lines[name, file][int(line.get("number"))] = (max(old[0], int(line.get("hits"))), max(old[1], covered), max(old[2], total))
     texts = []
+    # What the compiler generates is not our code. The report of all systems counts it apart.
+    lines = {key: found for key, found in lines.items() if not key[1].endswith(".g.cs")}
     for (name, file), found in sorted(lines.items()):
-        gaps = [f"{number}" if not hits else f"{number} ({covered}/{total})" for number, (hits, covered, total) in sorted(found.items()) if not hits or covered < total]
-        if gaps:
-            texts.append(f"{name} {file}: " + ", ".join(gaps))
+        missing = [f"{number}" if not hits else f"{number} ({covered}/{total})" for number, (hits, covered, total) in sorted(found.items()) if not hits or covered < total]
+        if missing:
+            texts.append(f"{name} {file}: " + ", ".join(missing))
     return texts
 
 
@@ -87,4 +92,4 @@ def end(path):
 
 
 if __name__ == "__main__":
-    {"tests": tests, "build": build, "end": end}[sys.argv[1]](sys.argv[2])
+    {"tests": tests, "build": build, "end": end, "gaps": gaps}[sys.argv[1]](sys.argv[2])

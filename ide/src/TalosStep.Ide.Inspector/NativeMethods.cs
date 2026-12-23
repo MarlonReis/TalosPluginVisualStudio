@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Runtime.InteropServices;
 
 namespace TalosStep.Ide.Inspector;
@@ -46,10 +47,6 @@ internal static partial class NativeMethods
     public static partial bool GetWindowRect(nint window, out Bounds bounds);
 
     [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static partial bool GetCursorPos(out Position position);
-
-    [LibraryImport("user32.dll")]
     public static partial nint WindowFromPoint(Position position);
 
     [LibraryImport("user32.dll")]
@@ -76,44 +73,37 @@ internal static partial class NativeMethods
     {
         LastInput input = new() { Size = (uint)Marshal.SizeOf<LastInput>() };
 
-        // Both counters wrap around after 49 days, and so does the difference.
-        return GetLastInputInfo(ref input) ? TimeSpan.FromMilliseconds(unchecked((uint)Environment.TickCount - input.Time)) : TimeSpan.MaxValue;
+        // Without an answer the time is the one since the start of Windows. Both counters wrap around after 49 days, and so does the difference.
+        GetLastInputInfo(ref input);
+        return TimeSpan.FromMilliseconds(unchecked((uint)Environment.TickCount - input.Time));
     }
 
     /// <summary>Returns null when Windows does not let this process ask.</summary>
     public static bool? IsElevated(int processId)
     {
+        // A refused call gives 0, and the next one refuses that, so one check is enough.
         nint process = OpenProcess(QueryLimitedInformation, false, processId);
-        if (process == 0)
-        {
-            return null;
-        }
+        OpenProcessToken(process, TokenQuery, out nint token);
+        bool isKnown = GetTokenInformation(token, TokenElevation, out int elevation, sizeof(int), out _);
+        CloseHandle(token);
+        CloseHandle(process);
+        return isKnown ? elevation != 0 : null;
+    }
 
-        try
-        {
-            if (!OpenProcessToken(process, TokenQuery, out nint token))
-            {
-                return null;
-            }
-
-            try
-            {
-                return GetTokenInformation(token, TokenElevation, out int elevation, sizeof(int), out _) ? elevation != 0 : null;
-            }
-            finally
-            {
-                CloseHandle(token);
-            }
-        }
-        finally
-        {
-            CloseHandle(process);
-        }
+    /// <summary>Where the pointer is. The corner of the screen when Windows does not say it, for example while the desktop is locked.</summary>
+    public static Position Pointer()
+    {
+        GetCursorPos(out Position position);
+        return position;
     }
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetLastInputInfo(ref LastInput input);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetCursorPos(out Position position);
 
     [LibraryImport("kernel32.dll")]
     private static partial nint OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, int processId);
@@ -137,6 +127,8 @@ internal static partial class NativeMethods
         public int Top;
         public int Right;
         public int Bottom;
+
+        public readonly Rectangle ToRectangle() => Rectangle.FromLTRB(Left, Top, Right, Bottom);
     }
 
     [StructLayout(LayoutKind.Sequential)]

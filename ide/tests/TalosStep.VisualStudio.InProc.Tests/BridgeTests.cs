@@ -102,7 +102,7 @@ public sealed class BridgeTests : StudioTest
     public async Task APictureOpensItsWindow()
     {
         Broker broker = new();
-        PictureBridge bridge = new(new VisualStudioExtensibility(broker, new ServiceCollection().BuildServiceProvider(), Stub.Of<IStringResourceDictionary>((_, _) => null)));
+        PictureBridge bridge = new(CreateExtensibility(broker));
         await bridge.ShowAsync("title", "description", [1, 2], Token);
 
         Assert.AreEqual("title", PictureBoard.Current!.Value.Title);
@@ -184,6 +184,9 @@ public sealed class BridgeTests : StudioTest
         Debugger3 debugger = Stub.Of<Debugger3>((name, _) => name == "get_LocalProcesses" ? all : null);
         Services.AddService(typeof(EnvDTE.DTE), Stub.Of<DTE2>((name, _) => name == "get_Debugger" ? debugger : null));
     }
+
+    internal static VisualStudioExtensibility CreateExtensibility(IServiceBroker broker) => new(
+        broker, new ServiceCollection().AddSingleton(new TraceSource("test")).BuildServiceProvider(), Stub.Of<IStringResourceDictionary>((_, _) => null));
 
     /// <summary>Visual Studio, which only opens windows.</summary>
     internal sealed class Broker : IServiceBroker

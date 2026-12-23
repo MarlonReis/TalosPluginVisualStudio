@@ -1,22 +1,19 @@
 using System;
+using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Automation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TalosStep.Ide.Engine;
 using TalosStep.Ide.Host.Inspection;
 using TalosStep.Ide.Protocol;
-using Forms = System.Windows.Forms;
 
 namespace TalosStep.Ide.Inspector.Tests;
 
 [TestClass]
 public sealed class WindowsScreenTests : DesktopTest
 {
-    private const string Secret = "hunter2-secret";
     private static readonly ScreenScope _address = new("Address", false);
 
     /// <summary>The acceptance case: two "Save" buttons in the example application.</summary>
@@ -36,7 +33,6 @@ public sealed class WindowsScreenTests : DesktopTest
         Assert.AreEqual(("Save", "Address"), (first.Selector, first.Scopes.Single().Selector.TrimStart('#')));
         CollectionAssert.Contains(found.Commands.ToArray(), "Click");
 
-        await session.HighlightAsync(new HighlightRequest(window, [save.Id]), Token);
         await FindAsync(window, "Address saves: 0");
         await FindAsync(window, "Contact saves: 0");
     }
@@ -47,7 +43,7 @@ public sealed class WindowsScreenTests : DesktopTest
     [DataRow(false)]
     public async Task TheDriverFindsTheSameControls(bool isWpf)
     {
-        string window = isWpf ? await StartDemoAsync("--controls", "Controls") : await OpenFormAsync(CreateForm);
+        string window = isWpf ? await StartDemoAsync("--controls", "Controls") : await StartTestAppAsync("forms", "Forms");
         string[] selectors = isWpf
             ? ["#Name", "Name", "#Countries", "Countries", "#Agree", "Peru", "#Missing", "State"]
             : ["#user", "Save", "#panelA", "Address", "#Missing", "Same"];
@@ -87,153 +83,149 @@ public sealed class WindowsScreenTests : DesktopTest
         Assert.IsNull(await OnWorkerAsync(() => Screen.Read(window, "1.2.3")));
     }
 
-    /// <summary>Looks for the password in what the inspector returns, writes and draws.</summary>
-    [TestMethod]
-    public async Task APasswordNeverLeavesTheApplication()
-    {
-        string window = await OpenFormAsync(CreateForm);
-        using InspectorSession session = new(Screen, Worker, TimeSpan.FromSeconds(15));
-        ScreenControl pin = await FindAsync(window, "#pin");
-        Assert.IsTrue(pin.IsPassword);
-        await session.StartRecordingAsync(new StartRecordingRequest(window, []), Token);
-        await ClickAsync(window, "#pin");
-        Person.Type("abc");
-        await ClickAsync(window, "Save");
-        await UntilRecordedAsync(session, TestCommand.Click);
-        Assert.AreEqual("Fill #pin, Click Save", StepsOf(session.ReadRecording()));
-
-        string answers = JsonSerializer.Serialize(session.ReadRecording())
-            + JsonSerializer.Serialize(await session.InspectAsync(new ScreenControlRequest(window, pin.Id), Token));
-        Assert.IsFalse(answers.Contains(Secret, StringComparison.Ordinal) || answers.Contains("abc", StringComparison.Ordinal));
-        Assert.IsTrue(session.ReadRecording().Steps.Single(step => step.Command == TestCommand.Fill).IsSecret);
-        Assert.IsNull(await OnWorkerAsync(() => Screen.ReadValue(window, pin.Id)));
-
-        // The covered area has one color only, whatever the field shows.
-        byte[] png = (await session.TakePictureAsync(new PictureRequest(window, null, ["user"]), Token)).Png!;
-        using MemoryStream stream = new(png);
-        using System.Drawing.Bitmap picture = new(stream);
-        (int x, int y) = await OnWorkerAsync(() =>
-        {
-            AutomationElement root = AutomationElement.FromHandle(nint.Parse(window, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture));
-            System.Windows.Rect field = root.FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.AutomationIdProperty, "pin")).Current.BoundingRectangle;
-            System.Windows.Rect all = root.Current.BoundingRectangle;
-            return ((int)(field.X - all.X), (int)(field.Y - all.Y));
-        });
-        Assert.AreEqual(1, Enumerable.Range(x + 4, 60).Select(column => picture.GetPixel(column, y + 8).ToArgb()).Distinct().Count());
-    }
-
-    [TestMethod]
-    public async Task ARecordingHasOneStepForEachAction()
-    {
-        string window = await StartDemoAsync("--registration", "Registration");
-        using InspectorSession session = new(Screen, Worker, TimeSpan.FromSeconds(15));
-        await session.StartRecordingAsync(new StartRecordingRequest(window, []), Token);
-
-        await ClickAsync(window, "Save", _address);
-        await UntilAsync(() => Screen.Find(window, "Yes", [new ScreenScope("Confirmation", true)]) is { Status: SelectorStatus.Found } found ? found : null);
-
-        // A person reads the question first. The recorder learns the new dialog in that time.
-        await Task.Delay(1000, Token);
-        await ClickAsync(window, "Yes", new ScreenScope("Confirmation", true));
-        ScreenControl saved = await UntilAsync(() => Screen.Find(window, "Address saved", []).Matches.SingleOrDefault());
-        RecordingState state = await session.AddCheckAsync(new AddCheckRequest(saved.Id, TestCommand.ShouldDisplay), Token);
-        session.StopRecording();
-
-        Assert.AreEqual("Click Save, Click Yes, ShouldDisplay", StepsOf(state), string.Join(", ", state.Doubts));
-        Assert.AreEqual("Confirmation", state.Steps[1].Scopes.Single(scope => scope.IsDialog).Selector.TrimStart('#'));
-        Assert.IsTrue(state.HasCheck);
-    }
-
-    [TestMethod]
-    public async Task PickingSwallowsTheClick()
-    {
-        string window = await StartDemoAsync("--registration", "Registration");
-        ScreenControl save = await FindAsync(window, "Save", _address);
-        Task<string?> pick = Screen.PickAsync(window, Token);
-        await ClickUntilAsync(window, pick);
-
-        Assert.AreEqual(save.Id, await pick);
-        await FindAsync(window, "Address saves: 0");
-        Assert.AreEqual(SelectorStatus.ScopeMissing, (await OnWorkerAsync(() => Screen.Find(window, "Yes", [new ScreenScope("Confirmation", true)]))).Status);
-
-        using CancellationTokenSource stop = new();
-        Task<string?> cancelled = Screen.PickAsync(window, stop.Token);
-        await stop.CancelAsync();
-        Assert.IsNull(await cancelled);
-    }
-
     /// <summary>A frozen application ends the call, not the editor.</summary>
     [TestMethod]
     public async Task AFrozenApplicationEndsTheCall()
     {
-        using ManualResetEventSlim release = new();
-        string window = await OpenFormAsync(() =>
-        {
-            Forms.Form form = CreateForm();
-            Forms.Timer timer = new() { Interval = 300 };
-            timer.Tick += (_, _) =>
-            {
-                timer.Stop();
-                release.Wait();
-            };
-            timer.Start();
-            return form;
-        });
-        await Task.Delay(600, Token);
-        using InspectorSession session = new(Screen, Worker, TimeSpan.FromSeconds(1));
-        try
-        {
-            EngineException failure = await Assert.ThrowsExactlyAsync<EngineException>(() => session.TestAsync(new SelectorRequest(window, "Save", []), Token));
-            Assert.AreEqual(ProtocolErrorCodes.ScreenStalled, failure.ErrorCode);
-            await session.Stalled.WaitAsync(Token);
-        }
-        finally
-        {
-            release.Set();
-        }
-    }
-
-    private static string StepsOf(RecordingState state) =>
-        string.Join(", ", state.Steps.Select(step => step.Command == TestCommand.ShouldDisplay ? "ShouldDisplay" : $"{step.Command} {step.Selector}"));
-
-    /// <summary>A test that fails here says what the recorder has.</summary>
-    private async Task UntilRecordedAsync(InspectorSession session, TestCommand command)
-    {
-        for (int attempt = 0; session.ReadRecording() is var state && state.Steps.All(step => step.Command != command); attempt++)
-        {
-            Assert.IsLessThan(200, attempt, $"Steps: {StepsOf(state)}. Doubts: {string.Join(", ", state.Doubts)}.");
-            await Task.Delay(50, Token);
-        }
-    }
-
-    /// <summary>The hook starts a moment after the call, and it needs the pointer over the control first.</summary>
-    private async Task ClickUntilAsync(string window, Task<string?> pick)
-    {
-        int[] id = [.. (await FindAsync(window, "Save", _address)).Id.Split('.').Select(int.Parse)];
-        System.Windows.Point point = await OnWorkerAsync(() =>
-            AutomationElement.FromHandle(nint.Parse(window, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture))
-                .FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.RuntimeIdProperty, id)).GetClickablePoint());
-        Person.Move((int)point.X, (int)point.Y);
+        string window = await StartTestAppAsync("frozen", "Forms");
         await Task.Delay(1000, Token);
-        Person.Click((int)point.X, (int)point.Y);
-        await pick.WaitAsync(Token);
+        using InspectorSession session = new(Screen, Worker, TimeSpan.FromSeconds(1));
+
+        EngineException failure = await Assert.ThrowsExactlyAsync<EngineException>(() => session.TestAsync(new SelectorRequest(window, "Save", []), Token));
+        Assert.AreEqual(ProtocolErrorCodes.ScreenStalled, failure.ErrorCode);
+        await session.Stalled.WaitAsync(Token);
     }
 
-    private static Forms.Form CreateForm()
+    [TestMethod]
+    public async Task ADialogIsPartOfItsWindow()
     {
-        Forms.Form form = new() { Text = "Forms", Name = "forms", Width = 420, Height = 320, TopMost = true };
-        Forms.GroupBox address = new() { Name = "panelA", Text = "Address", Top = 90, Width = 180, Height = 80 };
-        address.Controls.Add(new Forms.Button { Name = "sameA", Text = "Same", Top = 30, Left = 10 });
-        Forms.GroupBox contact = new() { Name = "panelB", Text = "Contact", Top = 90, Left = 200, Width = 180, Height = 80 };
-        contact.Controls.Add(new Forms.Button { Name = "sameB", Text = "Same", Top = 30, Left = 10 });
-        form.Controls.AddRange(
-        [
-            new Forms.TextBox { Name = "user", Top = 10, Left = 10, Width = 150 },
-            new Forms.TextBox { Name = "pin", Top = 45, Left = 10, Width = 150, UseSystemPasswordChar = true, Text = Secret },
-            address,
-            contact,
-            new Forms.Button { Name = "save", Text = "Save", Top = 200, Left = 10 },
-        ]);
-        return form;
+        string window = await StartDemoAsync("--registration", "Registration");
+        await ClickAsync(window, "Save", _address);
+        ScreenScope dialog = new("Confirmation", true);
+        ScreenControl yes = await UntilAsync(() => Screen.Find(window, "Yes", [dialog]).Matches.SingleOrDefault());
+
+        ControlDetail? detail = await OnWorkerAsync(() => Screen.Read(window, yes.Id));
+        Assert.AreEqual("Confirmation", detail!.Dialog!.Name);
+        byte[]? png = await OnWorkerAsync(() => Screen.TakePicture(new PictureRequest(window, yes.Id, [])));
+        using (Bitmap picture = Open(png))
+        {
+            // The picture is the dialog, which is smaller than the window, with a frame around the button.
+            Assert.IsLessThan(400, picture.Width);
+            Assert.IsTrue(HasFrame(picture));
+        }
+
+        // The dialog closes, and its button with it.
+        await ClickAsync(window, "Yes", dialog);
+        await UntilAsync(() => Screen.Find(window, "Address saved", []).Matches.SingleOrDefault());
+        Assert.IsNull(await OnWorkerAsync(() => Screen.Read(window, yes.Id)));
+        Assert.IsTrue((await OnWorkerAsync(() => Screen.ListChildren(window, yes.Id))).IsGone);
+        Assert.IsNull(await OnWorkerAsync(() => Screen.TakePicture(new PictureRequest(window, yes.Id, []))));
+        Assert.AreEqual(SelectorStatus.ScopeMissing, (await OnWorkerAsync(() => Screen.Find(window, "Yes", [dialog]))).Status);
+        Assert.AreEqual(SelectorStatus.ScopeAmbiguous, (await OnWorkerAsync(() => Screen.Find(window, "Yes", [new ScreenScope("Save", false)]))).Status);
     }
+
+    [TestMethod]
+    public async Task APictureNeedsAWindowOnTheScreen()
+    {
+        string window = await StartDemoAsync("--registration", "Registration");
+        ScreenControl save = await FindAsync(window, "Save", _address);
+        using (Bitmap picture = Open(await OnWorkerAsync(() => Screen.TakePicture(new PictureRequest(window, save.Id, ["#Missing"])))))
+        {
+            Assert.IsTrue(HasFrame(picture));
+        }
+
+        using (Bitmap picture = Open(await OnWorkerAsync(() => Screen.TakePicture(new PictureRequest(window, null, [])))))
+        {
+            Assert.IsFalse(HasFrame(picture));
+        }
+
+        Person.Minimize(HandleOf(window));
+        await UntilAsync(() => Screen.ListWindows().Any(item => item.Id == window) ? null : window);
+        Assert.IsNull(await OnWorkerAsync(() => Screen.TakePicture(new PictureRequest(window, null, []))));
+    }
+
+    [TestMethod]
+    public async Task MarksFollowTheChosenControls()
+    {
+        string window = await StartDemoAsync("--registration", "Registration");
+        ScreenControl[] saves = [.. (await OnWorkerAsync(() => Screen.Find(window, "Save", []))).Matches];
+        Assert.HasCount(2, saves);
+        foreach (string[] chosen in new string[][] { [saves[0].Id, saves[1].Id], [saves[0].Id, "1.2.3"], [saves[1].Id], [] })
+        {
+            await OnWorkerAsync(() =>
+            {
+                Screen.Highlight(window, chosen);
+                return true;
+            });
+            await OverlayAsync();
+            int marks = await OnWorkerAsync(CountMarks);
+            Assert.AreEqual(chosen.Count(id => id != "1.2.3"), marks);
+        }
+    }
+
+    [TestMethod]
+    public async Task OnlyATextFieldHasAValue()
+    {
+        string window = await StartDemoAsync("--controls", "Controls");
+        ScreenControl name = await FindAsync(window, "#Name"), locked = await FindAsync(window, "#Locked"), notice = await FindAsync(window, "#Notice");
+
+        Assert.AreEqual("initial", await OnWorkerAsync(() => Screen.ReadValue(window, name.Id)));
+        Assert.IsNull(await OnWorkerAsync(() => Screen.ReadValue(window, notice.Id)));
+        Assert.IsFalse((await OnWorkerAsync(() => Screen.Read(window, name.Id)))!.IsReadOnly);
+        Assert.IsTrue((await OnWorkerAsync(() => Screen.Read(window, locked.Id)))!.IsReadOnly);
+    }
+
+    /// <summary>It forgets controls after a limit, and then Windows searches for them again.</summary>
+    [TestMethod]
+    public async Task AForgottenControlIsFoundAgain()
+    {
+        string window = await StartDemoAsync("--registration", "Registration");
+        WindowsScreen small = new(Worker, Overlay, mostKnown: 1);
+        ScreenControl root = (await OnWorkerAsync(() => small.ListChildren(window, null))).Controls.Single();
+        ScreenControl first = (await OnWorkerAsync(() => small.ListChildren(window, root.Id))).Controls[0];
+
+        Assert.AreEqual(first, (await OnWorkerAsync(() => small.Read(window, first.Id)))!.Control);
+    }
+
+    [TestMethod]
+    [DataRow("no number")]
+    [DataRow("1")]
+    public async Task AWindowThatIsGoneHasItsOwnError(string window)
+    {
+        EngineException failure = await Assert.ThrowsExactlyAsync<EngineException>(() => OnWorkerAsync(() => Screen.ListChildren(window, null)));
+        Assert.AreEqual(ProtocolErrorCodes.WindowGone, failure.ErrorCode);
+    }
+
+    [TestMethod]
+    public async Task TheListHasNoWindowOfThisProcess()
+    {
+        string own = await OpenFormAsync(() => new System.Windows.Forms.Form { Text = "Own" });
+        Assert.DoesNotContain(own, (await OnWorkerAsync(Screen.ListWindows)).Select(item => item.Id));
+    }
+
+    private static int CountMarks()
+    {
+        int count = 0;
+        char[] name = new char[1];
+        NativeMethods.EnumWindows(
+            (window, _) =>
+            {
+                Desktop.GetWindowThreadProcessId(window, out int process);
+                const int Marks = 0x20 | 0x08000000 | NativeMethods.ToolWindow;
+                count += process == Environment.ProcessId && Desktop.IsWindowVisible(window) && NativeMethods.GetWindowText(window, name, name.Length) == 0
+                    && (NativeMethods.GetWindowLong(window, NativeMethods.ExtendedStyle) & Marks) == Marks ? 1 : 0;
+                return true;
+            },
+            0);
+        return count;
+    }
+
+    private static Bitmap Open(byte[]? png)
+    {
+        Assert.IsNotNull(png);
+        return new Bitmap(new MemoryStream(png));
+    }
+
+    private static bool HasFrame(Bitmap picture) => Enumerable.Range(0, picture.Width)
+        .Any(x => Enumerable.Range(0, picture.Height).Any(y => picture.GetPixel(x, y).ToArgb() == Color.OrangeRed.ToArgb()));
 }

@@ -50,22 +50,28 @@ public abstract class DesktopTest
         Overlay.Dispose();
     }
 
-    /// <summary>Starts the example application and returns its window.</summary>
-    protected async Task<string> StartDemoAsync(string argument, string title)
+    /// <summary>The application of this test.</summary>
+    protected Process Application { get; private set; } = null!;
+
+    /// <summary>Starts the example application of the framework and returns its window.</summary>
+    protected Task<string> StartDemoAsync(string argument, string title) => StartAsync(PathOf("Demo"), title, argument);
+
+    /// <summary>Starts the application of these tests and returns its window.</summary>
+    protected Task<string> StartTestAppAsync(string argument, string title) => StartAsync("dotnet", title, PathOf("TestApp"), argument);
+
+    private static string PathOf(string name) =>
+        typeof(DesktopTest).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(item => item.Key == name).Value!;
+
+    private async Task<string> StartAsync(string program, string title, params string[] arguments)
     {
-        string path = typeof(DesktopTest).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(item => item.Key == "Demo").Value!;
-        ProcessStartInfo start = new(path) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path) };
-        start.ArgumentList.Add(argument);
-        Process process = Process.Start(start)!;
+        ProcessStartInfo start = new(program, arguments) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(PathOf("TestApp")) };
+        Process process = Application = Process.Start(start)!;
         cleanup.Add(() =>
         {
             using (process)
             {
-                if (!process.HasExited)
-                {
-                    process.Kill();
-                    process.WaitForExit();
-                }
+                process.Kill();
+                process.WaitForExit();
             }
         });
         return (await UntilAsync(() => Screen.ListWindows().FirstOrDefault(item => item.ProcessId == process.Id && item.Title == title))).Id;
@@ -112,25 +118,43 @@ public abstract class DesktopTest
     private protected async Task<ScreenControl> FindAsync(string window, string selector, params ScreenScope[] scopes) =>
         (await OnWorkerAsync(() => Screen.Find(window, selector, scopes))).Matches.Single();
 
-    /// <summary>The person of these tests. The inspector itself has no code that sends input.</summary>
-    private protected async Task ClickAsync(string window, string selector, params ScreenScope[] scopes)
+    /// <summary>The middle of a control, where a person clicks.</summary>
+    private protected async Task<(int X, int Y)> MiddleOfAsync(string window, string selector, params ScreenScope[] scopes)
     {
         ScreenControl control = await FindAsync(window, selector, scopes);
         int[] id = [.. control.Id.Split('.').Select(part => int.Parse(part, CultureInfo.InvariantCulture))];
-        (int x, int y) = await OnWorkerAsync(() =>
+        return await OnWorkerAsync(() =>
         {
-            // The middle, as a person does. A password field of Windows Forms does not always offer a clickable point.
-            System.Windows.Rect area = AutomationElement.FromHandle(nint.Parse(window, NumberStyles.HexNumber, CultureInfo.InvariantCulture))
+            System.Windows.Rect area = AutomationElement.FromHandle(HandleOf(window))
                 .FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.RuntimeIdProperty, id)).Current.BoundingRectangle;
             return ((int)(area.X + (area.Width / 2)), (int)(area.Y + (area.Height / 2)));
         });
+    }
+
+    /// <summary>The person of these tests. The inspector itself has no code that sends input.</summary>
+    private protected async Task ClickAsync(string window, string selector, params ScreenScope[] scopes)
+    {
+        (int x, int y) = await MiddleOfAsync(window, selector, scopes);
         Person.Click(x, y);
     }
+
+    /// <summary>Waits until the marks on the screen are the ones of the last call.</summary>
+    private protected Task OverlayAsync()
+    {
+        TaskCompletionSource done = new();
+        Overlay.Post(done.SetResult);
+        return done.Task.WaitAsync(Token);
+    }
+
+    private protected static nint HandleOf(string window) => nint.Parse(window, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
     private protected static class Person
     {
         private const uint LeftDown = 0x0002;
         private const uint LeftUp = 0x0004;
+        private const uint Wheel = 0x0800;
+        private const int Minimized = 6;
+        private const int Restored = 9;
 
         public static void Move(int x, int y) => Assert.IsTrue(SetCursorPos(x, y));
 
@@ -141,11 +165,21 @@ public abstract class DesktopTest
             mouse_event(LeftUp, 0, 0, 0, 0);
         }
 
+        public static void TurnWheelDown() => mouse_event(Wheel, 0, 0, unchecked((uint)-120), 0);
+
+        public static void Minimize(nint window) => ShowWindow(window, Minimized);
+
+        public static void Restore(nint window) => ShowWindow(window, Restored);
+
         public static void Type(string text) => System.Windows.Forms.SendKeys.SendWait(text);
 
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool SetCursorPos(int x, int y);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ShowWindow(nint window, int command);
 
         [DllImport("user32.dll")]
         private static extern void mouse_event(uint flags, int x, int y, uint data, nuint extra);

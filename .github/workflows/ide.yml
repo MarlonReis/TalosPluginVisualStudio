@@ -72,6 +72,17 @@ jobs:
           dotnet tests/TalosStep.Ide.Engine.Tests/bin/Release/net10.0/TalosStep.Ide.Engine.Tests.dll --results-directory "$run" --report-trx --coverage --coverage-output-format cobertura --coverage-output "$run/engine.cobertura.xml"
           exit $LASTEXITCODE
 
+      # The logic of the Visual Studio layer needs no Windows. Its failures are different on each system, so one more system reaches more lines.
+      - name: Run the tests of the Visual Studio layer
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
+        shell: pwsh
+        working-directory: ide
+        run: |
+          dotnet build tests/TalosStep.VisualStudio.Tests -c Release -p:RestoreLockedMode=true -p:CreateVsixContainer=false | Tee-Object studio.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet tests/TalosStep.VisualStudio.Tests/bin/Release/net8.0-windows8.0/TalosStep.VisualStudio.Tests.dll --results-directory TestResults/run --report-trx --report-trx-filename studio.trx --filter "FullyQualifiedName!~PackageTests" --coverage --coverage-output-format cobertura --coverage-output "$PWD/TestResults/run/studio.cobertura.xml"
+          exit $LASTEXITCODE
+
       # Protocol, Engine and Host need every line and branch. The other modules are listed as Pending here, because Windows measures them.
       - name: Check the coverage
         if: ${{ !cancelled() }}
@@ -85,7 +96,7 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: |
-          if [ -f ide/build.log ]; then $(command -v python3 || command -v python) .github/scripts/annotate.py build ide/build.log; fi
+          for log in ide/*.log; do if [ -f "$log" ]; then $(command -v python3 || command -v python) .github/scripts/annotate.py build "$log"; fi; done
           $(command -v python3 || command -v python) .github/scripts/annotate.py tests ide/TestResults/run
 
       - name: Upload reports
@@ -93,6 +104,75 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ide-portable-${{ matrix.os }}
+          path: ide/TestResults/run/
+          if-no-files-found: warn
+          retention-days: 30
+
+  desktop:
+    name: Inspector and the part inside Visual Studio
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MarlonReis/Talos
+          ref: ${{ env.FRAMEWORK_REF }}
+          path: framework
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ide/global.json
+
+      - name: Build
+        shell: pwsh
+        working-directory: ide
+        run: |
+          foreach ($name in 'TalosStep.Ide.Inspector.Tests', 'TalosStep.VisualStudio.InProc.Tests') {
+            dotnet build "tests/$name" -c Release -p:RestoreLockedMode=true -p:CreateVsixContainer=false | Tee-Object -Append build.log
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      # These tests use the mouse, the keyboard and the clipboard of the runner, so nothing else runs next to them.
+      - name: Run the tests
+        shell: pwsh
+        working-directory: ide
+        run: |
+          $run = New-Item -ItemType Directory -Force TestResults/run
+          New-Item -ItemType File -Force "$run/run.started" | Out-Null
+          $failed = $false
+          dotnet tests/TalosStep.Ide.Inspector.Tests/bin/Release/net10.0-windows10.0.19041.0/TalosStep.Ide.Inspector.Tests.dll --results-directory "$run" --report-trx --report-trx-filename inspector.trx --coverage --coverage-output-format cobertura --coverage-output "$run/inspector.cobertura.xml" --timeout 12m --output Detailed 2>&1 | Tee-Object inspector.out
+          if ($LASTEXITCODE -ne 0) { $failed = $true }
+          # The part of devenv.exe needs .NET Framework, so its tests are a program.
+          & (Resolve-Path tests/TalosStep.VisualStudio.InProc.Tests/bin/Release/net48/TalosStep.VisualStudio.InProc.Tests.exe).Path --results-directory "$run" --report-trx --report-trx-filename inproc.trx --coverage --coverage-output-format cobertura --coverage-output "$run/inproc.cobertura.xml" --timeout 5m --output Detailed 2>&1 | Tee-Object inproc.out
+          if ($LASTEXITCODE -ne 0) { $failed = $true }
+          if ($failed) { exit 1 }
+
+      # Protocol, Engine and Host belong to the other jobs, so this one only writes the report.
+      - name: Show the results
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          python=$(command -v python3 || command -v python)
+          $python .github/scripts/annotate.py build ide/build.log
+          for output in ide/*.out; do if [ -f "$output" ]; then $python .github/scripts/annotate.py end "$output"; fi; done
+          $python .github/scripts/annotate.py tests ide/TestResults/run
+          $python .github/scripts/annotate.py gaps ide/TestResults/run
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ide-desktop-windows
           path: ide/TestResults/run/
           if-no-files-found: warn
           retention-days: 30
@@ -131,26 +211,18 @@ jobs:
           dotnet build ../framework/tools/TalosStep.Quality -c Release
           exit $LASTEXITCODE
 
-      # The package comes later, so a problem in it does not hide the tests. Every suite runs, also after another one failed. The inspector needs the desktop of the runner.
-      - name: Run the tests of the Visual Studio layer and of the inspector
+      # The package comes later, so a problem in it does not hide the tests. Every suite runs, also after another one failed.
+      - name: Run the tests of the Visual Studio layer and of the engine
         shell: pwsh
         working-directory: ide
         run: |
           $run = New-Item -ItemType Directory -Force TestResults/run
           New-Item -ItemType File -Force "$run/run.started" | Out-Null
           $failed = $false
-          foreach ($name in 'TalosStep.VisualStudio.Tests', 'TalosStep.Ide.Inspector.Tests', 'TalosStep.Ide.Engine.Tests') {
+          foreach ($name in 'TalosStep.VisualStudio.Tests', 'TalosStep.Ide.Engine.Tests') {
             $program = Get-ChildItem "tests/$name/bin/Release" -Recurse -Filter "$name.dll" | Where-Object { $_.FullName -notmatch '\\ref\\' } | Select-Object -First 1
             dotnet $program.FullName --results-directory "$run" --report-trx --report-trx-filename "$name.trx" --filter "FullyQualifiedName!~VsixHasTheExpectedContent" --coverage --coverage-output-format cobertura --coverage-output "$run/$name.cobertura.xml"
             if ($LASTEXITCODE -ne 0) { $failed = $true }
-          }
-          # The part of devenv.exe needs .NET Framework, so its tests are a program.
-          & (Resolve-Path tests/TalosStep.VisualStudio.InProc.Tests/bin/Release/net48/TalosStep.VisualStudio.InProc.Tests.exe).Path --results-directory "$run" --report-trx --report-trx-filename inproc.trx --coverage --coverage-output-format cobertura --coverage-output "$run/inproc.cobertura.xml" --timeout 5m --output Detailed | Tee-Object inproc.log
-          if ($LASTEXITCODE -ne 0) { $failed = $true }
-          # The tests close what they open. This names what they left, and ends it before the next build.
-          Get-CimInstance Win32_Process -Filter "Name='PayrollDemo.exe'" | ForEach-Object {
-            Write-Output "::warning title=Left open::$($_.CommandLine) since $($_.CreationDate), parent $($_.ParentProcessId)"
-            Stop-Process -Id $_.ProcessId -Force
           }
           if ($failed) { exit 1 }
 
@@ -205,7 +277,6 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: |
-          if [ -f ide/inproc.log ]; then $(command -v python3 || command -v python) .github/scripts/annotate.py end ide/inproc.log; fi
           for log in ide/*.log; do $(command -v python3 || command -v python) .github/scripts/annotate.py build "$log"; done
           $(command -v python3 || command -v python) .github/scripts/annotate.py tests ide/TestResults/run
 
@@ -220,7 +291,7 @@ jobs:
 
   summary:
     name: Coverage of all systems
-    needs: [portable, package]
+    needs: [portable, desktop, package]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

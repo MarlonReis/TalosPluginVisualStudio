@@ -93,11 +93,11 @@ internal sealed class OutlineForm : Form
         }
     }
 
-    /// <summary>Only the frame is part of the window, so the control stays visible and reachable.</summary>
+    /// <summary>Only the frame is part of the window, so the control stays visible and reachable. An empty area hides the frame.</summary>
     public void Surround(Rectangle area)
     {
         Rectangle outer = Rectangle.Inflate(area, Thickness, Thickness);
-        if (outer.Width <= 0 || outer.Height <= 0)
+        if (area.IsEmpty)
         {
             Hide();
             return;
