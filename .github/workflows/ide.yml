@@ -144,6 +144,11 @@ jobs:
             dotnet $program.FullName --results-directory "$run" --report-trx --report-trx-filename "$name.trx" --filter "FullyQualifiedName!~VsixHasTheExpectedContent" --coverage --coverage-output-format cobertura --coverage-output "$run/$name.cobertura.xml"
             if ($LASTEXITCODE -ne 0) { $failed = $true }
           }
+          # The tests close what they open. This names what they left, and ends it before the next build.
+          Get-CimInstance Win32_Process -Filter "Name='PayrollDemo.exe'" | ForEach-Object {
+            Write-Output "::warning title=Left open::$($_.CommandLine) since $($_.CreationDate), parent $($_.ParentProcessId)"
+            Stop-Process -Id $_.ProcessId -Force
+          }
           if ($failed) { exit 1 }
 
       - name: Publish the coverage of every module
@@ -165,7 +170,9 @@ jobs:
             Set-Content ../LICENSE.txt 'No license was chosen yet. All rights reserved. This package is only for tests.'
             Write-Output '::warning title=License::There is no LICENSE file. The package of this run is only for tests.'
           }
-          dotnet build TalosStep.VisualStudio.slnx -c Release -t:Rebuild -p:ContinuousIntegrationBuild=true -p:RestoreLockedMode=true | Tee-Object build.log
+          dotnet build src/TalosStep.VisualStudio.InProc -c Release -t:Rebuild -p:ContinuousIntegrationBuild=true -p:RestoreLockedMode=true | Tee-Object build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build tests/TalosStep.VisualStudio.Tests -c Release -p:ContinuousIntegrationBuild=true -p:RestoreLockedMode=true | Tee-Object build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $program = Get-ChildItem tests/TalosStep.VisualStudio.Tests/bin/Release -Recurse -Filter TalosStep.VisualStudio.Tests.dll | Select-Object -First 1
           dotnet $program.FullName --results-directory TestResults/run --report-trx --report-trx-filename package.trx --filter "FullyQualifiedName~PackageTests"

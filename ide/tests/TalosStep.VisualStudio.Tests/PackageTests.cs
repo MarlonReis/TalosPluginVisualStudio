@@ -37,11 +37,11 @@ public sealed class PackageTests
     {
         using JsonDocument json = JsonDocument.Parse(File.ReadAllText(Path.Combine(Output, ".vsextension", "extension.json")));
         string?[] folders = [.. json.RootElement.GetProperty("services").EnumerateArray()
-            .Select(service => service.GetProperty("serviceBaseDirectory").GetString()).Distinct()];
+            .Select(service => service.GetProperty("serviceBaseDirectory").GetString()!.Replace('\\', '/')).Distinct().Order(StringComparer.Ordinal)];
         JsonElement menu = json.RootElement.GetProperty("controlPlacements").EnumerateArray()
             .Single(item => item.GetProperty("controlName").GetString()!.EndsWith(".TalosStepMenu"));
 
-        CollectionAssert.AreEquivalent(new[] { ".", "./OutOfProc" }, folders);
+        Assert.AreEqual(". ./OutOfProc", string.Join(' ', folders));
         Assert.AreEqual(0x0104, menu.GetProperty("parent").GetProperty("legacyParentId").GetProperty("id").GetInt32());
     }
 

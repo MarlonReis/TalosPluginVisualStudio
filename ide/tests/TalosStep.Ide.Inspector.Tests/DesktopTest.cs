@@ -117,10 +117,14 @@ public abstract class DesktopTest
     {
         ScreenControl control = await FindAsync(window, selector, scopes);
         int[] id = [.. control.Id.Split('.').Select(part => int.Parse(part, CultureInfo.InvariantCulture))];
-        System.Windows.Point point = await OnWorkerAsync(() =>
-            AutomationElement.FromHandle(nint.Parse(window, NumberStyles.HexNumber, CultureInfo.InvariantCulture))
-                .FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.RuntimeIdProperty, id)).GetClickablePoint());
-        Person.Click((int)point.X, (int)point.Y);
+        (int x, int y) = await OnWorkerAsync(() =>
+        {
+            // The middle, as a person does. A password field of Windows Forms does not always offer a clickable point.
+            System.Windows.Rect area = AutomationElement.FromHandle(nint.Parse(window, NumberStyles.HexNumber, CultureInfo.InvariantCulture))
+                .FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.RuntimeIdProperty, id)).Current.BoundingRectangle;
+            return ((int)(area.X + (area.Width / 2)), (int)(area.Y + (area.Height / 2)));
+        });
+        Person.Click(x, y);
     }
 
     private protected static class Person
