@@ -81,6 +81,9 @@ public sealed class ProgramTests
     }
 
     [TestMethod]
+    public void AnEventWithoutItsControlIsIgnored() => RecordingWatch.Handle(null, _ => Assert.Fail("There is no control."));
+
+    [TestMethod]
     public void OnlyTheEndOfAnApplicationIsExpected()
     {
         foreach (Exception exception in new Exception[]

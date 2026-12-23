@@ -57,7 +57,10 @@ public sealed class PackageTests
         }
     }
 
-    /// <summary>The SDK puts every assembly of the output into the package, so each one must be registered.</summary>
+    /// <summary>
+    /// The SDK puts every assembly of the output into the package, so each one must be registered. The check of the package drops the end
+    /// ".resources" of a name, so the list has these names without it.
+    /// </summary>
     [TestMethod]
     public void EveryAssemblyOfTheExtensionIsRegistered()
     {
@@ -66,7 +69,7 @@ public sealed class PackageTests
         string[] registered = [.. json.RootElement.GetProperty("packaged").EnumerateArray()
             .Single(item => item.GetProperty("folder").GetString() == "OutOfProc").GetProperty("assemblies").EnumerateArray().Select(item => item.GetString()!)];
         string[] built = [.. Directory.EnumerateFiles(folder, "*.dll", SearchOption.AllDirectories)
-            .Select(file => Path.GetFileNameWithoutExtension(file).Replace(".resources", "", StringComparison.Ordinal)).Distinct().Order(StringComparer.Ordinal)];
+            .Select(file => Path.GetFileNameWithoutExtension(file).Replace(".resources", "", StringComparison.OrdinalIgnoreCase)).Distinct().Order(StringComparer.Ordinal)];
 
         CollectionAssert.AreEqual(built, registered.Order(StringComparer.Ordinal).ToArray());
     }

@@ -6,6 +6,8 @@
     <CreateVsixContainer>false</CreateVsixContainer>
     <AssemblyVSIXSubPath>OutOfProc</AssemblyVSIXSubPath>
     <SatelliteResourceLanguages>en;pt-BR</SatelliteResourceLanguages>
+    <!-- The package has no debug files, also not the ones of the referenced projects. -->
+    <AllowedReferenceRelatedFileExtensions Condition="'$(ContinuousIntegrationBuild)' == 'true'">.xml</AllowedReferenceRelatedFileExtensions>
   </PropertyGroup>
 
   <ItemGroup>

@@ -245,6 +245,17 @@
     {
       "folder": "",
       "assemblies": [
+        "Microsoft.Extensions.DependencyInjection",
+        "Microsoft.Extensions.DependencyInjection.Abstractions",
+        "Microsoft.VisualStudio.Extensibility",
+        "Microsoft.VisualStudio.Extensibility.Contracts",
+        "Microsoft.VisualStudio.Extensibility.Editor.Contracts",
+        "Microsoft.VisualStudio.Extensibility.Framework",
+        "Microsoft.VisualStudio.Linux.ConnectionManager.Store",
+        "Microsoft.VisualStudio.ProjectSystem.Query",
+        "System.IO.FileSystem.AccessControl",
+        "System.Security.Cryptography.ProtectedData",
+        "System.Text.Encodings.Web",
         "TalosStep.VisualStudio.InProc"
       ]
     },
@@ -258,7 +269,7 @@
         "Microsoft.Extensions.DependencyInjection.Abstractions",
         "Microsoft.NET.StringTools",
         "Microsoft.ServiceHub.Framework",
-        "Microsoft.ServiceHub.Resources",
+        "Microsoft.ServiceHub",
         "Microsoft.VisualStudio.Composition",
         "Microsoft.VisualStudio.CoreUtility",
         "Microsoft.VisualStudio.Extensibility",
@@ -318,6 +329,7 @@
         "TalosStep.Gherkin",
         "TalosStep.Ide.Engine",
         "TalosStep.Ide.Host",
+        "TalosStep.Ide.Platform",
         "TalosStep.Ide.Protocol",
         "TalosStep.Lifecycle"
       ]
@@ -344,6 +356,7 @@
         "TalosStep.Ide.Engine",
         "TalosStep.Ide.Host",
         "TalosStep.Ide.Inspector",
+        "TalosStep.Ide.Platform",
         "TalosStep.Ide.Protocol",
         "TalosStep.Lifecycle",
         "TalosStep.Windows",

@@ -226,11 +226,13 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         return area.Contains(position.X, position.Y);
     }
 
-    /// <summary>An exception in a handler would end the process, and with it the recording.</summary>
-    private static void Handle(object sender, Action<AutomationElement> action) => Answers.OrGone(
+    /// <summary>
+    /// An exception in a handler would end the process, and with it the recording. Windows names no control when it closed before the event.
+    /// </summary>
+    internal static void Handle(object? sender, Action<AutomationElement> action) => Answers.OrGone(
         () =>
         {
-            action((AutomationElement)sender);
+            action(sender as AutomationElement ?? throw new ElementNotAvailableException());
             return true;
         },
         false);

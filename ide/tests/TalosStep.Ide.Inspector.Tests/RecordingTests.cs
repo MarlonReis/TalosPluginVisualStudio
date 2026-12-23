@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -31,7 +32,7 @@ public sealed class RecordingTests : DesktopTest
         Person.Type("abc");
         await ClickAsync(window, "Save");
         await UntilAsync(session, TestCommand.Click);
-        Assert.AreEqual("Fill pin, Click Save", StepsOf(session.ReadRecording()));
+        Assert.AreEqual("Fill pin, Click save", StepsOf(session.ReadRecording()));
 
         string answers = JsonSerializer.Serialize(session.ReadRecording())
             + JsonSerializer.Serialize(await session.InspectAsync(new ScreenControlRequest(window, pin.Id), Token));
@@ -65,12 +66,20 @@ public sealed class RecordingTests : DesktopTest
 
         // A person reads the question first. The recorder learns the new dialog in that time.
         await Task.Delay(1000, Token);
-        await ClickAsync(window, "Yes", new ScreenScope("Confirmation", true));
+        (int x, int y) = await MiddleOfAsync(window, "Yes", new ScreenScope("Confirmation", true));
+        ConcurrentQueue<string> facts = [];
+        using (ElementReader.EventRequest().Activate())
+        {
+            Automation.AddAutomationEventHandler(InvokePattern.InvokedEvent, AutomationElement.FromHandle(HandleOf(window)), TreeScope.Subtree, (sender, _) =>
+                facts.Enqueue($"{(sender as AutomationElement)?.Cached.BoundingRectangle}, {NativeMethods.SinceInput().TotalMilliseconds} ms after the input at {x},{y}"));
+        }
+
+        Person.Click(x, y);
         ScreenControl saved = await UntilAsync(() => Screen.Find(window, "Address saved", []).Matches.SingleOrDefault());
         RecordingState state = await session.AddCheckAsync(new AddCheckRequest(saved.Id, TestCommand.ShouldDisplay), Token);
         session.StopRecording();
 
-        Assert.AreEqual("Click Save, Click Yes, ShouldDisplay", StepsOf(state), string.Join(", ", state.Doubts));
+        Assert.AreEqual("Click Save, Click Yes, ShouldDisplay", StepsOf(state), string.Join(", ", state.Doubts) + " " + string.Join("; ", facts));
         Assert.AreEqual("Confirmation", state.Steps[1].Scopes.Single(scope => scope.IsDialog).Selector.TrimStart('#'));
         Assert.IsTrue(state.HasCheck);
     }

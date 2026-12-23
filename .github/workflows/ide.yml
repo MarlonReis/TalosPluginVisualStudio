@@ -171,7 +171,7 @@ jobs:
         run: |
           python=$(command -v python3 || command -v python)
           $python .github/scripts/annotate.py build ide/build.log
-          for output in ide/*.out; do if [ -f "$output" ]; then $python .github/scripts/annotate.py end "$output"; fi; done
+          $python .github/scripts/annotate.py failures ide
           $python .github/scripts/annotate.py tests ide/TestResults/run
           $python .github/scripts/annotate.py gaps ide/TestResults/run
 
