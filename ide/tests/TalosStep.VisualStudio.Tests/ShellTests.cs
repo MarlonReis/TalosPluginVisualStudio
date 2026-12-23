@@ -18,6 +18,7 @@ using Microsoft.VisualStudio.Extensibility.Editor;
 using Microsoft.VisualStudio.Extensibility.ToolWindows;
 using Microsoft.VisualStudio.Extensibility.UI;
 using Microsoft.VisualStudio.RpcContracts.Editor;
+using Microsoft.VisualStudio.RpcContracts.Notifications;
 using Microsoft.VisualStudio.RpcContracts.OpenDocument;
 using Microsoft.VisualStudio.RpcContracts.RemoteUI;
 using Microsoft.VisualStudio.RpcContracts.UnifiedSettings;
@@ -191,10 +192,12 @@ public sealed class ShellTests
         Assert.IsTrue(await Shell.AskAsync("asked", "yes", "no", Token));
         studio.Choices.Enqueue("no");
         Assert.IsFalse(await Shell.AskAsync("asked", "yes", "no", Token));
+        studio.Choices.Enqueue("a");
+        Assert.AreEqual("a", await Shell.ChooseAsync("list", ["a", "b"], Token));
         studio.Choices.Enqueue("b");
         Assert.AreEqual("b", await Shell.ChooseAsync("list", ["a", "b"], Token));
         Assert.IsNull(await Shell.ChooseAsync("list", ["a", "b"], Token));
-        CollectionAssert.AreEqual(new[] { "told", "closed", "asked", "asked", "list", "list" }, studio.Prompts);
+        CollectionAssert.AreEqual(new[] { "told", "closed", "asked", "asked", "list", "list", "list" }, studio.Prompts);
 
         studio.Answers["IFileDialogService.SelectFileAsync"] = _ => "/app.exe";
         studio.Answers["IFileDialogService.SelectDirectoryAsync"] = _ => "/folder";
@@ -211,7 +214,8 @@ public sealed class ShellTests
         object?[] call = studio.Calls.Single(item => item.Name == "IDocumentService.OpenDocumentAsync").Arguments;
         Assert.AreEqual(Feature, ((Uri)call[0]!).LocalPath);
         OpenDocumentOptions options = (OpenDocumentOptions)call[1]!;
-        Assert.AreEqual((2, 4, true), (options.Selection!.Value.StartLine, options.Selection.Value.StartColumn, options.Activate));
+        Assert.AreEqual(new Microsoft.VisualStudio.RpcContracts.Utilities.Range(2, 4, 2, 4), options.Selection);
+        Assert.AreEqual((true, false), (options.Activate, options.IsPreview));
         Assert.AreEqual("EvidenceWindow", studio.Windows.Single());
     }
 
@@ -252,11 +256,17 @@ public sealed class ShellTests
         await Shell.ReportAsync(new InvalidOperationException(), Token);
         Assert.AreEqual(0, restarts);
 
-        studio.Host.Connect = _ => new InitializeResult { ProtocolVersion = "1", HostVersion = "2.0", RuntimeVersion = "10.0" };
+        List<bool> connections = [];
+        studio.Host.Connect = isRestart =>
+        {
+            connections.Add(isRestart);
+            return new InitializeResult { ProtocolVersion = "1", HostVersion = "2.0", RuntimeVersion = "10.0" };
+        };
         studio.Choices.Enqueue(Strings.RestartAction);
         await Shell.ReportAsync(new InvalidOperationException(), Token);
 
         Assert.AreEqual(1, restarts);
+        Assert.IsTrue(connections.Single());
         Assert.HasCount(3, studio.Prompts);
         StringAssert.Contains(studio.Prompts[2], "2.0 (.NET 10.0)");
     }
@@ -278,6 +288,9 @@ public sealed class ShellTests
         CollectionAssert.AreEqual(new[] { false, true, true }, connections);
         StringAssert.Contains(studio.Prompts[0], Strings.RuntimeMissing);
         Assert.AreEqual(Strings.UnexpectedError, studio.Prompts[1]);
+        UserPromptConfiguration.OptionPrompt prompt = (UserPromptConfiguration.OptionPrompt)studio.Calls
+            .First(call => call.Name == "IUserPromptService.ShowUserPromptWithConfigurationAsync").Arguments[1]!;
+        CollectionAssert.AreEqual(new[] { Strings.RestartAction, Strings.CloseAction }, prompt.Options.Select(option => option.Text).ToArray());
         studio.Host.Connect = _ => throw new OperationCanceledException();
         await Assert.ThrowsAsync<OperationCanceledException>(() => studio.Create<AboutCommand>().ExecuteCommandAsync(studio.Context(), Token));
     }
@@ -364,6 +377,7 @@ public sealed class ShellTests
         await support.PrepareAsync(Token);
         Assert.AreEqual(1, studio.Count("IDocumentService.SaveAllAsync"));
         Assert.AreEqual("RunWindow", studio.Windows.Single());
+        Assert.IsFalse(studio.HasFocus);
     }
 
     [TestMethod]

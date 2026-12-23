@@ -104,14 +104,7 @@ internal sealed class ProcessHostSession : IHostSession
     private static async Task<bool> WaitAsync(Process process, TimeSpan timeout)
     {
         using CancellationTokenSource limit = new(timeout);
-        try
-        {
-            await process.WaitForExitAsync(limit.Token);
-            return true;
-        }
-        catch (OperationCanceledException)
-        {
-            return false;
-        }
+        await process.WaitForExitAsync(limit.Token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        return process.HasExited;
     }
 }

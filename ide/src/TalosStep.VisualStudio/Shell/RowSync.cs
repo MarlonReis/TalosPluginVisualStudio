@@ -21,20 +21,19 @@ internal static class RowSync
         where TRow : class
     {
         HashSet<string> wanted = [.. nodes.Select(keyOfNode)];
-        for (int end = rows.Count; end > 0;)
+        for (int last = rows.Count - 1; last >= 0; last--)
         {
-            int start = end;
+            int start = last + 1;
             while (start > 0 && !wanted.Contains(keyOfRow(rows[start - 1])))
             {
                 start--;
             }
 
-            if (start < end)
+            if (start <= last)
             {
-                rows.RemoveRange(start, end - start);
+                rows.RemoveRange(start, last - start + 1);
+                last = start;
             }
-
-            end = start - 1;
         }
 
         Dictionary<string, TRow> known = rows.ToDictionary(keyOfRow);

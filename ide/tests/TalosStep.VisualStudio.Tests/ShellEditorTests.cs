@@ -113,6 +113,7 @@ public sealed class ShellEditorTests
         await cases.OnShowAsync(Token);
         await UntilAsync(() => studio.Get<CasesModel>().Rows.Count > 0);
         await cases.OnHideAsync(Token);
+        Assert.IsFalse((bool)typeof(CasesModel).GetField("isVisible", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(studio.Get<CasesModel>())!);
 
         EvidenceWindow evidence = studio.Create<EvidenceWindow>();
         await evidence.OnShowAsync(Token);
@@ -185,6 +186,7 @@ public sealed class ShellEditorTests
             await studio.Create<FileSettingsCommand>().ExecuteCommandAsync(studio.Context(("Shell.ActiveSelectionUri", new Uri(files[0]).AbsoluteUri)), Token);
             Assert.AreEqual(files[0], studio.Get<SettingsModel>().Path);
             Assert.HasCount(3, studio.Windows);
+            Assert.IsTrue(studio.HasFocus);
         }
         finally
         {
@@ -202,6 +204,7 @@ public sealed class ShellEditorTests
         await ExecuteAsync<FindUsagesCommand>();
 
         Assert.AreEqual("UsageWindow", studio.Windows.Single());
+        Assert.IsTrue(studio.HasFocus);
         UsageListData list = studio.Get<UsageListData>();
         Assert.AreEqual(Strings.UsagesPartial, list.Message);
         Assert.AreEqual(Strings.UsagesTitle, list.ListText);
@@ -213,7 +216,9 @@ public sealed class ShellEditorTests
         StringAssert.Contains(step.Text, "ready");
         await step.Open.ExecuteAsync(null, studio.Context(), Token);
         object?[] opened = studio.Calls.Single(call => call.Name == "IDocumentService.OpenDocumentAsync").Arguments;
-        Assert.AreEqual((3, 6), (((OpenDocumentOptions)opened[1]!).Selection!.Value.StartLine, ((OpenDocumentOptions)opened[1]!).Selection!.Value.StartColumn));
+        OpenDocumentOptions options = (OpenDocumentOptions)opened[1]!;
+        Microsoft.VisualStudio.RpcContracts.Utilities.Range expected = new(3, 6, 3, 6);
+        Assert.AreEqual((expected, expected, true, true), (options.Selection, options.EnsureVisible, options.IsPreview, options.Activate));
 
         await ExecuteAsync<GoToGherkinCommand>();
         Assert.HasCount(2, studio.Windows);
@@ -231,6 +236,20 @@ public sealed class ShellEditorTests
         CollectionAssert.AreEqual(new[] { Strings.NotUsed, Strings.NoDefinition, Strings.UnexpectedError }, studio.Prompts);
         answers[ProtocolInfo.ListUsagesMethod] = new OperationCanceledException();
         await Assert.ThrowsAsync<OperationCanceledException>(() => ExecuteAsync<FindUsagesCommand>());
+    }
+
+    /// <summary>Two definitions share a line, so the column of the caret decides. The first one ends before column 20.</summary>
+    [TestMethod]
+    [DataRow(19, "second")]
+    [DataRow(18, "first")]
+    public async Task TheCaretChoosesTheDefinition(int offset, string text)
+    {
+        answers[ProtocolInfo.ListUsagesMethod] = Usages(false, DefinitionAt("first", 5, 9, 20), DefinitionAt("second", 5, 20, 33));
+        studio.Open(Steps, Code, Code.IndexOf("        Define", StringComparison.Ordinal) + offset);
+
+        await ExecuteAsync<FindUsagesCommand>();
+
+        StringAssert.Contains(studio.Get<UsageListData>().Items.Single().Text, text);
     }
 
     [TestMethod]
@@ -321,10 +340,15 @@ public sealed class ShellEditorTests
     {
         ITextViewSnapshot view = studio.Open(Steps, Code);
         answers[ProtocolInfo.ListUsagesMethod] = Usages(true, Definition("ready", 5, Usage("A-1", 3)), Definition("removed", 50));
+        int lines = view.Document.Lines.Count;
         using TextViewTagger<CodeLensTag> tagger = await studio.Create<DefinitionTaggerProvider>().CreateTaggerAsync(view, Token);
         await RequestTagsAsync(tagger, null);
         await RequestTagsAsync(tagger, view.Document);
         Assert.HasCount(1, await TagsAsync(1));
+        TaggedTrackingTextRange<CodeLensTag> tag = (await CreateTagsAsync(tagger, view.Document)).Single();
+        Assert.AreEqual((Code.IndexOf("Define", StringComparison.Ordinal), "Define(\"ready\", a => b);".Length), (tag.Start, tag.Length));
+        answers[ProtocolInfo.ListUsagesMethod] = Usages(true, Definition("ready", 5, Usage("A-1", 3)), Definition("last", lines), Definition("removed", lines + 1));
+        Assert.HasCount(2, await CreateTagsAsync(tagger, view.Document));
 
         DefinitionLensProvider provider = studio.Create<DefinitionLensProvider>();
         string name = UsageQuery.Identify(studio.Get<UsageBoard>().Find(Steps)!).Keys.First();
@@ -343,6 +367,8 @@ public sealed class ShellEditorTests
         Assert.IsNull(await provider.TryCreateCodeLensAsync(Element(CodeElementKind.KnownValues.Type, "t"), body, Token));
         studio.Settings[EditorOptions.LensOnMethodSetting] = (SettingValueType.Boolean, "true");
         Assert.IsNull(await provider.TryCreateCodeLensAsync(method, Place(view.Document, 1, 2), Token));
+        Assert.IsNull(await provider.TryCreateCodeLensAsync(method, Place(view.Document, 6, 6), Token));
+        Assert.IsNotNull(await provider.TryCreateCodeLensAsync(method, Place(view.Document, 5, 5), Token));
         using DefinitionLens above = (DefinitionLens)(await provider.TryCreateCodeLensAsync(method, body, Token))!;
         StringAssert.Contains((await above.GetLabelAsync(body, Token)).Text, "1");
         Assert.IsEmpty(await CreateTagsAsync(tagger, view.Document));
@@ -363,13 +389,18 @@ public sealed class ShellEditorTests
         ITextViewSnapshot view = studio.Open(Feature, Text);
         answers[ProtocolInfo.ListResultsMethod] = new ResultListResult
         {
-            Cases = [new CaseResultInfo("A-1", 3, new CaseResult(CaseOutcome.Passed, 1000)), new CaseResultInfo("A-9", 90, null)],
+            Cases = [new CaseResultInfo("A-1", 3, new CaseResult(CaseOutcome.Passed, 1000)), new CaseResultInfo("A-8", view.Document.Lines.Count, null), new CaseResultInfo("A-9", 90, null)],
         };
         using TextViewTagger<CodeLensTag> tagger = await studio.Create<ScenarioTaggerProvider>().CreateTaggerAsync(view, Token);
         await RequestTagsAsync(tagger, view.Document);
         Assert.HasCount(1, await TagsAsync(1));
         RunMark[] marks = (RunMark[])studio.Calls.Single(call => call.Name == "IRunBridge.SetMarksAsync").Arguments[1]!;
-        CollectionAssert.AreEqual(new[] { RunMarkState.Passed, RunMarkState.None }, marks.Select(mark => mark.State).ToArray());
+        CollectionAssert.AreEqual(new[] { RunMarkState.Passed, RunMarkState.None, RunMarkState.None }, marks.Select(mark => mark.State).ToArray());
+
+        TaggedTrackingTextRange<CodeLensTag>[] created = [.. await CreateTagsAsync(tagger, view.Document)];
+        Assert.HasCount(2, created);
+        TaggedTrackingTextRange<CodeLensTag> tag = created[0];
+        Assert.AreEqual((Text.IndexOf("Scenario", StringComparison.Ordinal), "Scenario: save"), (tag.Start, tag.Tag.Description));
 
         CodeElement scenario = Element(ScenarioTagger.Kind, "A-1");
         CodeElement other = Element(CodeElementKind.KnownValues.Method, "m");
@@ -493,14 +524,16 @@ public sealed class ShellEditorTests
 
     private static UsageListResult Usages(bool isPartial, params DefinitionUsages[] definitions) => new() { IsPartial = isPartial, Definitions = definitions };
 
-    private static DefinitionUsages Definition(string? text, int line, params CaseUsage[] cases) => new()
+    private static DefinitionUsages Definition(string? text, int line, params CaseUsage[] cases) => DefinitionAt(text, line, 9, 33, cases);
+
+    private static DefinitionUsages DefinitionAt(string? text, int line, int first, int end, params CaseUsage[] cases) => new()
     {
         Definition = new DefinitionInfo
         {
-            Position = new SourcePosition(Steps, line, 9), Text = text, Form = DefinitionForm.Sentence,
+            Position = new SourcePosition(Steps, line, first), Text = text, Form = DefinitionForm.Sentence,
             Status = text is null ? DefinitionStatus.Unresolved : DefinitionStatus.Resolved, IsConditional = false,
         },
-        End = new SourcePosition(Steps, line, 33),
+        End = new SourcePosition(Steps, line, end),
         ContextType = "C",
         Cases = cases,
     };

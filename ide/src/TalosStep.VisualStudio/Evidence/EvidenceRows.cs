@@ -28,7 +28,7 @@ internal sealed class EvidenceRow
         Time = LiveTexts.Seconds(step.DurationMs);
         Difference = (isFirstDifference ? Strings.EvidenceFirstDifference + ": " : string.Empty) + (hasComparison ? EvidenceTexts.Difference(pair) : string.Empty);
         IsFirstDifference = isFirstDifference;
-        Name = string.Join(", ", new[] { Text, Sentence, EvidenceTexts.State(step), Time, Difference }.Where(part => part.Length > 0));
+        Name = string.Join(", ", new[] { Text, Sentence, EvidenceTexts.State(step), Time, Difference }.Where(part => part.Length != 0));
     }
 
     public EvidencePair Pair { get; }

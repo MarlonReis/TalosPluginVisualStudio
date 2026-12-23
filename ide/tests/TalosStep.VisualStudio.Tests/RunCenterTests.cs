@@ -230,6 +230,19 @@ public sealed class RunCenterTests
     }
 
     [TestMethod]
+    public async Task ARunAfterACrashIsFollowed()
+    {
+        await center.StartAsync(new RunRequest { CaseIds = ["A-1"] }, Token);
+        news.Writer.Complete(new InvalidOperationException());
+        await UntilAsync(() => shell.Reported.Count == 1);
+        int asked = host.Requests.Count(item => item.Method == ProtocolInfo.RunChangesMethod);
+
+        await center.StartAsync(new RunRequest { CaseIds = ["A-1"] }, Token);
+
+        await UntilAsync(() => host.Requests.Count(item => item.Method == ProtocolInfo.RunChangesMethod) > asked);
+    }
+
+    [TestMethod]
     public async Task ANewHelperDoesNotKnowTheOldRuns()
     {
         await center.StartAsync(new RunRequest { CaseIds = ["A-1"] }, Token);

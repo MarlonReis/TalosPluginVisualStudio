@@ -382,7 +382,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
         HasPassed = comparison.Passed is not null;
         PassedFacts = comparison.Passed is { } other ? EvidenceTexts.Facts(other) : string.Empty;
         PassedNotice = EvidenceTexts.Passed(comparison);
-        CanKeep = PassedNotice.Length > 0;
+        CanKeep = PassedNotice.Length != 0;
         IReadOnlyList<EvidencePair> pairs = HasPassed ? comparison.Pairs : [.. found.Steps.Select((_, index) => new EvidencePair(PairKind.Same, index, null))];
         Rows.AddRange(pairs.Select((pair, index) => new EvidenceRow(
             pair.Current is { } place ? found.Steps[place] : comparison.Passed!.Steps[pair.Passed!.Value], pair, HasPassed && comparison.FirstDifference == index, HasPassed)));
@@ -456,7 +456,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
             cancellationToken.ThrowIfCancellationRequested();
             (passed, PassedImage) = (second, second?.Path);
             string reason = EvidenceTexts.Passed(comparison);
-            PassedNotice = reason.Length > 0 ? reason : secondNotice;
+            PassedNotice = reason.Length != 0 ? reason : secondNotice;
             DifferenceNotice = await MarkAsync(shown, passedRun, first, second, cancellationToken);
         }
         catch (OperationCanceledException)
@@ -505,7 +505,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
         string text = picture is null ? Strings.EvidenceNoPicture
             : nearest!.Order == step!.Order ? string.Empty
             : UsageText.Format(Strings.EvidenceNearest, PictureRow.Describe(nearest));
-        return (picture, failure.Length > 0 && text.Length > 0 ? failure + " " + text : failure + text);
+        return (picture, failure.Length != 0 && text.Length != 0 ? failure + " " + text : failure + text);
     }
 
     private async Task<string> MarkAsync(

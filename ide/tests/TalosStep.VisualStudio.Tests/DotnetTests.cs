@@ -1,4 +1,6 @@
 using System;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,6 +13,8 @@ namespace TalosStep.VisualStudio.Tests;
 public sealed class DotnetTests
 {
     private static readonly string Root = Path.GetPathRoot(Path.GetTempPath())!;
+
+    public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
     [DataRow(null, false)]
@@ -54,6 +58,34 @@ public sealed class DotnetTests
     {
         Assert.IsNull(await DotnetCommand.Installed().ReadAsync(["missing.dll"], Root, CancellationToken.None));
         Assert.IsNull(await new DotnetCommand(null).ReadAsync([], null, CancellationToken.None));
+    }
+
+    /// <summary>MSBuild starts other processes, and they must not stay either.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public async Task CancellationEndsTheWholeTree()
+    {
+        string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        using CancellationTokenSource source = new();
+        Task<string?> read = new DotnetCommand("/bin/sh").ReadAsync(["-c", "sleep 60 & echo $! > \"$0\"; wait", file], null, source.Token);
+        try
+        {
+            string id = string.Empty;
+            while (!id.EndsWith('\n'))
+            {
+                await Task.Delay(10, TestContext.CancellationToken);
+                id = File.Exists(file) ? await File.ReadAllTextAsync(file, TestContext.CancellationToken) : string.Empty;
+            }
+
+            using Process child = Process.GetProcessById(int.Parse(id, CultureInfo.InvariantCulture));
+            await source.CancelAsync();
+            await Assert.ThrowsAsync<OperationCanceledException>(() => read);
+            await child.WaitForExitAsync(TestContext.CancellationToken).WaitAsync(TimeSpan.FromSeconds(20), TestContext.CancellationToken);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
     }
 
     [TestMethod]

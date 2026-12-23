@@ -117,7 +117,7 @@ internal sealed class LiveRow : NotifyPropertyChangedObject
             LiveState.Unknown => Strings.LiveUnknown,
             _ => Strings.NotRun,
         };
-        Name = string.Join(", ", new[] { $"{Keyword} {Text}".Trim(), state, Detail }.Where(part => part.Length > 0));
+        Name = string.Join(", ", new[] { $"{Keyword} {Text}".Trim(), state, Detail }.Where(part => part.Length != 0));
         Tick(utcNow);
     }
 

@@ -60,7 +60,7 @@ internal static class SettingText
             lines.Add(Format(nameof(Strings.SettingsMistake), mistake.Line, mistake.Column));
         }
 
-        if (result.UnknownKeys.Count > 0)
+        if (result.UnknownKeys.Count != 0)
         {
             lines.Add(Format(nameof(Strings.SettingsUnknown), string.Join(", ", result.UnknownKeys)));
         }

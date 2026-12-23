@@ -12,7 +12,7 @@ internal static class ScreenTexts
 {
     /// <summary>A type and a name, such as <c>Button "Save" #SaveAddress</c>. It never has the value of a field.</summary>
     public static string Name(ScreenControl control) =>
-        control.Type + (control.Name.Length > 0 ? $" \"{control.Name}\"" : string.Empty) + (control.AutomationId.Length > 0 ? $" #{control.AutomationId}" : string.Empty);
+        control.Type + (control.Name.Length != 0 ? $" \"{control.Name}\"" : string.Empty) + (control.AutomationId.Length != 0 ? $" #{control.AutomationId}" : string.Empty);
 
     /// <summary>A selector with its scopes, as the test names them.</summary>
     public static string Selector(string selector, IEnumerable<ScreenScope> scopes) => string.Concat(
@@ -39,7 +39,7 @@ internal static class ScreenTexts
         Line(Strings.DetailType, detail.Control.Type),
         Line(Strings.DetailName, detail.Control.Name),
         Line("AutomationId", detail.Control.AutomationId),
-        Line(Strings.DetailPanel, string.Join(" \u203A ", detail.Ancestors.Where(item => item.Name.Length + item.AutomationId.Length > 0).Select(Name))),
+        Line(Strings.DetailPanel, string.Join(" \u203A ", detail.Ancestors.Where(item => (item.Name + item.AutomationId).Length != 0).Select(Name))),
         Line(Strings.DetailState, string.Join(", ", StatesOf(detail))),
         Line(Strings.DetailPatterns, string.Join(", ", detail.Patterns)),
     });

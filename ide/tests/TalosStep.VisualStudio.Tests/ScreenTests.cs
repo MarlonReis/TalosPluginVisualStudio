@@ -11,6 +11,7 @@ using TalosStep.VisualStudio.Activation;
 using TalosStep.VisualStudio.Configuration;
 using TalosStep.VisualStudio.Creation;
 using TalosStep.VisualStudio.Hosting;
+using TalosStep.VisualStudio.Resources;
 using TalosStep.VisualStudio.Shell;
 
 namespace TalosStep.VisualStudio.Tests;
@@ -47,6 +48,8 @@ public sealed class ScreenTests
             Info("evidenceDirectory", SettingValueKind.Folder, "/e", "/e", SettingOrigin.Default),
             Info("queueCapacity", SettingValueKind.Count, "8", "8", SettingOrigin.Default, max: 64)));
         SettingsModel model = new(Service, shell);
+        await ExecuteAsync(model.OpenAsJson);
+        Assert.IsEmpty(shell.Opened);
 
         await model.OpenAsync("/p/talosstep.json", TestContext.CancellationToken);
 
@@ -88,7 +91,10 @@ public sealed class ScreenTests
         Assert.HasCount(3, first);
         StringAssert.Contains(first[0], "line 2, column 5");
         StringAssert.Contains(first[1], "a, b");
-        StringAssert.Contains(model.Message, "comments");
+        Assert.AreEqual(Strings.SettingsComments, model.Message);
+        host.Answers.Enqueue(new SettingsResult { Settings = [], UnknownKeys = ["a"] });
+        await ExecuteAsync(model.Reload);
+        StringAssert.EndsWith(model.Message, ": a.");
     }
 
     [TestMethod]
@@ -197,6 +203,15 @@ public sealed class ScreenTests
     public async Task TheDialogCreatesTheProjectAndOpensTheFeature()
     {
         NewProjectModel model = await PreparedAsync();
+        Assert.AreEqual((true, false, true, false), (model.ScreenshotOnFailure, model.VideoOnFailure, model.SampleFeature, model.Lifecycle));
+        List<bool> edits = [];
+        model.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName == nameof(model.CanEdit))
+            {
+                edits.Add(model.CanEdit);
+            }
+        };
         model.Name = " Folha.Testes ";
         shell.Program = "/app.exe";
         await ExecuteAsync(model.BrowseApplication);
@@ -214,6 +229,7 @@ public sealed class ScreenTests
         CollectionAssert.AreEqual(new[] { "/p/P.csproj" }, shell.Added);
         CollectionAssert.AreEqual(new[] { "/p/a.feature:1:1" }, shell.Opened);
         Assert.AreEqual((1, true, string.Empty), (closed, model.CanEdit, model.Message));
+        CollectionAssert.AreEqual(new[] { false, true }, edits);
     }
 
     [TestMethod]

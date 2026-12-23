@@ -114,6 +114,16 @@ public sealed class LiveModelTests
         Assert.HasCount(4, model.Rows);
     }
 
+    /// <summary>The helper can read a clock that is ahead of the one of the panel.</summary>
+    [TestMethod]
+    public async Task ACommandThatStartsLaterAddsNoTime()
+    {
+        await SendAsync(Case(Step(
+            1, LiveState.Running, Command(1, "Fill", LiveState.Passed) with { DurationMs = 49.5 }, Command(2, "Click", LiveState.Running) with { StartedUtc = now.AddMinutes(1) })));
+
+        Assert.AreEqual("0.0 s", model.Rows[0].Time);
+    }
+
     [TestMethod]
     public async Task TheClockMovesWithoutTheHelper()
     {
@@ -325,7 +335,7 @@ public sealed class LiveModelTests
     private static LiveCommand Command(int order, string operation, LiveState state) =>
         new() { Order = order, Operation = operation, Selector = "#Name", State = state, DurationMs = 100 };
 
-    private static RunInfo Run(string id, RunState state) => new() { Id = id, ProjectFile = "/p.csproj", CaseIds = ["A-1"], State = state };
+    private static RunInfo Run(string id, RunState state) => new() { Id = id, ProjectFile = id == "r1" ? "/p.csproj" : $"/{id}.csproj", CaseIds = ["A-1"], State = state };
 
     private Task ExecuteAsync(AsyncCommand command, object? parameter) => ((IAsyncCommand)command).ExecuteAsync(parameter, null!, Token);
 

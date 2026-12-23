@@ -121,7 +121,7 @@ internal sealed class SettingsModel : NotifyPropertyChangedObject
         commands = new ExclusiveCommand(shell);
         Save = commands.Create(SaveAsync);
         Reload = commands.Create(ReadAsync);
-        OpenAsJson = commands.Create(cancellationToken => Path.Length > 0 ? shell.OpenAsync(Path, 1, 1, cancellationToken) : Task.CompletedTask);
+        OpenAsJson = commands.Create(cancellationToken => Path.Length != 0 ? shell.OpenAsync(Path, 1, 1, cancellationToken) : Task.CompletedTask);
     }
 
     [DataMember]

@@ -45,7 +45,7 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
     private readonly TimeSpan interval;
     private CancellationTokenSource? watch;
     private CancellationTokenSource? picking;
-    private RecordingState state = new(false, [], []);
+    private RecordingState state = new(IsActive: default, [], []);
     private SourcePosition? target;
     private string notice = string.Empty;
     private string check = nameof(TestCommand.ShouldDisplay);

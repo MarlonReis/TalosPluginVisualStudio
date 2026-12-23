@@ -274,6 +274,11 @@ public sealed class InspectorModelTests
         answers[ProtocolInfo.ScreenChildrenMethod] = _ => throw new HostUnavailableException(HostFailure.Rejected, "x") { ErrorCode = -1 };
         await RunAsync(model.RefreshTree);
         Assert.HasCount(2, shell.Reported);
+        answers[ProtocolInfo.ScreenChildrenMethod] = _ => new ScreenChildrenResult([], false, false);
+        await RunAsync(model.RefreshTree);
+        Assert.IsFalse(model.CanRestart);
+        model.SelectedWindow = string.Empty;
+        Assert.AreEqual(Strings.ScreenChoose, model.Message);
     }
 
     [TestMethod]
@@ -401,6 +406,7 @@ public sealed class InspectorModelTests
         Assert.IsTrue(model.HasPreview);
         now = now with { HasCheck = false };
         await RunAsync(model.Start);
+        Assert.IsFalse(model.HasPreview);
         await RunAsync(model.Stop);
         await RunAsync(model.Write);
         Assert.AreEqual((true, Strings.RecorderNoCheck), (model.HasPreview, model.Message));

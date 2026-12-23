@@ -31,6 +31,34 @@ public sealed class HostProcessTests
         Assert.AreEqual("0.1.0", result.HostVersion);
         StringAssert.StartsWith(result.RuntimeVersion, "10.");
         Assert.IsTrue(session.IsAlive);
+
+        // The helper talks through its pipe, and no window appears.
+        ProcessStartInfo start = ((Process)typeof(ProcessHostSession).GetField("process", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!).StartInfo;
+        Assert.AreEqual((true, false, false), (start.CreateNoWindow, start.RedirectStandardInput, start.RedirectStandardOutput));
+    }
+
+    [TestMethod]
+    public async Task AHelperThatDoesNotEndIsEnded()
+    {
+        Process slow = StartIdleHost();
+        using Process watched = Process.GetProcessById(slow.Id);
+
+        await ProcessHostSession.EndAsync(slow, TimeSpan.Zero);
+
+        Assert.IsTrue(watched.HasExited);
+    }
+
+    /// <summary>The connection can stay open for a moment after the process ended.</summary>
+    [TestMethod]
+    public async Task AnEndedProcessIsNotAlive()
+    {
+        System.IO.Pipelines.Pipe pipe = new();
+        Process ended = StartIdleHost();
+        ended.Kill();
+        await ended.WaitForExitAsync();
+        await using ProcessHostSession session = new(ended, new Duplex(pipe.Reader.AsStream()));
+
+        Assert.IsFalse(session.IsAlive);
     }
 
     [TestMethod]
@@ -203,6 +231,36 @@ public sealed class HostProcessTests
         await source.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(() => Launcher(HostAssembly).LaunchAsync(source.Token));
+    }
+
+    /// <summary>A connection that says nothing.</summary>
+    private sealed class Duplex(Stream input) : Stream
+    {
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => true;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override void Flush()
+        {
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => input.ReadAsync(buffer, cancellationToken);
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+        }
     }
 
     internal static string Metadata(string key) => typeof(HostProcessTests).Assembly

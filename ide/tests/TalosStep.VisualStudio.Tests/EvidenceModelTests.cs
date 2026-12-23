@@ -36,6 +36,7 @@ public sealed class EvidenceModelTests
     private readonly RunCenterTests.Support support = new() { Wanted = false };
     private readonly Dictionary<string, Func<object, object>> answers = [];
     private readonly List<double> frames = [];
+    private readonly TaskCompletionSource<object> Never = new();
     private EvidenceModel model = null!;
     private EvidenceAttempt failed = null!;
     private EvidenceAttempt passed = null!;
@@ -155,6 +156,18 @@ public sealed class EvidenceModelTests
 
         Assert.AreEqual((0d, (byte)0), (model.Position, File.ReadAllBytes(model.Image!).Single()));
 
+        // The pictures of the passed run are read after the ones of this run, so an old answer can also be late there.
+        screen.Answer = (method, request, _) => ((FrameRequest)request).VideoPath == "/e/recording.mp4" ? Task.FromResult(answers[method](request)) : Never.Task;
+        model.Position = 100;
+        await Task.WhenAny(model.Showing, Task.Delay(200, Token));
+        old = model.Showing;
+        screen.Answer = (method, request, _) => Task.FromResult(answers[method](request));
+        model.Selected = "2";
+        await model.Showing;
+        Never.SetResult(new FrameResult(null, 0));
+        await old;
+        Assert.AreEqual((byte)3, File.ReadAllBytes(model.PassedImage!).Single());
+
         // A line that only the passed run has shows only that picture.
         await RunAsync(model.Select, "passed 1");
         await model.Showing;
@@ -240,6 +253,42 @@ public sealed class EvidenceModelTests
     }
 
     [TestMethod]
+    public async Task TheTimelineHasTheLengthOfThisRun()
+    {
+        answers[ProtocolInfo.FrameMethod] = request =>
+        {
+            frames.Add(((FrameRequest)request).OffsetMs);
+            return new FrameResult([1], ((FrameRequest)request).VideoPath == "/e/recording.mp4" ? 2000 : 9000);
+        };
+        await OpenAsync();
+        Assert.AreEqual(2000d, model.Length);
+
+        // Positions that are close show the same picture, so it is read once.
+        int read = frames.Count;
+        model.Position = 1310;
+        await model.Showing;
+        Assert.HasCount(read, frames);
+    }
+
+    [TestMethod]
+    public async Task AnOldComparisonDoesNotReplaceANewOne()
+    {
+        await OpenAsync();
+        TaskCompletionSource<object> slow = new();
+        screen.Answer = (method, request, _) => method == ProtocolInfo.DifferenceMethod ? slow.Task : Task.FromResult(answers[method](request));
+        model.IsMarking = true;
+        await Task.WhenAny(model.Showing, Task.Delay(200, Token));
+        Task old = model.Showing;
+        screen.Answer = (method, request, _) => Task.FromResult(answers[method](request));
+        model.Selected = "0";
+        await model.Showing;
+        slow.SetResult(new DifferenceResult(null, 0));
+        await old;
+
+        Assert.StartsWith("25.0", model.DifferenceNotice);
+    }
+
+    [TestMethod]
     public async Task AnInspectorThatFailsLeavesTheStepsAndTheCaptures()
     {
         failed = failed with { Pictures = [Picture("failure.png", 3, 800)] };
@@ -291,7 +340,11 @@ public sealed class EvidenceModelTests
         answers[ProtocolInfo.DifferenceMethod] = _ => throw new HostUnavailableException(HostFailure.Rejected, "x");
         model.Selected = "2";
         await model.Showing;
-        Assert.AreEqual(Strings.EvidenceVideoUnreadable, model.DifferenceNotice);
+        Assert.AreEqual((Strings.EvidenceVideoUnreadable, false), (model.DifferenceNotice, model.CanRestart));
+        answers[ProtocolInfo.DifferenceMethod] = _ => throw new HostUnavailableException(HostFailure.RestartLimitReached, "x");
+        model.Selected = "0";
+        await model.Showing;
+        Assert.AreEqual((Strings.ScreenStopped, true), (model.DifferenceNotice, model.CanRestart));
 
         failed = failed with { Pictures = [Picture("failure.png", 3, 800)] };
         passed = passed with { Pictures = [Picture("shot-a.png", 1, 640)] };

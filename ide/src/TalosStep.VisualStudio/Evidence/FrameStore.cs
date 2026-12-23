@@ -14,6 +14,9 @@ namespace TalosStep.VisualStudio.Evidence;
 internal sealed class FrameStore : IDisposable
 {
     private const string LockName = "in-use";
+
+    /// <summary>100 MB.</summary>
+    private const long DefaultLimit = 104_857_600;
     private readonly object gate = new();
     private readonly string root;
     private readonly long limit;
@@ -22,7 +25,7 @@ internal sealed class FrameStore : IDisposable
     private string folder = string.Empty;
 
     public FrameStore()
-        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TalosStep", "frames"), 100 * 1024 * 1024)
+        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TalosStep", "frames"), DefaultLimit)
     {
     }
 

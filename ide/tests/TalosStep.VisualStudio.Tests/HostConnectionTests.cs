@@ -64,6 +64,22 @@ public sealed class HostConnectionTests
     }
 
     [TestMethod]
+    public async Task ACancelledStartIsNotRepeated()
+    {
+        using CancellationTokenSource source = new();
+        FakeLauncher launcher = new((_, _) =>
+        {
+            source.Cancel();
+            return Task.FromException<IHostSession>(new HostStartException("broken"));
+        });
+        await using HostConnection connection = Create(launcher);
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => connection.ConnectAsync("/a", source.Token));
+
+        Assert.AreEqual(1, launcher.Launches);
+    }
+
+    [TestMethod]
     public async Task OldCrashesDoNotCount()
     {
         FakeLauncher launcher = Healthy();

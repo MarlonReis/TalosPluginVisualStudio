@@ -362,7 +362,7 @@ internal sealed class InspectorModel : ScreenModel
         Commands.AddRange(found.Commands.Select(name => new FilterChoice(name, name)));
         Command = found.Commands.Count > 0 ? found.Commands[0] : string.Empty;
         NoSelector = found.Suggestions.Count == 0 ? UsageText.Format(Strings.InspectorNoSelector, ScreenTexts.Name(detail.Control)) : string.Empty;
-        if (Suggestions.Count > 0)
+        if (Suggestions.Count != 0)
         {
             Fill(Suggestions[0].Suggestion);
         }

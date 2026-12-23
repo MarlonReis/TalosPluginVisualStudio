@@ -91,6 +91,20 @@ public sealed class CasesTests
     }
 
     [TestMethod]
+    public async Task OnlyAFileWithErrorsIsShownWithoutCases()
+    {
+        list = new CaseListResult
+        {
+            IsPartial = false, Features = [.. Sample().Features, new CaseFeature { Path = "/s/App.Tests/Empty.feature", Name = "E", IsValid = true, Cases = [] }],
+        };
+        await model.LoadAsync(Token);
+        Assert.AreEqual("Bad.feature", model.Rows[^1].Text);
+
+        model.Search = "first";
+        CollectionAssert.AreEqual(new[] { "App.Tests", "A.feature", "A-1  first" }, model.Rows.Select(row => row.Text).ToArray());
+    }
+
+    [TestMethod]
     [DataRow("a-2", "", "All", "A-2")]
     [DataRow("SECOND", "", "All", "A-2")]
     [DataRow("xm", "", "All", "A-2")]
@@ -121,6 +135,7 @@ public sealed class CasesTests
     {
         await model.LoadAsync(Token);
         CaseRow kept = model.Rows[2];
+        FilterChoice smoke = model.Tags[1];
         model.Selected = kept;
         await ExecuteAsync(model.Toggle, model.Rows[3].Key);
         Assert.IsFalse(model.Rows.Any(row => row.Text.StartsWith("A-2", StringComparison.Ordinal)));
@@ -130,6 +145,7 @@ public sealed class CasesTests
         list = Sample(extra: new CaseItem(Case("A-0", "new", 2), null), first: Failed);
         await model.LoadAsync(Token);
 
+        Assert.AreSame(smoke, model.Tags[1]);
         Assert.AreSame(kept, model.Selected);
         Assert.AreSame(kept, model.Rows[3]);
         Assert.AreEqual("failed", kept.Result);
@@ -316,6 +332,9 @@ public sealed class CasesTests
 
         Assert.AreEqual("fbna", string.Concat(rows.Select(row => row.Key)));
         Assert.AreSame(b, rows[1]);
+        Sync(rows, [nodes[5], nodes[0]]);
+        Assert.AreEqual("fa", string.Concat(rows.Select(row => row.Key)));
+        Sync(rows, [nodes[0]]);
         Sync(rows, []);
         Assert.IsEmpty(rows);
     }
