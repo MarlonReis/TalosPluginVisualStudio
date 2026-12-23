@@ -24,6 +24,12 @@ internal static class ElementReader
         (AutomationElement.IsTextPatternAvailableProperty, ControlPattern.Text),
     ];
 
+    private static readonly AutomationProperty[] _clicked =
+    [
+        AutomationElement.IsInvokePatternAvailableProperty, AutomationElement.IsTogglePatternAvailableProperty,
+        AutomationElement.IsSelectionItemPatternAvailableProperty,
+    ];
+
     /// <summary>One request for all facts of a control. Without it, every fact is a call to the other process.</summary>
     public static CacheRequest Request(TreeScope scope)
     {
@@ -85,6 +91,13 @@ internal static class ElementReader
     public static Rectangle AreaOf(System.Windows.Rect area) => area.IsEmpty
         ? Rectangle.Empty
         : Rectangle.FromLTRB((int)Math.Floor(area.Left), (int)Math.Floor(area.Top), (int)Math.Ceiling(area.Right), (int)Math.Ceiling(area.Bottom));
+
+    /// <summary>The text inside a button is an element too, but a click on it goes to the button.</summary>
+    public static AutomationElement ControlOf(AutomationElement element) =>
+        element.Current.ControlType == ControlType.Text && TreeWalker.ControlViewWalker.GetParent(element) is { } parent
+        && _clicked.Any(property => parent.GetCurrentPropertyValue(property) is true)
+            ? parent
+            : element;
 
     /// <summary>What contains the control, from the direct parent to the window.</summary>
     public static IEnumerable<AutomationElement> ParentsOf(AutomationElement element, CacheRequest request)

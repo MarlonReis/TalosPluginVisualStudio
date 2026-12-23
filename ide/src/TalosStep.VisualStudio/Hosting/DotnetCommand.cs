@@ -35,10 +35,12 @@ internal sealed class DotnetCommand(string? path) : IDotnetCommand
             .Select(folder => System.IO.Path.Combine(folder, fileName))
             .FirstOrDefault(exists);
 
+    private static string FileName => OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet";
+
     public static DotnetCommand Installed() => new(Find(
         Environment.GetEnvironmentVariable("PATH"),
         Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-        OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet",
+        FileName,
         File.Exists));
 
     public async Task<string?> ReadAsync(IReadOnlyList<string> arguments, string? folder, CancellationToken cancellationToken)

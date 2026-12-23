@@ -128,8 +128,7 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
 
         NativeMethods.Position position = NativeMethods.Pointer();
 
-        // The text inside a button is an element too, but only the button is a control that a test can name.
-        AutomationElement found = TreeWalker.ControlViewWalker.Normalize(AutomationElement.FromPoint(new System.Windows.Point(position.X, position.Y)));
+        AutomationElement found = ElementReader.ControlOf(AutomationElement.FromPoint(new System.Windows.Point(position.X, position.Y)));
         return (found, ElementReader.AreaOf(found.Current.BoundingRectangle));
     }
 }

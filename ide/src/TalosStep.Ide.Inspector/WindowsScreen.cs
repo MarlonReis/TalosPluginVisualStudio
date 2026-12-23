@@ -264,12 +264,25 @@ internal sealed class WindowsScreen(IScreenWorker worker, OverlayThread overlay,
     private T Ask<T>(nint window, string control, Func<AutomationElement, T> question, T gone) =>
         Answers.OrGone(() => Find(window, control) is { } element ? question(element) : gone, gone);
 
+    /// <summary>Tells whether the control is the window, or is inside it or one of its dialogs.</summary>
+    private static bool IsIn(nint window, AutomationElement element)
+    {
+        CacheRequest request = ElementReader.Request(TreeScope.Element);
+        return ElementReader.ParentsOf(element, request).Prepend(element.GetUpdatedCache(request))
+            .Select(item => (nint)item.Cached.NativeWindowHandle)
+            .Any(own => own == window || Desktop.GetWindow(own, NativeMethods.OwnerRelation) == window);
+    }
+
     private AutomationElement? Find(nint window, string control)
     {
         if (known.Remove(control, out AutomationElement? element))
         {
-            // Any question fails when the control is gone. Then it also stays forgotten.
-            _ = element.Current.ProcessId;
+            // The application can keep a control whose dialog closed, and it still answers. It is in no window any more, so it stays forgotten.
+            if (!IsIn(window, element))
+            {
+                return null;
+            }
+
             known[control] = element;
             return element;
         }

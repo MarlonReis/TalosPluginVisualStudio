@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -7,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Automation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using TalosStep.Ide.Engine.Recorder;
 using TalosStep.Ide.Host.Inspection;
 using TalosStep.Ide.Protocol;
 
@@ -66,20 +66,12 @@ public sealed class RecordingTests : DesktopTest
 
         // A person reads the question first. The recorder learns the new dialog in that time.
         await Task.Delay(1000, Token);
-        (int x, int y) = await MiddleOfAsync(window, "Yes", new ScreenScope("Confirmation", true));
-        ConcurrentQueue<string> facts = [];
-        using (ElementReader.EventRequest().Activate())
-        {
-            Automation.AddAutomationEventHandler(InvokePattern.InvokedEvent, AutomationElement.FromHandle(HandleOf(window)), TreeScope.Subtree, (sender, _) =>
-                facts.Enqueue($"{(sender as AutomationElement)?.Cached.BoundingRectangle}, {NativeMethods.SinceInput().TotalMilliseconds} ms after the input at {x},{y}"));
-        }
-
-        Person.Click(x, y);
+        await ClickAsync(window, "Yes", new ScreenScope("Confirmation", true));
         ScreenControl saved = await UntilAsync(() => Screen.Find(window, "Address saved", []).Matches.SingleOrDefault());
         RecordingState state = await session.AddCheckAsync(new AddCheckRequest(saved.Id, TestCommand.ShouldDisplay), Token);
         session.StopRecording();
 
-        Assert.AreEqual("Click Save, Click Yes, ShouldDisplay", StepsOf(state), string.Join(", ", state.Doubts) + " " + string.Join("; ", facts));
+        Assert.AreEqual("Click Save, Click Yes, ShouldDisplay", StepsOf(state), string.Join(", ", state.Doubts));
         Assert.AreEqual("Confirmation", state.Steps[1].Scopes.Single(scope => scope.IsDialog).Selector.TrimStart('#'));
         Assert.IsTrue(state.HasCheck);
     }
@@ -112,7 +104,7 @@ public sealed class RecordingTests : DesktopTest
         await ClickAsync(window, "Row 4");
         await UntilAsync(session, TestCommand.Click);
         RecordingState state = session.ReadRecording();
-        Assert.AreEqual("Fill street, Select sizes, SetChecked agree, Scroll scroller, Click Row 4", StepsOf(state), string.Join(", ", state.Doubts));
+        Assert.AreEqual("Fill street, Select sizes, SetChecked agree, Scroll scroller, Click row4", StepsOf(state), string.Join(", ", state.Doubts));
         CollectionAssert.AreEqual(new[] { null, "Large", "true" }, state.Steps.Take(3).Select(step => step.Argument).ToArray());
         Assert.IsTrue(session.ReadRecording().Steps[0].NeedsValue);
     }
@@ -128,7 +120,7 @@ public sealed class RecordingTests : DesktopTest
         await ClickAsync(window, "Reset");
         await UntilAsync(session, state => state.Steps.Count == 1 && state.Doubts.Count == 2);
         RecordingState reset = session.ReadRecording();
-        Assert.AreEqual("Click Reset", StepsOf(reset));
+        Assert.AreEqual("Click reset", StepsOf(reset));
         CollectionAssert.AreEquivalent(new[] { TestCommand.Select, TestCommand.Click }, reset.Doubts.Select(doubt => doubt.Command).ToArray());
         Assert.IsTrue(reset.Doubts.All(doubt => doubt.Reason == DoubtReason.NotByPerson));
 
@@ -136,7 +128,32 @@ public sealed class RecordingTests : DesktopTest
         await ClickAsync(window, "#chip");
         await ClickAsync(window, "#page");
         await UntilAsync(session, state => state.Steps.Count == 2 && state.Doubts.Count == 3);
-        Assert.AreEqual("Click Reset, Fill page", StepsOf(session.ReadRecording()));
+        Assert.AreEqual("Click reset, Fill page", StepsOf(session.ReadRecording()));
+    }
+
+    /// <summary>Windows does not name the button of a dialog that closed before the event.</summary>
+    [TestMethod]
+    public async Task AClickWithoutItsButtonIsTheOneUnderThePointer()
+    {
+        string window = await StartDemoAsync("--registration", "Registration");
+        ScreenRecorder recorder = new([]);
+        using RecordingWatch watch = new(HandleOf(window), recorder, Worker, Overlay);
+        await OnWorkerAsync(() =>
+        {
+            watch.Start();
+            return true;
+        });
+        await OverlayAsync();
+        (int x, int y) = await MiddleOfAsync(window, "Save", _address);
+        Person.Move(0, 0);
+        watch.OnInvoked(null, null!);
+        Assert.AreEqual("", StepsOf(recorder.Read()));
+
+        Person.Move(x, y);
+        Person.TurnWheelDown();
+        watch.OnInvoked(null, null!);
+        watch.OnInvoked(null, null!);
+        Assert.AreEqual("Click Save, Click Save", StepsOf(recorder.Read()));
     }
 
     /// <summary>What was recorded stays when the application ends, also while the recorder reads the window.</summary>

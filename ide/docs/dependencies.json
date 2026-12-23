@@ -260,6 +260,15 @@
       ]
     },
     {
+      "folder": "pt-BR",
+      "assemblies": [
+        "Microsoft.VisualStudio.Extensibility",
+        "Microsoft.VisualStudio.Extensibility.Contracts",
+        "Microsoft.VisualStudio.Extensibility.Framework",
+        "Microsoft.VisualStudio.ProjectSystem.Query"
+      ]
+    },
+    {
       "folder": "OutOfProc",
       "assemblies": [
         "MessagePack",

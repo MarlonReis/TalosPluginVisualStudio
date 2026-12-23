@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Automation;
@@ -28,6 +29,10 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
     private OutlineForm? notice;
     private System.Windows.Forms.Timer? timer;
     private int isLearning;
+    private nint[] dialogs = [];
+
+    /// <summary>The buttons of the last snapshot.</summary>
+    private volatile Clickable[] buttons = [];
 
     // Where each control was in the last snapshot. A click can close its dialog, and then the event has no place any more.
     private readonly ConcurrentDictionary<string, Rectangle> places = [];
@@ -97,35 +102,78 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
 
         NativeMethods.GetWindowRect(window, out NativeMethods.Bounds bounds);
         notice!.Surround(Desktop.IsIconic(window) ? Rectangle.Empty : bounds.ToRectangle());
+
+        // Windows reports a new dialog to its own parent, which is the desktop and not this window.
+        nint[] now = ReadDialogs();
+        if (!now.SequenceEqual(dialogs))
+        {
+            dialogs = now;
+            LearnSoon();
+        }
+    }
+
+    private nint[] ReadDialogs()
+    {
+        List<nint> found = [];
+        NativeMethods.EnumWindows(
+            (other, _) =>
+            {
+                if (Desktop.GetWindow(other, NativeMethods.OwnerRelation) == window && Desktop.IsWindowVisible(other))
+                {
+                    found.Add(other);
+                }
+
+                return true;
+            },
+            0);
+        return [.. found.Order()];
     }
 
     /// <summary>One request reads the whole tree, with the dialogs, because UI Automation keeps them under their owner.</summary>
     private ScreenIndex TakeSnapshot()
     {
         List<ScreenNode> nodes = [];
-        Queue<(AutomationElement Element, string? Parent)> open = new([(root.GetUpdatedCache(ElementReader.Request(TreeScope.Subtree)), null)]);
-        while (nodes.Count < MostControls && open.TryDequeue(out (AutomationElement Element, string? Parent) next))
+        List<Clickable> clickable = [];
+        Queue<(AutomationElement Element, string? Parent, bool IsInDialog)> open = new([(root.GetUpdatedCache(ElementReader.Request(TreeScope.Subtree)), null, false)]);
+        while (nodes.Count < MostControls && open.TryDequeue(out (AutomationElement Element, string? Parent, bool IsInDialog) next))
         {
             AutomationElementCollection children = next.Element.CachedChildren;
             ScreenControl control = ElementReader.Describe(next.Element, children.Count > 0);
-            places[control.Id] = ElementReader.AreaOf(next.Element.Cached.BoundingRectangle);
+            Rectangle area = places[control.Id] = ElementReader.AreaOf(next.Element.Cached.BoundingRectangle);
+            ControlPattern[] patterns = ElementReader.PatternsOf(next.Element);
             nint own = next.Element.Cached.NativeWindowHandle;
+            bool isDialog = own != 0 && own != window && Desktop.GetWindow(own, NativeMethods.OwnerRelation) == window;
+            if (patterns.Contains(ControlPattern.Invoke))
+            {
+                clickable.Add(new Clickable(control.Id, area, next.IsInDialog));
+            }
+
             nodes.Add(new ScreenNode(
                 control,
                 next.Parent,
-                ElementReader.PatternsOf(next.Element),
+                patterns,
                 ElementReader.IsReadOnly(next.Element),
-                own != 0 && own != window && Desktop.GetWindow(own, NativeMethods.OwnerRelation) == window));
+                isDialog));
             foreach (AutomationElement child in children)
             {
-                open.Enqueue((child, control.Id));
+                open.Enqueue((child, control.Id, next.IsInDialog || isDialog));
             }
         }
 
+        buttons = [.. clickable];
         return new ScreenIndex(nodes);
     }
 
-    private void OnInvoked(object sender, AutomationEventArgs e) => Handle(sender, element => ReportClick(element, isInvoked: true));
+    internal void OnInvoked(object? sender, AutomationEventArgs e)
+    {
+        if (sender is null)
+        {
+            ReportLostClick();
+            return;
+        }
+
+        Handle(sender, element => ReportClick(element, isInvoked: true));
+    }
 
     private void OnSelected(object sender, AutomationEventArgs e) => Handle(sender, item =>
     {
@@ -190,6 +238,25 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         return true;
     }
 
+    /// <summary>
+    /// The button closed its dialog, and Windows does not say any more which one it was. The person clicked it, so it was under the pointer.
+    /// </summary>
+    private void ReportLostClick()
+    {
+        NativeMethods.Position position = NativeMethods.Pointer();
+        if (ButtonAt(buttons, position.X, position.Y) is { } id && clicks.IsNew(id, isInvoked: true, TimeSpan.FromMilliseconds(Environment.TickCount64)))
+        {
+            recorder.Add(new ScreenEvent(TestCommand.Click, id, null, NativeMethods.SinceInput(), IsTouched: true));
+        }
+    }
+
+    /// <summary>A dialog covers its window, and a small button can be inside a large one.</summary>
+    internal static string? ButtonAt(IEnumerable<Clickable> buttons, int x, int y) => buttons
+        .Where(button => button.Area.Contains(x, y))
+        .OrderByDescending(button => button.IsInDialog)
+        .ThenBy(button => button.Area.Width * button.Area.Height)
+        .FirstOrDefault()?.Id;
+
     private void ReportClick(AutomationElement button, bool isInvoked)
     {
         if (clicks.IsNew(ElementReader.CachedIdOf(button), isInvoked, TimeSpan.FromMilliseconds(Environment.TickCount64)))
@@ -225,6 +292,9 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         NativeMethods.Position position = NativeMethods.Pointer();
         return area.Contains(position.X, position.Y);
     }
+
+    /// <summary>A button and where it was.</summary>
+    internal sealed record Clickable(string Id, Rectangle Area, bool IsInDialog);
 
     /// <summary>
     /// An exception in a handler would end the process, and with it the recording. Windows names no control when it closed before the event.

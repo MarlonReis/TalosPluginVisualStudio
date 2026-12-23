@@ -37,9 +37,9 @@ public sealed class ProgramTests
         using (JsonRpc client = new(new HeaderDelimitedMessageHandler(pipe, pipe, new SystemTextJsonFormatter())))
         {
             client.StartListening();
-            InitializeResult result = await client.InvokeWithParameterObjectAsync<InitializeResult>(
+            InitializeResult result = await client.InvokeWithCancellationAsync<InitializeResult>(
                 ProtocolInfo.InitializeMethod,
-                new InitializeRequest { ProtocolVersion = ProtocolInfo.Version, SolutionFolder = System.IO.Path.GetTempPath() },
+                [new InitializeRequest { ProtocolVersion = ProtocolInfo.Version, SolutionFolder = System.IO.Path.GetTempPath() }],
                 Token);
             Assert.AreEqual(ProtocolInfo.Version, result.ProtocolVersion);
         }
@@ -82,6 +82,19 @@ public sealed class ProgramTests
 
     [TestMethod]
     public void AnEventWithoutItsControlIsIgnored() => RecordingWatch.Handle(null, _ => Assert.Fail("There is no control."));
+
+    [TestMethod]
+    [DataRow(15, 15, "small")]
+    [DataRow(1, 1, "large")]
+    [DataRow(45, 45, "dialog")]
+    [DataRow(90, 90, null)]
+    public void TheButtonUnderThePointerIsTheOneInFront(int x, int y, string? expected) => Assert.AreEqual(expected, RecordingWatch.ButtonAt(
+        [
+            new("large", new Rectangle(0, 0, 50, 50), false), new("small", new Rectangle(10, 10, 10, 10), false), new("near", new Rectangle(44, 44, 3, 3), false),
+            new("dialog", new Rectangle(40, 40, 20, 20), true),
+        ],
+        x,
+        y));
 
     [TestMethod]
     public void OnlyTheEndOfAnApplicationIsExpected()
