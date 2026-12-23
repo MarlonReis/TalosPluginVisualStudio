@@ -51,7 +51,7 @@ public sealed partial class PlatformProcessesTests
         Assert.IsTrue(start.CreateNewProcessGroup);
 
         using Process child = Open();
-        Assert.IsTrue(WindowsProcesses.Interrupt(child.Id));
+        await InterruptAsync(child);
         await child.WaitForExitAsync(TestContext.CancellationToken);
         Assert.AreNotEqual(0, child.ExitCode);
 
@@ -59,7 +59,12 @@ public sealed partial class PlatformProcessesTests
         Assert.IsFalse(WindowsProcesses.Interrupt(child.Id));
 
         using Process other = Open();
-        PlatformProcesses.Interrupt(other.Id, []);
+        while (!other.HasExited)
+        {
+            PlatformProcesses.Interrupt(other.Id, []);
+            await Task.Delay(50, TestContext.CancellationToken);
+        }
+
         await other.WaitForExitAsync(TestContext.CancellationToken);
     }
 
@@ -90,6 +95,17 @@ public sealed partial class PlatformProcessesTests
         Assert.AreEqual(0, WindowsProcesses.Guard(0));
         WindowsProcesses.Check(true);
         Assert.ThrowsExactly<Win32Exception>(() => WindowsProcesses.Check(false));
+    }
+
+    /// <summary>Windows gives the console to a program a moment after it starts.</summary>
+    [SupportedOSPlatform("windows")]
+    private async Task InterruptAsync(Process child)
+    {
+        while (!WindowsProcesses.Interrupt(child.Id))
+        {
+            Assert.IsFalse(child.HasExited);
+            await Task.Delay(50, TestContext.CancellationToken);
+        }
     }
 
     /// <summary>A program that waits for its input and has its own group and hidden console.</summary>

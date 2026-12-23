@@ -3,6 +3,9 @@
     <OutputType>Exe</OutputType>
     <!-- The framework of devenv.exe. Other systems compile these tests, and only Windows runs them. -->
     <TargetFramework>net48</TargetFramework>
+    <!-- Fixed, because the SDK chooses another one on Windows and then the lock file does not match. devenv.exe is a 64-bit program. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <EnableMSTestRunner>true</EnableMSTestRunner>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>

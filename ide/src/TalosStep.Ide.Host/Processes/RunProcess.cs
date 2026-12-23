@@ -88,7 +88,7 @@ internal sealed class RunProcess : IRunProcess
 
     public Task<int> Exit { get; }
 
-    public void Interrupt() => PlatformProcesses.Interrupt(process.Id, Refresh().Select(item => item.Id));
+    public void Interrupt() => PlatformProcesses.Interrupt(process.Id, [.. Refresh().Select(item => item.Id)]);
 
     public IReadOnlyList<ProcessIdentity> End()
     {
