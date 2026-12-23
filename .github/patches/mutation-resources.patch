@@ -1,5 +1,5 @@
 diff --git a/tools/TalosStep.Mutation/AssemblyCampaign.cs b/tools/TalosStep.Mutation/AssemblyCampaign.cs
-index 68344ec..ff797e3 100644
+index 68344ec..4112e23 100644
 --- a/tools/TalosStep.Mutation/AssemblyCampaign.cs
 +++ b/tools/TalosStep.Mutation/AssemblyCampaign.cs
 @@ -1,6 +1,8 @@
@@ -11,7 +11,13 @@ index 68344ec..ff797e3 100644
  using System.Xml.Linq;
  using Microsoft.CodeAnalysis;
  using Microsoft.CodeAnalysis.CSharp;
-@@ -49,6 +51,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+@@ -44,14 +46,17 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+     public static readonly string[] Rules =
+     [
+         "Only the test classes that executed the changed line in the baseline run. The other ones cannot see the change.",
++        "Constants and attributes have no line in the coverage, so every test class runs for them.",
+         "A run ends at its first failure.",
+         "A mutant is killed when one test fails on it twice and passes alone on the original, checked once for each test. The failure can be an exception.",
          "A change that does not compile is Invalid. A change that gives the same assembly is EquivalentSuspected."
      ];
  
@@ -19,7 +25,11 @@ index 68344ec..ff797e3 100644
      private readonly Dictionary<string, double> _seconds = new(StringComparer.Ordinal);
      private readonly ConcurrentDictionary<string, bool> _controls = new(StringComparer.Ordinal);
      private readonly Dictionary<string, HashSet<(string File, int Line)>> _lines = new(StringComparer.Ordinal);
-@@ -74,7 +77,9 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
++    private readonly HashSet<(string File, int Line)> _listed = [];
+ 
+     public async Task<int> RunAsync()
+     {
+@@ -74,7 +79,9 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
  
          Workspace[] spaces = [.. Enumerable.Range(0, options.Workers).Select(number => new Workspace(options.Tests, Path.Combine(report, "work", number.ToString(CultureInfo.InvariantCulture))))];
          await BaselineAsync(spaces).ConfigureAwait(false);
@@ -30,7 +40,31 @@ index 68344ec..ff797e3 100644
          HashSet<string> done = [.. results.Select(result => result.MutantId)];
          var queue = new ConcurrentQueue<Change>(catalog.Where(change => !done.Contains(change.Id)));
          var clock = Stopwatch.StartNew();
-@@ -151,7 +156,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+@@ -131,8 +138,12 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+         {
+             while (classes.TryDequeue(out string? name))
+             {
+-                var lines = await space.CoverAsync(name, options.Root, options.Modules).ConfigureAwait(false);
+-                lock (_lines) _lines[name] = lines;
++                var (lines, listed) = await space.CoverAsync(name, options.Root, options.Modules).ConfigureAwait(false);
++                lock (_lines)
++                {
++                    _lines[name] = lines;
++                    _listed.UnionWith(listed);
++                }
+             }
+ 
+             space.Restore();
+@@ -143,7 +154,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+     private async Task<MutantResult> TryAsync(Workspace space, Unit module, Change change, byte[] original)
+     {
+         long start = Stopwatch.GetTimestamp();
+-        string[] classes = [.. _lines.Where(item => item.Value.Contains((change.File, change.Line))).Select(item => item.Key).OrderBy(name => _seconds[name])];
++        string[] classes = [.. _lines.Where(item => item.Value.Contains((change.File, change.Line)) || !_listed.Contains((change.File, change.Line))).Select(item => item.Key).OrderBy(name => _seconds[name])];
+         var (outcome, killer) = await ClassifyAsync().ConfigureAwait(false);
+         return new(change.Id, change.File, change.Line, change.Operator, outcome, killer, (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds, change.Alteration, "", null, classes.Length > 0, "");
+ 
+@@ -151,7 +162,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
          {
              if (classes.Length == 0) return (Outcomes.NoCoverage, null);
              var tree = module.Model.SyntaxTrees.Single(item => Path.GetRelativePath(options.Root, item.FilePath).Replace('\\', '/') == change.File);
@@ -39,7 +73,7 @@ index 68344ec..ff797e3 100644
              if (binary == null) return (Outcomes.Invalid, null);
              if (binary.AsSpan().SequenceEqual(original)) return (Outcomes.EquivalentSuspected, null);
              try
-@@ -188,10 +193,33 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+@@ -188,10 +199,33 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
          }
      }
  
@@ -75,3 +109,25 @@ index 68344ec..ff797e3 100644
      }
  }
  
+@@ -233,16 +267,17 @@ internal sealed class Workspace : IDisposable
+         return (File.Exists(file) ? Read(XDocument.Load(file)) : [], ended);
+     }
+ 
+-    /// <summary>The lines of the modules that one test class executes. The collector rewrites the assemblies, so the originals come back after the run.</summary>
+-    public async Task<HashSet<(string File, int Line)>> CoverAsync(string name, string root, string[] modules)
++    /// <summary>The lines of the modules that one test class executes, and every line that the report has. The collector rewrites the assemblies, so the originals come back after the run.</summary>
++    public async Task<(HashSet<(string File, int Line)> Hit, HashSet<(string File, int Line)> Listed)> CoverAsync(string name, string root, string[] modules)
+     {
+         string file = Path.Combine(_folder, "TestResults", "trial.cobertura.xml");
+         File.Delete(file);
+         await StartAsync(TimeSpan.FromMinutes(5), ["--coverage", "--coverage-output-format", "cobertura", "--coverage-output", file, "--filter", "ClassName=" + name]).ConfigureAwait(false);
+         if (!File.Exists(file)) throw new InvalidDataException("Missing baseline source coverage of " + name);
+         foreach (string module in modules) _replaced.Add(module);
+-        return [.. XDocument.Load(file).Descendants("class").SelectMany(type => type.Elements("lines").Elements("line").Where(line => (int)line.Attribute("hits")! > 0)
+-            .Select(line => (Path.GetRelativePath(root, Path.GetFullPath((string)type.Attribute("filename")!, root)).Replace('\\', '/'), (int)line.Attribute("number")!)))];
++        var lines = XDocument.Load(file).Descendants("class").SelectMany(type => type.Elements("lines").Elements("line")
++            .Select(line => (File: Path.GetRelativePath(root, Path.GetFullPath((string)type.Attribute("filename")!, root)).Replace('\\', '/'), Line: (int)line.Attribute("number")!, Hits: (int)line.Attribute("hits")!))).ToArray();
++        return ([.. lines.Where(line => line.Hits > 0).Select(line => (line.File, line.Line))], [.. lines.Select(line => (line.File, line.Line))]);
+     }
+ 
+     public void Dispose() => Directory.Delete(_folder, true);
