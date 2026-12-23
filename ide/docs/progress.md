@@ -12,14 +12,14 @@ Last verification: 2026-12-23, macOS (arm64), .NET SDK 10.0.404, `Release`.
 |---|---|---|---|---|
 | 1. Review of the 15 features | See **Review of the features** | macOS | Gaps fixed and gaps left | Verified by reading, Pending in Visual Studio |
 | 2. `ide/production.json` and `TalosStep.Quality modules`. A project outside the manifest fails | `ExtensionGateTests` (Q) | macOS | `module-coverage.json` of the run below | Verified |
-| 3. Mutation of the portable modules | `AssemblyCampaignTests` (Q), campaign | macOS | See **Mutation** | Verified on macOS. The 12 changes of Windows are Pending |
+| 3. Mutation of the portable modules | `AssemblyCampaignTests` (Q), campaign | macOS | See **Mutation** | Verified on macOS, Linux and Windows |
 | 4. Tests in an experimental instance | None | Windows | Not written, because no Windows was available to try them. [manual-tests.md](manual-tests.md) has the steps | Pending |
 | 5. Performance | `PerformanceTests`, `CasesTests.TwoThousandCasesAreFast` (VS), one hour of use | macOS | [performance.md](performance.md) | Verified outside Visual Studio |
 | 5. Activation, drawing and the inspector | Manual test, step 46 | Windows | None | Pending |
 | 6. Opening a malicious solution runs nothing of it | `SecurityTests`, `AboutServiceTests.ASolutionCannotChooseTheProgramBehindDotnet` (VS) | macOS | A sample that runs a command in each place that MSBuild offers | Verified |
 | 6. Secrets in logs, history, messages, pictures and code | See **Security review** | macOS | Tests of each place | Verified, except pictures of real windows |
 | 7. `ide.yml` | The commands of the portable job | macOS | Run in a copy of both folders as one repository | Verified |
-| 3 and 5. The complete campaign, and one hour of use on Linux and Windows | `ide-long.yml` | GitHub | Needs a push | Pending |
+| 3 and 5. The complete campaign, and one hour of use on Linux and Windows | `ide-long.yml` | GitHub | Run 51462352464 for `c7288bd`: the campaign is complete. The hour of use is in [performance.md](performance.md) | Verified |
 | 7. The workflow on GitHub, on three systems | None | GitHub | Needs a push | Pending |
 | 8. `TalosStep.Quality vsix` | `ExtensionGateTests` (Q) | macOS | Prepared packages with one mistake each | Verified |
 | 8. The real package | `PackageTests.VsixHasTheExpectedContent` (VS), the job **Extension package** | Windows | None | Pending |
@@ -85,7 +85,8 @@ Measured on a Mac on 2026-12-23, with all changes of the catalog. The last look 
 
 - **Score on the Mac.** 2608 of the 2608 changes that it can run and that a test can see. A change that makes the tests wait without an end is a `Timeout` and counts as found.
 - **The survivor.** It is in `mutation-equivalents.json` with the reason.
-- **Only on Windows.** These 12 changes are in the calls of Windows. `.github/workflows/ide-long.yml` has a campaign for them on Windows: **Pending** for this code.
+- **Only on Windows.** These 12 changes are in the calls of Windows. The campaign on GitHub has a part that runs there.
+- **On GitHub.** All 19 parts on Linux and Windows for `c7288bd` on 2026-12-23: 2620 of 2620, 100%. Killed 2445, Timeout 175, one explained survivor, 113 invalid and 16 without a difference in the assembly. The changes in the inspector after that commit are outside the campaign.
 - **`TalosStep.Ide.Protocol`** has only messages, so the catalog has no change for it.
 - **Before.** The first campaign found 238 survivors in 2,874 changes and the second one 23 in 2,754. Each one got a test or simpler code. On Windows, a process that a change left open held the assembly, and the campaign ended with an error. The tool now moves such a file away, and `AssemblyCampaignTests.AnAssemblyInUse_IsReplacedAndRestored` proves it.
 
