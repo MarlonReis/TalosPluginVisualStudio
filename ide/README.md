@@ -4,7 +4,9 @@ Write, run and investigate [TalosStep](https://github.com/MarlonReis/Talos) test
 
 > **Status: 0.1.0, preview, not published.** The logic is tested on macOS. Nobody has checked the extension inside Visual Studio yet, so everything that only happens there is **Pending**. See [progress](docs/progress.md) for each item and [manual tests](docs/manual-tests.md) for the steps.
 
-There are no pictures here yet, because they must come from the real extension.
+![A feature file with the result above each scenario, next to the list of cases](docs/images/editor.png)
+
+The pictures of this guide are illustrations made from the layout and the texts of the extension. They are not screenshots.
 
 ## Requirements
 
@@ -55,6 +57,8 @@ Two options are in **Tools > Options > TalosStep**. **Use the TalosStep editor f
 2. Run or debug a case from the list, from the margin of the feature or from the line above the scenario.
 3. **TalosStep > Run** shows each step while it happens, and the start and the end of the application.
 
+![The Run window with the steps of a case and the processes of its lifecycle](docs/images/run.png)
+
 Do not use the mouse and the keyboard during a run, because the tests use them. **Stop the run** gives the test time to clean up, and then ends only what the run started.
 
 ## 5. Investigate a failure
@@ -66,6 +70,8 @@ Choose **Open evidence** in the run panel, or **TalosStep > Evidence** and **Ope
 - **Last run that passed** compares the steps, the times and the pictures. Recordings are normally kept only for failures. Turn on **Keep evidence for passing runs** to have both.
 - **Copy summary** gives a text for a bug report. It has the sentences of your feature, so read it before you send it.
 - **Clean up** lists old evidence and deletes only what you choose.
+
+![The Evidence window with the step that failed next to the last run that passed](docs/images/evidence.png)
 
 The original evidence never changes.
 

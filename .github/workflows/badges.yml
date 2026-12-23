@@ -1,0 +1,43 @@
+name: Badges
+
+# Writes the numbers of the README in the branch "badges" after the tests or the mutation campaign of main. It is apart from them, so the
+# workflows that build and test never have the permission to write.
+on:
+  workflow_run:
+    workflows: [Visual Studio extension, 'Visual Studio extension, long checks']
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: badges
+  cancel-in-progress: false
+
+jobs:
+  badges:
+    name: Write the badges
+    if: ${{ github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'cancelled' && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the badges
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: badges
+          path: badges
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Write the badges
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: .github/scripts/badges.sh badges

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- The source of the pictures of the guide. They are drawn with a browser that is 1200 pixels wide, one section at a time (#editor, #run and #evidence). The texts and the layout come from the XAML files and Strings.resx. -->
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #1f1f1f; color: #dcdcdc; font: 13px "Segoe UI", system-ui, sans-serif }
+  section { display: none; width: 1200px; padding: 14px; background: #1f1f1f }
+  #editor:target, #run:target, #evidence:target { display: block }
+  .panel { background: #252526; border: 1px solid #3f3f46; margin-bottom: 10px }
+  .title { background: #2d2d30; border-bottom: 2px solid #7160e8; padding: 5px 10px; font-weight: 600 }
+  .body { padding: 9px }
+  .row { display: flex; gap: 10px }
+  .row > * { flex: 1; min-width: 0 }
+  .button, .box { display: inline-block; border: 1px solid #55555c; background: #333337; border-radius: 2px; padding: 2px 10px; margin: 0 6px 6px 0 }
+  .box { background: #1e1e1e; width: 100%; margin: 3px 0 6px }
+  .line { display: flex; gap: 6px; padding: 3px 0; align-items: baseline }
+  .line .end { margin-left: auto; white-space: nowrap }
+  .small { padding: 0 5px; margin: 0 }
+  .soft { opacity: .7 }
+  .chosen { background: #3d3a5c }
+  .code { font: 13px/21px "Cascadia Mono", Menlo, Consolas, monospace; white-space: pre; padding: 10px 12px }
+  .k { color: #569cd6 } .t { color: #4ec9b0 } .s { color: #d69d85 } .c { color: #9a9a9a } .lens { color: #9a9a9a; font: 11px "Segoe UI", system-ui, sans-serif }
+  .margin { display: inline-block; width: 24px }
+  .good { color: #6cc070 } .bad { color: #f48771 }
+  .window { background: #f3f3f3; color: #222; border: 1px solid #888; padding: 0 0 12px; height: 186px; font-size: 12px }
+  .window b { display: block; background: #fff; padding: 5px 9px; font-weight: 400; border-bottom: 1px solid #ddd }
+  .window p { margin: 9px 14px 0 } .window i { display: inline-block; font-style: normal; border: 1px solid #999; background: #fff; padding: 2px 8px; width: 170px }
+  .slider { height: 4px; background: #555; margin: 14px 4px; position: relative } .slider::after { content: ""; position: absolute; left: 78%; top: -6px; width: 9px; height: 16px; background: #7160e8 }
+  footer { color: #a0a0a0; font-size: 12px }
+</style>
+
+<section id="editor">
+  <div class="row">
+    <div class="panel" style="flex: 1.35"><div class="title">Address.feature</div><div class="code"><span class="margin"></span><span class="k">Feature:</span> Address
+
+<span class="margin"></span>  <span class="t">@REG-001 @smoke</span>
+<span class="margin"></span>  <span class="lens">passed, 2.4 s | Run | Debug</span>
+<span class="margin good">✓</span>  <span class="k">Scenario:</span> Save a new address
+<span class="margin"></span>    <span class="k">Given</span> the registration of <span class="s">"Ana"</span> is open
+<span class="margin"></span>    <span class="k">When</span> I fill the street with <span class="s">"Main Street"</span>
+<span class="margin"></span>    <span class="k">Then</span> the address is saved
+
+<span class="margin"></span>  <span class="t">@REG-002</span>
+<span class="margin"></span>  <span class="lens">failed, 6.1 s | Run | Debug</span>
+<span class="margin bad">✗</span>  <span class="k">Scenario:</span> Refuse an empty street
+<span class="margin"></span>    <span class="k">Given</span> the registration of <span class="s">"Ana"</span> is open
+<span class="margin"></span>    <span class="k">When</span> I fill the street with <span class="s">""</span>
+<span class="margin"></span>    <span class="k">Then</span> the street is marked as wrong</div></div>
+    <div class="panel"><div class="title">TalosStep Cases</div><div class="body">
+      <span class="button">Run all</span><span class="button">Run failed</span><span class="button">Run listed</span><span class="button">Stop</span>
+      <div>Search by ID, title or tag</div><span class="box">&nbsp;</span>
+      <div class="row"><span class="box">All tags</span><span class="box">All results</span></div>
+      <div style="padding: 2px 0 6px">4 cases: 2 passed, 1 failed</div>
+      <div class="line"><span class="button small">▾</span><span class="bad">✗</span>App.Tests<span class="end">2 passed, 1 failed</span></div>
+      <div class="line" style="padding-left: 16px"><span class="button small">▾</span><span class="bad">✗</span>Address.feature<span class="end">1 passed, 1 failed</span></div>
+      <div class="line" style="padding-left: 32px"><span class="good">✓</span>REG-001  Save a new address<span class="end">passed <span class="button small">Run</span> <span class="button small">Debug</span></span></div>
+      <div class="line chosen" style="padding-left: 32px"><span class="bad">✗</span>REG-002  Refuse an empty street<span class="end">failed <span class="button small">Run</span> <span class="button small">Debug</span></span></div>
+      <div class="line" style="padding-left: 16px"><span class="button small">▾</span><span class="good">✓</span>Salary.feature<span class="end">1 passed</span></div>
+      <div class="line" style="padding-left: 32px"><span class="good">✓</span>PAY-001  Calculate the salary<span class="end">passed <span class="button small">Run</span> <span class="button small">Debug</span></span></div>
+      <div class="line" style="padding-left: 32px"><span>&nbsp;&nbsp;</span>PAY-002  Print the salary<span class="end">not run <span class="button small">Run</span> <span class="button small">Debug</span></span></div>
+    </div></div>
+  </div>
+  <footer>Illustration made from the layout and the texts of the extension. It is not a screenshot of Visual Studio.</footer>
+</section>
+
+<section id="run">
+  <div class="panel"><div class="title">TalosStep Run</div><div class="body">
+    <span class="box" style="width: 300px; margin-right: 10px">REG-002  Refuse an empty street</span><b style="margin-right: 12px">running</b><span class="button">Stop</span>
+    <div class="row" style="margin-top: 6px">
+      <div style="flex: 3">
+        <div class="line"><span class="good">✓</span><b>Given</b>the registration of "Ana" is open<span class="end">1.1 s</span></div>
+        <div class="line" style="padding-left: 18px"><span class="good">✓</span>Click #Registration <span class="soft">sent once</span><span class="end">0.3 s</span></div>
+        <div class="line" style="padding-left: 18px"><span class="good">✓</span>ShouldDisplay #Street <span class="soft">repeats until it passes</span><span class="end">0.8 s</span></div>
+        <div class="line"><span class="good">✓</span><b>When</b>I fill the street with ""<span class="end">0.2 s</span></div>
+        <div class="line" style="padding-left: 18px"><span class="good">✓</span>Fill #Street <span class="soft">sent once</span><span class="end">0.2 s</span></div>
+        <div class="line"><span>▶</span><b>Then</b>the street is marked as wrong<span class="end">2.6 s</span></div>
+        <div class="line" style="padding-left: 18px"><span>▶</span>ShouldDisplay #StreetError <span class="soft">repeats until it passes</span><span class="end">2.6 s of 5 s</span></div>
+      </div>
+      <div class="row" style="flex: 4">
+        <div><b>Before</b><div style="padding-top: 6px">seed.exe<br>ended<br><span class="soft">PID 4120, 0.9 s, exit code 0</span></div></div>
+        <div><b>Application</b><div style="padding-top: 6px">PayrollDemo.exe<br>ready<br><span class="soft">PID 4188, 1.4 s</span></div></div>
+        <div><b>After</b><div class="soft" style="padding-top: 6px">Nothing ran after the application.</div></div>
+        <div><b>Cleanup</b><div class="soft" style="padding-top: 6px">There was no dependency to close.</div></div>
+      </div>
+    </div>
+  </div></div>
+  <footer>Illustration made from the layout and the texts of the extension. It is not a screenshot of Visual Studio.</footer>
+</section>
+
+<section id="evidence">
+  <div class="panel"><div class="title">TalosStep Evidence</div><div class="body">
+    <div style="padding-bottom: 6px"><b>REG-002  timed out</b></div>
+    <span class="button">Go to step</span><span class="button">Go to definition</span><span class="button">Run again</span><span class="button">Copy summary</span><span class="button">Show in Explorer</span>
+    <div class="row" style="margin-top: 6px">
+      <div style="flex: 2">
+        <div class="line"><span class="good">✓</span><div>Click #Registration<br><span class="soft">Given the registration of "Ana" is open</span><br>+0.1 s</div><span class="end">0.3 s</span></div>
+        <div class="line"><span class="good">✓</span><div>Fill #Street<br><span class="soft">When I fill the street with ""</span><br>+0.0 s</div><span class="end">0.2 s</span></div>
+        <div class="line chosen"><span class="bad">✗</span><div>ShouldDisplay #StreetError<br><span class="soft">Then the street is marked as wrong</span><br><b>First difference: another result, +4.6 s</b></div><span class="end">5.0 s</span></div>
+      </div>
+      <div style="flex: 5">
+        <div class="row">
+          <div><b>This run</b><div class="window" style="margin-top: 6px"><b>Registration</b><p>Name</p><p><i>Ana</i></p><p>Street</p><p><i>&nbsp;</i></p></div><span class="soft">Today, 1024 x 768</span></div>
+          <div><b>Last run that passed</b><div class="window" style="margin-top: 6px"><b>Registration</b><p>Name</p><p><i>Ana</i></p><p>Street</p><p><i style="border-color: #c33">&nbsp;</i> <span style="color: #c33">Write the street</span></p></div><span class="soft">Yesterday, 1024 x 768</span></div>
+        </div>
+        <div class="slider"></div>
+      </div>
+    </div>
+  </div></div>
+  <footer>Illustration made from the layout and the texts of the extension. It is not a screenshot of Visual Studio.</footer>
+</section>
+</html>

@@ -2,6 +2,7 @@
 
 annotate.py tests <folder>      the failed tests of every .trx file, the coverage gaps and the measurements
 annotate.py build <log>         the errors of a build
+annotate.py end <log>           the last lines of a program, which say where it stopped
 """
 import glob
 import json
@@ -80,5 +81,10 @@ def build(path):
         show("error", "Build", sorted({line.strip() for line in file if re.search(r"\berror\b.*:", line)}))
 
 
+def end(path):
+    with open(path, encoding="utf-8", errors="replace") as file:
+        show("notice", "Last lines of " + os.path.basename(path), [line for line in file if line.strip()][-40:], 300)
+
+
 if __name__ == "__main__":
-    {"tests": tests, "build": build}[sys.argv[1]](sys.argv[2])
+    {"tests": tests, "build": build, "end": end}[sys.argv[1]](sys.argv[2])
