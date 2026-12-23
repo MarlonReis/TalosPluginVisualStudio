@@ -31,7 +31,7 @@ internal abstract class ApiTarget
         try
         {
             return isInitialized
-                ? await action().ConfigureAwait(false)
+                ? await action()
                 : throw new EngineException(ProtocolErrorCodes.NotInitialized, "The first request must be \"initialize\".");
         }
         catch (EngineException exception)

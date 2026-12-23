@@ -23,13 +23,13 @@ internal sealed class InspectorServer(
         using JsonRpc rpc = new(new HeaderDelimitedMessageHandler(pipe, pipe, new SystemTextJsonFormatter()));
         rpc.AddLocalRpcTarget(new InspectorApi(handshake, session, videos));
         rpc.StartListening();
-        Task first = await Task.WhenAny(rpc.Completion, parentExit, session.Stalled).ConfigureAwait(false);
+        Task first = await Task.WhenAny(rpc.Completion, parentExit, session.Stalled);
         if (first != session.Stalled)
         {
             return ExitCodes.Success;
         }
 
-        await Task.Delay(_farewell, CancellationToken.None).ConfigureAwait(false);
+        await Task.Delay(_farewell, CancellationToken.None);
         return ExitCodes.Stalled;
     }
 }

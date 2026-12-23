@@ -17,7 +17,7 @@ internal sealed class HostProgram(IDotnetCommand dotnet, string assembly, IExten
     /// <exception cref="HostStartException">The files of the helper process are missing.</exception>
     public async Task<Process> StartAsync(IEnumerable<string> arguments, bool usesStreams, CancellationToken cancellationToken)
     {
-        string? runtimes = await dotnet.ReadAsync(["--list-runtimes"], null, cancellationToken).ConfigureAwait(false);
+        string? runtimes = await dotnet.ReadAsync(["--list-runtimes"], null, cancellationToken);
         if (dotnet.Path is not { } dotnetPath || !DotnetRuntime.IsInstalled(runtimes, framework))
         {
             throw new HostUnavailableException(

@@ -26,40 +26,40 @@ internal sealed class RunSupport(VisualStudioExtensibility extensibility, Output
     internal const string VideoSetting = "talosStep.keepPassingVideo";
 
     public async Task<bool> IsWantedAsync(RunNotice notice, CancellationToken cancellationToken) =>
-        (await extensibility.Settings().ReadEffectiveValuesAsync([Settings[notice]], cancellationToken).ConfigureAwait(false))
+        (await extensibility.Settings().ReadEffectiveValuesAsync([Settings[notice]], cancellationToken))
             .ValueOrDefault(SettingIdentifier.Custom<bool>(Settings[notice]), true);
 
     public async Task TurnOffAsync(RunNotice notice, CancellationToken cancellationToken)
     {
         SettingIdentifier<bool> setting = SettingIdentifier.Custom<bool>(Settings[notice]);
         await extensibility.Settings().WriteAsync(
-            batch => batch.WriteSetting(setting, false), Strings.DoNotShowAgain, cancellationToken).ConfigureAwait(false);
+            batch => batch.WriteSetting(setting, false), Strings.DoNotShowAgain, cancellationToken);
     }
 
     public async Task<bool> KeepsVideosAsync(CancellationToken cancellationToken) =>
-        (await extensibility.Settings().ReadEffectiveValuesAsync([VideoSetting], cancellationToken).ConfigureAwait(false))
+        (await extensibility.Settings().ReadEffectiveValuesAsync([VideoSetting], cancellationToken))
             .ValueOrDefault(SettingIdentifier.Custom<bool>(VideoSetting), false);
 
     public async Task KeepVideosAsync(CancellationToken cancellationToken)
     {
         SettingIdentifier<bool> setting = SettingIdentifier.Custom<bool>(VideoSetting);
-        await extensibility.Settings().WriteAsync(batch => batch.WriteSetting(setting, true), Strings.EvidenceKeepVideos, cancellationToken).ConfigureAwait(false);
+        await extensibility.Settings().WriteAsync(batch => batch.WriteSetting(setting, true), Strings.EvidenceKeepVideos, cancellationToken);
     }
 
     public async Task PrepareAsync(CancellationToken cancellationToken)
     {
-        await extensibility.Documents().SaveAllAsync(cancellationToken).ConfigureAwait(false);
-        await log.OpenAsync(extensibility, cancellationToken).ConfigureAwait(false);
-        await extensibility.Shell().ShowToolWindowAsync<RunWindow>(activate: false, cancellationToken).ConfigureAwait(false);
+        await extensibility.Documents().SaveAllAsync(cancellationToken);
+        await log.OpenAsync(extensibility, cancellationToken);
+        await extensibility.Shell().ShowToolWindowAsync<RunWindow>(activate: false, cancellationToken);
     }
 
     public async Task<bool> AttachAsync(DebugTarget target, CancellationToken cancellationToken)
     {
         IRunBridge? bridge = await extensibility.ServiceBroker.GetProxyAsync<IRunBridge>(
-            IRunBridge.Configuration.ServiceDescriptor, cancellationToken).ConfigureAwait(false);
+            IRunBridge.Configuration.ServiceDescriptor, cancellationToken);
         using (bridge as IDisposable)
         {
-            return bridge is not null && await bridge.AttachAsync(target.ProcessId, target.StartedUtc, target.Name, cancellationToken).ConfigureAwait(false);
+            return bridge is not null && await bridge.AttachAsync(target.ProcessId, target.StartedUtc, target.Name, cancellationToken);
         }
     }
 }

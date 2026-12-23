@@ -16,10 +16,10 @@ internal sealed class CaseSource(HostService host, IShell shell, RunCenter runs)
     public async Task<IReadOnlyList<ProjectCases>> LoadAsync(CancellationToken cancellationToken)
     {
         List<ProjectCases> result = [];
-        foreach (string project in await shell.ListTestProjectsAsync(cancellationToken).ConfigureAwait(false))
+        foreach (string project in await shell.ListTestProjectsAsync(cancellationToken))
         {
             CaseListResult list = await host.InvokeAsync<CaseListResult>(
-                ProtocolInfo.ListCasesMethod, new ProjectRequest { ProjectFile = project }, cancellationToken).ConfigureAwait(false);
+                ProtocolInfo.ListCasesMethod, new ProjectRequest { ProjectFile = project }, cancellationToken);
             if (list.Features.Count > 0)
             {
                 result.Add(new ProjectCases(project, list));
@@ -30,14 +30,14 @@ internal sealed class CaseSource(HostService host, IShell shell, RunCenter runs)
     }
 
     public async Task RunAllAsync(CancellationToken cancellationToken) =>
-        await RunAsync(await LoadAsync(cancellationToken).ConfigureAwait(false), CaseQuery.Everything, Strings.CasesNone, cancellationToken).ConfigureAwait(false);
+        await RunAsync(await LoadAsync(cancellationToken), CaseQuery.Everything, Strings.CasesNone, cancellationToken);
 
     public async Task RunFailedAsync(CancellationToken cancellationToken) =>
         await RunAsync(
-            await LoadAsync(cancellationToken).ConfigureAwait(false),
+            await LoadAsync(cancellationToken),
             CaseQuery.Everything with { Result = ResultFilter.Failed },
             Strings.CasesNoneFailed,
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
     /// <summary>Runs what a filter accepts, with one build for each project.</summary>
     public async Task RunAsync(IReadOnlyList<ProjectCases> projects, CaseQuery query, string noneText, CancellationToken cancellationToken)
@@ -49,10 +49,10 @@ internal sealed class CaseSource(HostService host, IShell shell, RunCenter runs)
         ];
         if (requests.Length == 0)
         {
-            await shell.TellAsync(noneText, cancellationToken).ConfigureAwait(false);
+            await shell.TellAsync(noneText, cancellationToken);
             return;
         }
 
-        await runs.StartAsync(requests, cancellationToken).ConfigureAwait(false);
+        await runs.StartAsync(requests, cancellationToken);
     }
 }

@@ -321,8 +321,8 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
     /// <summary>Reads an attempt and shows the moment of its failure.</summary>
     public async Task OpenAsync(EvidenceRequest wanted, CancellationToken cancellationToken)
     {
-        await shell.ShowEvidenceAsync(cancellationToken).ConfigureAwait(false);
-        await ReadAsync(wanted, cancellationToken).ConfigureAwait(false);
+        await shell.ShowEvidenceAsync(cancellationToken);
+        await ReadAsync(wanted, cancellationToken);
     }
 
     /// <summary>The window is closed. The copies of the pictures go away.</summary>
@@ -355,7 +355,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
     private async Task ReadAsync(EvidenceRequest wanted, CancellationToken cancellationToken)
     {
         Stop();
-        EvidenceResult result = await service.ReadAsync(wanted, cancellationToken).ConfigureAwait(false);
+        EvidenceResult result = await service.ReadAsync(wanted, cancellationToken);
         Rows.Clear();
         Pictures.Clear();
         (row, attempt, request) = (null, result.Attempt, wanted);
@@ -378,7 +378,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
         Message = found.Steps.Count == 0 ? Strings.EvidenceNoSteps : string.Empty;
         Facts = EvidenceTexts.Facts(found);
         Length = EvidenceTimeline.LengthOf(found.Steps);
-        comparison = await service.CompareAsync(request, cancellationToken).ConfigureAwait(false);
+        comparison = await service.CompareAsync(request, cancellationToken);
         HasPassed = comparison.Passed is not null;
         PassedFacts = comparison.Passed is { } other ? EvidenceTexts.Facts(other) : string.Empty;
         PassedNotice = EvidenceTexts.Passed(comparison);
@@ -388,20 +388,20 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
             pair.Current is { } place ? found.Steps[place] : comparison.Passed!.Steps[pair.Passed!.Value], pair, HasPassed && comparison.FirstDifference == index, HasPassed)));
         selected = $"{found.FailedStep ?? 0}";
         RaiseNotifyPropertyChangedEvent(nameof(Selected));
-        await ShowAllAsync(found, cancellationToken).ConfigureAwait(false);
+        await ShowAllAsync(found, cancellationToken);
     }
 
     private async Task ShowAllAsync(EvidenceAttempt found, CancellationToken cancellationToken)
     {
         foreach (EvidencePicture picture in found.Pictures)
         {
-            if (await service.ReadPictureAsync(picture, cancellationToken).ConfigureAwait(false) is { } copy)
+            if (await service.ReadPictureAsync(picture, cancellationToken) is { } copy)
             {
                 Pictures.Add(new PictureRow(picture, copy.Path));
             }
         }
 
-        await ShowAsync(movesTimeline: true).ConfigureAwait(false);
+        await ShowAsync(movesTimeline: true);
     }
 
     /// <summary>A pair only has the index of a run that is there.</summary>
@@ -441,7 +441,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
     {
         try
         {
-            (ShownPicture? first, string firstNotice) = await FindPictureAsync(shown, step, offset, setsLength: true, cancellationToken).ConfigureAwait(false);
+            (ShownPicture? first, string firstNotice) = await FindPictureAsync(shown, step, offset, setsLength: true, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             (current, Image, Notice) = (first, first?.Path, firstNotice);
             if (comparison.Passed is not { } passedRun)
@@ -452,12 +452,12 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
             EvidenceStep? passedStep = StepOf(passedRun, other);
             (ShownPicture? second, string secondNotice) = passedStep is null
                 ? (null, row?.Pair.Kind == PairKind.Added ? Strings.EvidenceOnlyHere : string.Empty)
-                : await FindPictureAsync(passedRun, passedStep, passedStep.OffsetMs, setsLength: false, cancellationToken).ConfigureAwait(false);
+                : await FindPictureAsync(passedRun, passedStep, passedStep.OffsetMs, setsLength: false, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             (passed, PassedImage) = (second, second?.Path);
             string reason = EvidenceTexts.Passed(comparison);
             PassedNotice = reason.Length > 0 ? reason : secondNotice;
-            DifferenceNotice = await MarkAsync(shown, passedRun, first, second, cancellationToken).ConfigureAwait(false);
+            DifferenceNotice = await MarkAsync(shown, passedRun, first, second, cancellationToken);
         }
         catch (OperationCanceledException)
         {
@@ -466,7 +466,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
         catch (Exception exception)
         {
             // Last barrier of a task that no command waits for.
-            await shell.ReportAsync(exception, CancellationToken.None).ConfigureAwait(false);
+            await shell.ReportAsync(exception, CancellationToken.None);
         }
     }
 
@@ -479,7 +479,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
         {
             try
             {
-                (ShownPicture? frame, double? total) = await service.ReadFrameAsync(video, moment, cancellationToken).ConfigureAwait(false);
+                (ShownPicture? frame, double? total) = await service.ReadFrameAsync(video, moment, cancellationToken);
                 if (setsLength && total is { } known && !cancellationToken.IsCancellationRequested)
                 {
                     Length = known;
@@ -501,7 +501,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
         }
 
         EvidencePicture? nearest = step is null ? null : EvidenceTimeline.Nearest(owner.Pictures, step.Order);
-        ShownPicture? picture = nearest is null ? null : await service.ReadPictureAsync(nearest, cancellationToken).ConfigureAwait(false);
+        ShownPicture? picture = nearest is null ? null : await service.ReadPictureAsync(nearest, cancellationToken);
         string text = picture is null ? Strings.EvidenceNoPicture
             : nearest!.Order == step!.Order ? string.Empty
             : UsageText.Format(Strings.EvidenceNearest, PictureRow.Describe(nearest));
@@ -523,7 +523,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
 
         try
         {
-            (ShownPicture? marked, double share) = await service.MarkAsync(first, second, cancellationToken).ConfigureAwait(false);
+            (ShownPicture? marked, double share) = await service.MarkAsync(first, second, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (marked is null)
             {
@@ -543,16 +543,16 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
     /// <summary>Opens an attempt of another computer or of the build server.</summary>
     private async Task ChooseFolderAsync(CancellationToken cancellationToken)
     {
-        if (await shell.PickFolderAsync(cancellationToken).ConfigureAwait(false) is { } folder)
+        if (await shell.PickFolderAsync(cancellationToken) is { } folder)
         {
-            await ReadAsync(new EvidenceRequest(folder, null, await ChooseProjectAsync(cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false);
+            await ReadAsync(new EvidenceRequest(folder, null, await ChooseProjectAsync(cancellationToken)), cancellationToken);
         }
     }
 
     private async Task<string?> ChooseProjectAsync(CancellationToken cancellationToken)
     {
-        IReadOnlyList<string> projects = await shell.ListTestProjectsAsync(cancellationToken).ConfigureAwait(false);
-        return projects.Count > 1 ? await shell.ChooseAsync(Strings.EvidenceProject, projects, cancellationToken).ConfigureAwait(false) : projects.FirstOrDefault();
+        IReadOnlyList<string> projects = await shell.ListTestProjectsAsync(cancellationToken);
+        return projects.Count > 1 ? await shell.ChooseAsync(Strings.EvidenceProject, projects, cancellationToken) : projects.FirstOrDefault();
     }
 
     private Task GoAsync(Func<EvidenceStep, SourcePosition?> place, CancellationToken cancellationToken)
@@ -576,44 +576,44 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
             "" => (current, Details),
             "passed" => (passed, PassedFacts),
             _ when Pictures.FirstOrDefault(item => item.Key == key) is { } chosen =>
-                (await service.ReadPictureAsync(chosen.Picture, cancellationToken).ConfigureAwait(false), chosen.Name),
+                (await service.ReadPictureAsync(chosen.Picture, cancellationToken), chosen.Name),
             _ => (null, string.Empty),
         };
         if (picture is not null)
         {
-            await shell.ShowPictureAsync(Title, description, picture.Png, cancellationToken).ConfigureAwait(false);
+            await shell.ShowPictureAsync(Title, description, picture.Png, cancellationToken);
         }
     }
 
     private async Task KeepVideosAsync(CancellationToken cancellationToken)
     {
-        await support.KeepVideosAsync(cancellationToken).ConfigureAwait(false);
+        await support.KeepVideosAsync(cancellationToken);
         CanKeep = false;
-        await shell.TellAsync(Strings.EvidenceKept, cancellationToken).ConfigureAwait(false);
+        await shell.TellAsync(Strings.EvidenceKept, cancellationToken);
     }
 
     private async Task RestartAsync(CancellationToken cancellationToken)
     {
-        await service.RestartInspectorAsync(cancellationToken).ConfigureAwait(false);
-        await ShowAsync(movesTimeline: true).ConfigureAwait(false);
+        await service.RestartInspectorAsync(cancellationToken);
+        await ShowAsync(movesTimeline: true);
     }
 
     private async Task ListCleanAsync(CancellationToken cancellationToken)
     {
-        if ((request?.ProjectFile ?? await ChooseProjectAsync(cancellationToken).ConfigureAwait(false)) is not { } project)
+        if ((request?.ProjectFile ?? await ChooseProjectAsync(cancellationToken)) is not { } project)
         {
             Message = Strings.EvidenceNoProject;
             return;
         }
 
         cleanProject = project;
-        await RefreshCleanAsync(cancellationToken).ConfigureAwait(false);
+        await RefreshCleanAsync(cancellationToken);
         IsCleaning = true;
     }
 
     private async Task RefreshCleanAsync(CancellationToken cancellationToken)
     {
-        EvidenceList list = await service.ListAsync(cleanProject, cancellationToken).ConfigureAwait(false);
+        EvidenceList list = await service.ListAsync(cleanProject, cancellationToken);
         CleanRows.Clear();
         CleanRows.AddRange(list.Items.Select(item => new CleanRow(item)));
         CleanTotal = UsageText.Format(Strings.EvidenceCleanTotal, list.Items.Count, EvidenceTexts.Size(list.Items.Sum(item => item.Bytes)));
@@ -636,17 +636,17 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
         if (items.Length == 0
             || !await shell.AskAsync(
                 UsageText.Format(Strings.EvidenceCleanQuestion, items.Length, EvidenceTexts.Size(items.Sum(item => item.Bytes))),
-                Strings.EvidenceDelete, Strings.CancelAction, cancellationToken).ConfigureAwait(false))
+                Strings.EvidenceDelete, Strings.CancelAction, cancellationToken))
         {
             return;
         }
 
         DeleteEvidenceResult result = await service.DeleteAsync(
-            new DeleteEvidenceRequest(cleanProject, [.. items.Select(item => item.Folder)]), cancellationToken).ConfigureAwait(false);
-        await RefreshCleanAsync(cancellationToken).ConfigureAwait(false);
+            new DeleteEvidenceRequest(cleanProject, [.. items.Select(item => item.Folder)]), cancellationToken);
+        await RefreshCleanAsync(cancellationToken);
         if (result.Kept > 0)
         {
-            await shell.TellAsync(UsageText.Format(Strings.EvidenceKeptFolders, result.Kept), cancellationToken).ConfigureAwait(false);
+            await shell.TellAsync(UsageText.Format(Strings.EvidenceKeptFolders, result.Kept), cancellationToken);
         }
     }
 

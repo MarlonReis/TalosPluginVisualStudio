@@ -50,7 +50,7 @@ internal sealed class DefinitionCommands(
     public async Task ShowAsync(IReadOnlyList<DefinitionUsages> definitions, bool isPartial, CancellationToken cancellationToken)
     {
         list.Show(UsageNode.Create(definitions), isPartial, OpenAsync);
-        await extensibility.Shell().ShowToolWindowAsync<UsageWindow>(activate: true, cancellationToken).ConfigureAwait(false);
+        await extensibility.Shell().ShowToolWindowAsync<UsageWindow>(activate: true, cancellationToken);
     }
 
     private async Task OpenAsync(SourcePosition position, CancellationToken cancellationToken)
@@ -58,8 +58,7 @@ internal sealed class DefinitionCommands(
         // The editor counts lines and columns from 0.
         Microsoft.VisualStudio.RpcContracts.Utilities.Range place = new(position.Line - 1, position.Column - 1, position.Line - 1, position.Column - 1);
         await extensibility.Documents().OpenDocumentAsync(
-            new Uri(position.Path), new OpenDocumentOptions(selection: place, ensureVisible: place, isPreview: true, activate: true), cancellationToken)
-            .ConfigureAwait(false);
+            new Uri(position.Path), new OpenDocumentOptions(selection: place, ensureVisible: place, isPreview: true, activate: true), cancellationToken);
     }
 
     private async Task RunAsync(
@@ -67,7 +66,7 @@ internal sealed class DefinitionCommands(
     {
         try
         {
-            using ITextViewSnapshot? view = await extensibility.Editor().GetActiveTextViewAsync(context, cancellationToken).ConfigureAwait(false);
+            using ITextViewSnapshot? view = await extensibility.Editor().GetActiveTextViewAsync(context, cancellationToken);
             if (view is null)
             {
                 return;
@@ -75,21 +74,21 @@ internal sealed class DefinitionCommands(
 
             string path = view.Document.Uri.LocalPath;
             documents.Update(path, view.Document.Text.CopyToString());
-            if (await navigation.ListUsagesAsync(path, cancellationToken).ConfigureAwait(false) is not { } usages)
+            if (await navigation.ListUsagesAsync(path, cancellationToken) is not { } usages)
             {
-                await shell.TellAsync(Strings.NoTalosStep, cancellationToken).ConfigureAwait(false);
+                await shell.TellAsync(Strings.NoTalosStep, cancellationToken);
                 return;
             }
 
             ITextDocumentSnapshotLine line = view.Selection.ActivePosition.GetContainingLine();
             IReadOnlyList<DefinitionUsages> found = UsageQuery.At(
                 usages, line.LineNumber + 1, view.Selection.ActivePosition.Offset - line.Text.Start.Offset + 1);
-            await (found.Count == 0 ? shell.TellAsync(Strings.NoDefinition, cancellationToken) : action(usages, found)).ConfigureAwait(false);
+            await (found.Count == 0 ? shell.TellAsync(Strings.NoDefinition, cancellationToken) : action(usages, found));
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // Last barrier: a failure becomes a message with an action.
-            await shell.ReportAsync(exception, cancellationToken).ConfigureAwait(false);
+            await shell.ReportAsync(exception, cancellationToken);
         }
     }
 
@@ -97,31 +96,30 @@ internal sealed class DefinitionCommands(
     {
         if (definition.Text is not { } old)
         {
-            await shell.TellAsync(UsageText.Explain(RenameRefusal.NotLiteral), cancellationToken).ConfigureAwait(false);
+            await shell.TellAsync(UsageText.Explain(RenameRefusal.NotLiteral), cancellationToken);
             return;
         }
 
         string? text = await extensibility.Shell().ShowPromptAsync(
             UsageText.Format(Strings.RenamePrompt, old),
             new InputPromptOptions { DefaultText = old, Title = Strings.RenameTitle },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (text is null || text == old)
         {
             return;
         }
 
-        RenameSentenceResult? result = await navigation.RenameAsync(definition.Position, old, text, cancellationToken).ConfigureAwait(false);
+        RenameSentenceResult? result = await navigation.RenameAsync(definition.Position, old, text, cancellationToken);
         if (result is null || result.Refusal != RenameRefusal.None)
         {
-            await shell.TellAsync(result is null ? Strings.NoTalosStep : UsageText.Explain(result.Refusal), cancellationToken).ConfigureAwait(false);
+            await shell.TellAsync(result is null ? Strings.NoTalosStep : UsageText.Explain(result.Refusal), cancellationToken);
             return;
         }
 
         string files = string.Join(Environment.NewLine, result.Files.Select(file => Path.GetFileName(file.Path)));
-        if (await shell.AskAsync($"{Strings.ConfirmRename}{Environment.NewLine}{files}", Strings.RenameAction, Strings.CancelAction, cancellationToken)
-            .ConfigureAwait(false))
+        if (await shell.AskAsync($"{Strings.ConfirmRename}{Environment.NewLine}{files}", Strings.RenameAction, Strings.CancelAction, cancellationToken))
         {
-            await shell.ApplyAsync(result.Files, cancellationToken).ConfigureAwait(false);
+            await shell.ApplyAsync(result.Files, cancellationToken);
         }
     }
 }

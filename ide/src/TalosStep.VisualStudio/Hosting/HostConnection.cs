@@ -44,13 +44,13 @@ internal sealed class HostConnection(
                 await RunExclusiveAsync(
                     async token =>
                     {
-                        InitializeResult result = await ConnectCoreAsync(solutionFolder, token).ConfigureAwait(false);
+                        InitializeResult result = await ConnectCoreAsync(solutionFolder, token);
                         current = session!;
-                        await SendDocumentsAsync(current, token).ConfigureAwait(false);
+                        await SendDocumentsAsync(current, token);
                         return result;
                     },
-                    cancellationToken).ConfigureAwait(false);
-                return await current!.InvokeAsync<T>(method, request, cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
+                return await current!.InvokeAsync<T>(method, request, cancellationToken);
             }
             catch (HostStartException exception) when (attempt == 1 && !IsAboutRuns(method))
             {
@@ -71,25 +71,25 @@ internal sealed class HostConnection(
         RunExclusiveAsync(
             async token =>
             {
-                await EndSessionAsync().ConfigureAwait(false);
+                await EndSessionAsync();
                 budget.Reset();
                 recovering = false;
                 limitReached = false;
-                return await ConnectCoreAsync(solutionFolder, token).ConfigureAwait(false);
+                return await ConnectCoreAsync(solutionFolder, token);
             },
             cancellationToken);
 
     public Task StopAsync() => gate.ExecuteAsync(async () =>
     {
-        await EndSessionAsync().ConfigureAwait(false);
+        await EndSessionAsync();
         recovering = false;
     });
 
     public async ValueTask DisposeAsync()
     {
         // Cancels a start in progress, so closing the IDE does not wait for its timeout.
-        await disposal.CancelAsync().ConfigureAwait(false);
-        await StopAsync().ConfigureAwait(false);
+        await disposal.CancelAsync();
+        await StopAsync();
     }
 
     private async Task<InitializeResult> RunExclusiveAsync(
@@ -99,14 +99,14 @@ internal sealed class HostConnection(
         using CancellationTokenSource linked =
             CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, disposal.Token);
         return await gate.ExecuteAsync(
-            async () => await action(linked.Token).ConfigureAwait(false),
-            linked.Token).ConfigureAwait(false);
+            async () => await action(linked.Token),
+            linked.Token);
     }
 
     private async Task<InitializeResult> ConnectCoreAsync(string solutionFolder, CancellationToken cancellationToken)
     {
         // A change of the option counts at once, because taking the trust back must stop the evaluation.
-        string trust = await ReadTrustAsync(cancellationToken).ConfigureAwait(false);
+        string trust = await ReadTrustAsync(cancellationToken);
         if (session is { IsAlive: true } && sessionFolder == solutionFolder && sessionTrust == trust)
         {
             return details!;
@@ -118,7 +118,7 @@ internal sealed class HostConnection(
             recovering = true;
         }
 
-        await EndSessionAsync().ConfigureAwait(false);
+        await EndSessionAsync();
 
         while (true)
         {
@@ -133,7 +133,7 @@ internal sealed class HostConnection(
 
             try
             {
-                return await StartAsync(solutionFolder, trust, cancellationToken).ConfigureAwait(false);
+                return await StartAsync(solutionFolder, trust, cancellationToken);
             }
             catch (HostStartException exception)
             {
@@ -145,7 +145,7 @@ internal sealed class HostConnection(
 
     private async Task<InitializeResult> StartAsync(string solutionFolder, string trust, CancellationToken cancellationToken)
     {
-        IHostSession started = await launcher.LaunchAsync(cancellationToken).ConfigureAwait(false);
+        IHostSession started = await launcher.LaunchAsync(cancellationToken);
         try
         {
             InitializeRequest request = new()
@@ -154,7 +154,7 @@ internal sealed class HostConnection(
                 SolutionFolder = solutionFolder,
                 TrustedFolders = trust,
             };
-            InitializeResult result = await started.InitializeAsync(request, cancellationToken).ConfigureAwait(false);
+            InitializeResult result = await started.InitializeAsync(request, cancellationToken);
             if (result.ProtocolVersion != ProtocolInfo.Version)
             {
                 throw new HostUnavailableException(
@@ -175,7 +175,7 @@ internal sealed class HostConnection(
         {
             if (session != started)
             {
-                await started.DisposeAsync().ConfigureAwait(false);
+                await started.DisposeAsync();
             }
         }
     }
@@ -189,7 +189,7 @@ internal sealed class HostConnection(
 
         try
         {
-            return await readTrust(cancellationToken).ConfigureAwait(false);
+            return await readTrust(cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -203,8 +203,7 @@ internal sealed class HostConnection(
         (int version, IReadOnlyList<DocumentChange> changes) = documents.Since(sentVersion);
         if (changes.Count > 0)
         {
-            await current.InvokeAsync<bool>(ProtocolInfo.ChangeDocumentsMethod, new ChangeDocumentsRequest { Changes = changes }, cancellationToken)
-                .ConfigureAwait(false);
+            await current.InvokeAsync<bool>(ProtocolInfo.ChangeDocumentsMethod, new ChangeDocumentsRequest { Changes = changes }, cancellationToken);
             sentVersion = version;
         }
     }
@@ -214,7 +213,7 @@ internal sealed class HostConnection(
         if (session is { } current)
         {
             session = null;
-            await current.DisposeAsync().ConfigureAwait(false);
+            await current.DisposeAsync();
         }
     }
 }

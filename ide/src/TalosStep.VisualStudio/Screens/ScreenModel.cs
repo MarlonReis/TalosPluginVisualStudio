@@ -32,8 +32,8 @@ internal abstract class ScreenModel : NotifyPropertyChangedObject
         RefreshWindows = Create(ListWindowsAsync);
         Restart = Create(async token =>
         {
-            await service.RestartAsync(token).ConfigureAwait(false);
-            await ListWindowsAsync(token).ConfigureAwait(false);
+            await service.RestartAsync(token);
+            await ListWindowsAsync(token);
         });
     }
 
@@ -106,8 +106,7 @@ internal abstract class ScreenModel : NotifyPropertyChangedObject
     /// <summary>Reads the windows. An application of the administrator is listed, but it cannot be read.</summary>
     public async Task ListWindowsAsync(CancellationToken cancellationToken)
     {
-        ScreenWindowList list = await Service.InvokeAsync<ScreenWindowList>(ProtocolInfo.ScreenWindowsMethod, new EmptyRequest(), cancellationToken)
-            .ConfigureAwait(false);
+        ScreenWindowList list = await Service.InvokeAsync<ScreenWindowList>(ProtocolInfo.ScreenWindowsMethod, new EmptyRequest(), cancellationToken);
         Known = list.Windows;
         string kept = selectedWindow;
         Windows.Clear();
@@ -115,7 +114,7 @@ internal abstract class ScreenModel : NotifyPropertyChangedObject
             window.Id, $"{window.Title} ({window.Process}){(window.IsAccessible ? string.Empty : " - " + Strings.ScreenNoAccess)}")));
         SelectedWindow = list.Windows.Any(window => window.Id == kept) ? kept : string.Empty;
         RaiseNotifyPropertyChangedEvent(nameof(SelectedWindow));
-        await ReadMasksAsync(cancellationToken).ConfigureAwait(false);
+        await ReadMasksAsync(cancellationToken);
         Message = list.Windows.Count == 0 ? Strings.ScreenNoWindows : SelectedWindow.Length == 0 ? Strings.ScreenChoose : string.Empty;
     }
 
@@ -130,7 +129,7 @@ internal abstract class ScreenModel : NotifyPropertyChangedObject
         {
             try
             {
-                await action(token).ConfigureAwait(false);
+                await action(token);
                 CanRestart = false;
             }
             catch (HostUnavailableException exception) when (Explain(exception) is { } text)
@@ -176,7 +175,7 @@ internal abstract class ScreenModel : NotifyPropertyChangedObject
             return false;
         }
 
-        if (!await Shell.ApplyAsync(result.Files, cancellationToken).ConfigureAwait(false))
+        if (!await Shell.ApplyAsync(result.Files, cancellationToken))
         {
             return false;
         }
@@ -206,7 +205,7 @@ internal abstract class ScreenModel : NotifyPropertyChangedObject
 
     private async Task ReadMasksAsync(CancellationToken cancellationToken)
     {
-        MaskList masks = await Service.ListMasksAsync(cancellationToken).ConfigureAwait(false);
+        MaskList masks = await Service.ListMasksAsync(cancellationToken);
         Masks = masks.Ids;
         MaskNote = masks.IsCertain ? string.Empty : Strings.ScreenMasksUnknown;
     }

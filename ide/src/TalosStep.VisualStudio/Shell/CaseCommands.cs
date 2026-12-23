@@ -124,7 +124,7 @@ internal abstract class CaretCommand(RunCenter runs, ShellActions shell, bool is
         async token =>
         {
             RunRequest? request = null;
-            using (ITextViewSnapshot? view = await Extensibility.Editor().GetActiveTextViewAsync(context, token).ConfigureAwait(false))
+            using (ITextViewSnapshot? view = await Extensibility.Editor().GetActiveTextViewAsync(context, token))
             {
                 if (view is not null)
                 {
@@ -135,7 +135,7 @@ internal abstract class CaretCommand(RunCenter runs, ShellActions shell, bool is
 
             if (request is not null)
             {
-                await runs.StartAsync(request, token).ConfigureAwait(false);
+                await runs.StartAsync(request, token);
             }
         },
         cancellationToken);
@@ -183,8 +183,8 @@ internal sealed class RunFileCommand(RunCenter runs, ShellActions shell) : Comma
     public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => new ExclusiveCommand(shell).RunAsync(
         async token =>
         {
-            Uri file = await context.GetSelectedPathAsync(token).ConfigureAwait(false);
-            await runs.StartAsync(new RunRequest { FeaturePath = file.LocalPath }, token).ConfigureAwait(false);
+            Uri file = await context.GetSelectedPathAsync(token);
+            await runs.StartAsync(new RunRequest { FeaturePath = file.LocalPath }, token);
         },
         cancellationToken);
 }

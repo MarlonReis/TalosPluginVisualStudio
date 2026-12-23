@@ -4,7 +4,7 @@ name: Visual Studio extension, long checks
 # A push that changes this file starts it too, so a branch can run it before the workflow is on main.
 on:
   push:
-    paths: ['.github/workflows/ide-long.yml', '.github/scripts/**']
+    paths: ['.github/workflows/ide-long.yml', '.github/patches/**', 'ide/mutation-equivalents.json']
   schedule:
     - cron: '0 4 * * 0'
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions: {}
 
 concurrency:
   group: ide-long-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -22,16 +22,32 @@ env:
   FRAMEWORK_REF: e429e2a8953b53813c4a8b00020ce4ab15c7cda6
 
 jobs:
+  # Three campaigns: the portable modules, the layer of Visual Studio, and the calls of Windows, which only that system can check.
   mutation:
-    name: Mutation, part ${{ matrix.part }}
-    runs-on: ubuntu-latest
+    name: Mutation of ${{ matrix.campaign.name }}, part ${{ matrix.campaign.part }}
+    runs-on: ${{ matrix.campaign.os }}
     timeout-minutes: 180
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        campaign:
+          - { name: engine, part: 1, parts: 8, os: ubuntu-latest }
+          - { name: engine, part: 2, parts: 8, os: ubuntu-latest }
+          - { name: engine, part: 3, parts: 8, os: ubuntu-latest }
+          - { name: engine, part: 4, parts: 8, os: ubuntu-latest }
+          - { name: engine, part: 5, parts: 8, os: ubuntu-latest }
+          - { name: engine, part: 6, parts: 8, os: ubuntu-latest }
+          - { name: engine, part: 7, parts: 8, os: ubuntu-latest }
+          - { name: engine, part: 8, parts: 8, os: ubuntu-latest }
+          - { name: studio, part: 1, parts: 6, os: ubuntu-latest }
+          - { name: studio, part: 2, parts: 6, os: ubuntu-latest }
+          - { name: studio, part: 3, parts: 6, os: ubuntu-latest }
+          - { name: studio, part: 4, parts: 6, os: ubuntu-latest }
+          - { name: studio, part: 5, parts: 6, os: ubuntu-latest }
+          - { name: studio, part: 6, parts: 6, os: ubuntu-latest }
+          - { name: platform, part: 1, parts: 1, os: windows-latest }
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,27 +67,38 @@ jobs:
         with:
           global-json-file: ide/global.json
 
+      # The tool of the framework compiles a changed module without its texts, so a test that reads one would fail for the wrong reason.
       - name: Build
+        shell: bash
         run: |
-          (cd ide && dotnet build tests/TalosStep.Ide.Engine.Tests -c Release -p:RestoreLockedMode=true)
-          (cd ide && dotnet build ../framework/tools/TalosStep.Mutation -c Release)
+          git -C framework apply "$GITHUB_WORKSPACE/.github/patches/mutation-resources.patch"
+          cd ide
+          if [ "${{ matrix.campaign.name }}" = studio ]; then suite=TalosStep.VisualStudio.Tests; else suite=TalosStep.Ide.Engine.Tests; fi
+          dotnet build "tests/$suite" -c Release -p:RestoreLockedMode=true -p:CreateVsixContainer=false
+          dotnet build ../framework/tools/TalosStep.Mutation -c Release
 
       # The exit code is 1 when a mutant survives. The last job shows them all, so a part only fails without a result.
       - name: Run this part
+        shell: bash
         env:
-          PART: ${{ matrix.part }}
+          CAMPAIGN: ${{ matrix.campaign.name }}
+          SHARD: ${{ matrix.campaign.part }}/${{ matrix.campaign.parts }}
         run: |
+          engine=ide/tests/TalosStep.Ide.Engine.Tests/bin/Release/net10.0/TalosStep.Ide.Engine.Tests.dll
+          case "$CAMPAIGN" in
+            engine) modules=TalosStep.Ide.Protocol,TalosStep.Ide.Engine,TalosStep.Ide.Host,TalosStep.Ide.Platform; tests=$engine; except=PerformanceTests ;;
+            platform) modules=TalosStep.Ide.Platform; tests=$engine; except=PerformanceTests ;;
+            studio) modules=TalosStep.VisualStudio; tests=ide/tests/TalosStep.VisualStudio.Tests/bin/Release/net8.0-windows8.0/TalosStep.VisualStudio.Tests.dll; except=PackageTests ;;
+          esac
           dotnet framework/tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll assemblies campaign --root ide \
-            --modules TalosStep.Ide.Protocol,TalosStep.Ide.Engine,TalosStep.Ide.Host \
-            --tests ide/tests/TalosStep.Ide.Engine.Tests/bin/Release/net10.0/TalosStep.Ide.Engine.Tests.dll \
-            --except PerformanceTests --workers 3 --minutes 150 --shard "$PART/8" || true
+            --modules "$modules" --tests "$tests" --except "$except" --workers 3 --minutes 150 --shard "$SHARD" || true
           test -f campaign/mutation-summary.json
 
       - name: Save the results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ide-mutation-part-${{ matrix.part }}
+          name: ide-mutation-part-${{ matrix.campaign.name }}-${{ matrix.campaign.part }}
           path: campaign/*.json
           if-no-files-found: warn
           retention-days: 30
@@ -96,22 +123,11 @@ jobs:
           pattern: ide-mutation-part-*
           path: parts
 
-      # A missing or partial campaign is not a result, so it fails. Survivors are listed for a person to read.
+      # Fails with a missing or partial part, and with a survivor that is not explained in ide/mutation-equivalents.json.
       - name: Add the parts
         run: |
-          jq -s '{parts: length, generated: (map(.generated) | add), executed: (map(.executed) | add), partial: (any(.partial) or length != 8),
-            modules: (map(.modules | to_entries) | add | group_by(.key) | map({key: .[0].key, value: (map(.value.outcomes | to_entries) | add | group_by(.key) | map({key: .[0].key, value: (map(.value) | add)}) | from_entries)}) | from_entries),
-            results: (map(.results) | add)}' parts/*/mutation-summary.json > ide-mutation.json
-          {
-            echo '## Mutation of the extension'
-            jq -r '"Generated \(.generated), executed \(.executed), partial: \(.partial)", "", (.modules | to_entries[] | "- \(.key): \(.value | to_entries | map("\(.key) \(.value)") | join(", "))")' ide-mutation.json
-            echo
-            echo '| File | Line | Change | Result |'
-            echo '|---|---|---|---|'
-            jq -r '.results[] | select(.outcome != "Invalid" and .outcome != "EquivalentSuspected" and .outcome != "Timeout") | "| \(.sourceFile) | \(.line) | `\(.alteration | gsub("[|`\n]"; " "))` | \(.outcome) |"' ide-mutation.json | head -400
-          } >> "$GITHUB_STEP_SUMMARY"
-          python3 .github/scripts/annotate.py mutation ide-mutation.json
-          test "$(jq .partial ide-mutation.json)" = false
+          test "$(ls -d parts/*/ | wc -l)" = 15
+          python3 .github/scripts/mutation.py parts ide/mutation-equivalents.json ide ide-mutation.json
 
       - name: Upload the report
         if: ${{ !cancelled() }}

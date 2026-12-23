@@ -43,8 +43,8 @@ internal sealed class ProjectCreator(IToolRunner tools, string dotnet, string pa
 
             // A private store keeps the templates of the user as they are.
             string[] store = ["--debug:custom-hive", Path.Combine(work, "store")];
-            bool isCreated = await RunAsync(["new", "install", package, .. store]).ConfigureAwait(false)
-                && await RunAsync(["new", Template, .. store, "--no-update-check", .. Options(request, source)]).ConfigureAwait(false);
+            bool isCreated = await RunAsync(["new", "install", package, .. store])
+                && await RunAsync(["new", Template, .. store, "--no-update-check", .. Options(request, source)]);
             if (!isCreated)
             {
                 return Failure(NewProjectProblem.Template);
@@ -83,7 +83,7 @@ internal sealed class ProjectCreator(IToolRunner tools, string dotnet, string pa
         }
 
         async Task<bool> RunAsync(string[] arguments) =>
-            await tools.RunAsync(new ToolCommand(dotnet, arguments, work), line => output.AppendLine(line), cancellationToken).ConfigureAwait(false) == 0;
+            await tools.RunAsync(new ToolCommand(dotnet, arguments, work), line => output.AppendLine(line), cancellationToken) == 0;
 
         NewProjectResult Failure(NewProjectProblem problem) => new() { Problems = [problem], Output = output.ToString() };
     }

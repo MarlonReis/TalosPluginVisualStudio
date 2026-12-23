@@ -39,7 +39,7 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
             options.Choices.Add(choices[index], index);
         }
 
-        int chosen = await extensibility.Shell().ShowPromptAsync(message, options, cancellationToken).ConfigureAwait(false);
+        int chosen = await extensibility.Shell().ShowPromptAsync(message, options, cancellationToken);
         return chosen < 0 ? null : choices[chosen];
     }
 
@@ -54,13 +54,13 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
             new Uri(path),
             new OpenDocumentOptions(
                 selection: new Microsoft.VisualStudio.RpcContracts.Utilities.Range(line - 1, column - 1, line - 1, column - 1), ensureVisible: null, isPreview: false, activate: true),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
     public async Task<ProjectAddition> AddProjectAsync(string projectFile, CancellationToken cancellationToken)
     {
         WorkspacesExtensibility workspaces = extensibility.Workspaces();
         IQueryResults<ISolutionSnapshot> solutions = await workspaces
-            .QuerySolutionAsync(solution => solution.With(item => item.Path), cancellationToken).ConfigureAwait(false);
+            .QuerySolutionAsync(solution => solution.With(item => item.Path), cancellationToken);
         if (string.IsNullOrEmpty(solutions.FirstOrDefault()?.Path))
         {
             return ProjectAddition.NoSolution;
@@ -69,7 +69,7 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
         try
         {
             await workspaces.UpdateSolutionAsync(
-                solution => solution.With(item => item.Path), solution => solution.AddProject(projectFile), cancellationToken).ConfigureAwait(false);
+                solution => solution.With(item => item.Path), solution => solution.AddProject(projectFile), cancellationToken);
             return ProjectAddition.Added;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -87,7 +87,7 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
                 .With(project => project.ProjectReferences.With(reference => reference.ReferencedProjectPath))
                 .With(project => project.ActiveConfigurations
                     .With(configuration => configuration.PackageReferences.With(package => package.Name))),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return
         [
             .. projects.Where(project => project.ProjectReferences.Select(reference => reference.ReferencedProjectPath).OfType<string>()
@@ -101,10 +101,10 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
     {
         // The type is enough for the log. A message can hold data of the user.
         log.Write($"The operation failed: {exception.GetType().Name}.");
-        if (await AskAsync(Strings.UnexpectedError, Strings.RestartAction, Strings.CloseAction, cancellationToken).ConfigureAwait(false))
+        if (await AskAsync(Strings.UnexpectedError, Strings.RestartAction, Strings.CloseAction, cancellationToken))
         {
             editor.RequestRestart();
-            await new AboutPrompt(extensibility, about, log).ShowAsync(restart: true, cancellationToken).ConfigureAwait(false);
+            await new AboutPrompt(extensibility, about, log).ShowAsync(restart: true, cancellationToken);
         }
     }
 
@@ -115,14 +115,14 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
         foreach (FileEditInfo file in files)
         {
             ITextDocumentSnapshot document = await extensibility.Documents()
-                .OpenTextDocumentAsync(new Uri(file.Path), cancellationToken).ConfigureAwait(false);
+                .OpenTextDocumentAsync(new Uri(file.Path), cancellationToken);
             open.Add((document, file));
         }
 
         // The user can take long to answer, and the files can change meanwhile.
         if (open.Any(item => item.Document.Text.CopyToString() != item.File.OriginalText))
         {
-            await TellAsync(Strings.FileChanged, cancellationToken).ConfigureAwait(false);
+            await TellAsync(Strings.FileChanged, cancellationToken);
             return false;
         }
 
@@ -140,10 +140,10 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
                     }
                 }
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (!response.Succeeded)
         {
-            await TellAsync(Strings.NotEdited, cancellationToken).ConfigureAwait(false);
+            await TellAsync(Strings.NotEdited, cancellationToken);
         }
 
         return response.Succeeded;
@@ -169,7 +169,7 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
         catch (Exception exception) when (exception is Win32Exception or FileNotFoundException)
         {
             log.Write($"Windows did not open the evidence: {exception.GetType().Name}.");
-            await TellAsync(Strings.EvidenceMissing, cancellationToken).ConfigureAwait(false);
+            await TellAsync(Strings.EvidenceMissing, cancellationToken);
         }
     }
 
@@ -177,12 +177,12 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
     public async Task CopyAsync(string text, CancellationToken cancellationToken)
     {
         IPictureBridge? bridge = await extensibility.ServiceBroker.GetProxyAsync<IPictureBridge>(
-            IPictureBridge.Configuration.ServiceDescriptor, cancellationToken).ConfigureAwait(false);
+            IPictureBridge.Configuration.ServiceDescriptor, cancellationToken);
         using (bridge as IDisposable)
         {
-            if (bridge is null || !await bridge.CopyTextAsync(text, cancellationToken).ConfigureAwait(false))
+            if (bridge is null || !await bridge.CopyTextAsync(text, cancellationToken))
             {
-                await TellAsync(Strings.CopyFailed, cancellationToken).ConfigureAwait(false);
+                await TellAsync(Strings.CopyFailed, cancellationToken);
             }
         }
     }
@@ -191,16 +191,16 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
     public async Task ShowPictureAsync(string title, string description, byte[] png, CancellationToken cancellationToken)
     {
         IPictureBridge? bridge = await extensibility.ServiceBroker.GetProxyAsync<IPictureBridge>(
-            IPictureBridge.Configuration.ServiceDescriptor, cancellationToken).ConfigureAwait(false);
+            IPictureBridge.Configuration.ServiceDescriptor, cancellationToken);
         using (bridge as IDisposable)
         {
             if (bridge is null)
             {
-                await TellAsync(Strings.PictureUnavailable, cancellationToken).ConfigureAwait(false);
+                await TellAsync(Strings.PictureUnavailable, cancellationToken);
                 return;
             }
 
-            await bridge.ShowAsync(title, description, png, cancellationToken).ConfigureAwait(false);
+            await bridge.ShowAsync(title, description, png, cancellationToken);
         }
     }
 }

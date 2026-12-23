@@ -30,7 +30,7 @@ public sealed class ProjectLoader : IProjectLoader
     public async Task<ProjectSources> LoadAsync(string projectFile, bool isTrusted, CancellationToken cancellationToken)
     {
         ProjectSources? evaluated = isTrusted
-            ? await EvaluateAsync(projectFile, cancellationToken).ConfigureAwait(false)
+            ? await EvaluateAsync(projectFile, cancellationToken)
             : null;
         return evaluated ?? FolderProjectReader.Read(projectFile, cancellationToken);
     }
@@ -73,7 +73,7 @@ public sealed class ProjectLoader : IProjectLoader
 
     private async Task<ProjectSources?> EvaluateAsync(string projectFile, CancellationToken cancellationToken)
     {
-        if (await evaluator.EvaluateAsync(projectFile, null, cancellationToken).ConfigureAwait(false) is not { } project)
+        if (await evaluator.EvaluateAsync(projectFile, null, cancellationToken) is not { } project)
         {
             return null;
         }
@@ -82,7 +82,7 @@ public sealed class ProjectLoader : IProjectLoader
         if (frameworks.Length == 0)
         {
             (ProjectTarget target, IEnumerable<string> features) =
-                await ReadTargetAsync(projectFile, project, cancellationToken).ConfigureAwait(false);
+                await ReadTargetAsync(projectFile, project, cancellationToken);
             return new ProjectSources(projectFile, false, [target], [.. features]);
         }
 
@@ -90,13 +90,13 @@ public sealed class ProjectLoader : IProjectLoader
         HashSet<string> allFeatures = new(ProjectPaths.Comparer);
         foreach (string framework in frameworks)
         {
-            if (await evaluator.EvaluateAsync(projectFile, framework, cancellationToken).ConfigureAwait(false) is not { } specific)
+            if (await evaluator.EvaluateAsync(projectFile, framework, cancellationToken) is not { } specific)
             {
                 return null;
             }
 
             (ProjectTarget target, IEnumerable<string> features) =
-                await ReadTargetAsync(projectFile, specific, cancellationToken).ConfigureAwait(false);
+                await ReadTargetAsync(projectFile, specific, cancellationToken);
             targets.Add(target);
             allFeatures.UnionWith(features);
         }
@@ -122,7 +122,7 @@ public sealed class ProjectLoader : IProjectLoader
             foreach (string reference in ReferencedProjects(evaluated).Where(path => !visited.ContainsKey(path)).ToArray())
             {
                 // A reference that cannot be evaluated only leaves its definitions unknown.
-                if (await EvaluateReferenceAsync(reference, framework, cancellationToken).ConfigureAwait(false) is { } other)
+                if (await EvaluateReferenceAsync(reference, framework, cancellationToken) is { } other)
                 {
                     visited.Add(reference, other);
                     pending.Enqueue(reference);
@@ -155,7 +155,7 @@ public sealed class ProjectLoader : IProjectLoader
     /// <summary>Returns null for a project that does not use TalosStep, because it cannot hold definitions.</summary>
     private async Task<JsonElement?> EvaluateReferenceAsync(string projectFile, string framework, CancellationToken cancellationToken)
     {
-        JsonElement? project = await evaluator.EvaluateAsync(projectFile, null, cancellationToken).ConfigureAwait(false);
+        JsonElement? project = await evaluator.EvaluateAsync(projectFile, null, cancellationToken);
         if (project is not { } evaluated)
         {
             return null;
@@ -165,7 +165,7 @@ public sealed class ProjectLoader : IProjectLoader
         if (frameworks.Length > 0)
         {
             string chosen = frameworks.FirstOrDefault(name => name.Equals(framework, StringComparison.OrdinalIgnoreCase), frameworks[0]);
-            project = await evaluator.EvaluateAsync(projectFile, chosen, cancellationToken).ConfigureAwait(false);
+            project = await evaluator.EvaluateAsync(projectFile, chosen, cancellationToken);
         }
 
         return project is { } result && UsesTalosStep(result) ? result : null;

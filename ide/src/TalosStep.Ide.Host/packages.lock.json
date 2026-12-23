@@ -122,6 +122,9 @@
           "TalosStep.Ide.Protocol": "[0.1.0, )"
         }
       },
+      "talosstep.ide.platform": {
+        "type": "Project"
+      },
       "talosstep.ide.protocol": {
         "type": "Project"
       },

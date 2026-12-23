@@ -22,6 +22,7 @@
     "Host/TalosStep.Ide.Host.dll",
     "Host/TalosStep.Ide.Host.runtimeconfig.json",
     "Host/TalosStep.Ide.Host.deps.json",
+    "Host/TalosStep.Ide.Platform.dll",
     "Host/StreamJsonRpc.dll",
     "Host/pt-BR/TalosStep.Ide.Host.resources.dll",
     "Host/Templates/TalosStep.Templates.nupkg",

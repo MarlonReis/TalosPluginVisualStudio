@@ -19,12 +19,12 @@ internal static class EditorSettings
 
     /// <summary>True shows the usages above the method instead of above each definition.</summary>
     public static async Task<bool> IsLensOnMethodAsync(VisualStudioExtensibility extensibility, CancellationToken cancellationToken) =>
-        (await extensibility.Settings().ReadEffectiveValuesAsync([EditorOptions.LensOnMethodSetting], cancellationToken).ConfigureAwait(false))
+        (await extensibility.Settings().ReadEffectiveValuesAsync([EditorOptions.LensOnMethodSetting], cancellationToken))
             .ValueOrDefault(_isLensOnMethod, false);
 
     public static async Task<EditorOptions> ReadAsync(VisualStudioExtensibility extensibility, CancellationToken cancellationToken) =>
         Convert(await extensibility.Settings()
-            .ReadEffectiveValuesAsync([EditorOptions.EnabledSetting, EditorOptions.TrustedSetting], cancellationToken).ConfigureAwait(false));
+            .ReadEffectiveValuesAsync([EditorOptions.EnabledSetting, EditorOptions.TrustedSetting], cancellationToken));
 
     /// <summary>Calls back at every change until the result is disposed.</summary>
     public static Task<IDisposable> SubscribeAsync(

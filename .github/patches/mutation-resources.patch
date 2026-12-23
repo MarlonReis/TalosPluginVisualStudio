@@ -1,0 +1,77 @@
+diff --git a/tools/TalosStep.Mutation/AssemblyCampaign.cs b/tools/TalosStep.Mutation/AssemblyCampaign.cs
+index 68344ec..ff797e3 100644
+--- a/tools/TalosStep.Mutation/AssemblyCampaign.cs
++++ b/tools/TalosStep.Mutation/AssemblyCampaign.cs
+@@ -1,6 +1,8 @@
+ using System.Collections.Concurrent;
+ using System.Diagnostics;
+ using System.Globalization;
++using System.Reflection.Metadata;
++using System.Reflection.PortableExecutable;
+ using System.Xml.Linq;
+ using Microsoft.CodeAnalysis;
+ using Microsoft.CodeAnalysis.CSharp;
+@@ -49,6 +51,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+         "A change that does not compile is Invalid. A change that gives the same assembly is EquivalentSuspected."
+     ];
+ 
++    private readonly Dictionary<string, (string Name, byte[] Data, bool IsPublic)[]> _resources = new(StringComparer.Ordinal);
+     private readonly Dictionary<string, double> _seconds = new(StringComparer.Ordinal);
+     private readonly ConcurrentDictionary<string, bool> _controls = new(StringComparer.Ordinal);
+     private readonly Dictionary<string, HashSet<(string File, int Line)>> _lines = new(StringComparer.Ordinal);
+@@ -74,7 +77,9 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+ 
+         Workspace[] spaces = [.. Enumerable.Range(0, options.Workers).Select(number => new Workspace(options.Tests, Path.Combine(report, "work", number.ToString(CultureInfo.InvariantCulture))))];
+         await BaselineAsync(spaces).ConfigureAwait(false);
+-        var originals = modules.ToDictionary(module => module.Name, module => Emit(module.Model) ?? throw new InvalidDataException("The original does not compile: " + module.Name));
++        foreach (var module in modules) _resources[module.Name] = Resources(Path.Combine(Path.GetDirectoryName(options.Tests)!, module.Name + ".dll"));
++        var originals = modules.ToDictionary(module => module.Name, module => Emit(module.Name, module.Model) ?? throw new InvalidDataException("The original does not compile: " + module.Name));
++        await CheckAsync(spaces[0], originals).ConfigureAwait(false);
+         HashSet<string> done = [.. results.Select(result => result.MutantId)];
+         var queue = new ConcurrentQueue<Change>(catalog.Where(change => !done.Contains(change.Id)));
+         var clock = Stopwatch.StartNew();
+@@ -151,7 +156,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+         {
+             if (classes.Length == 0) return (Outcomes.NoCoverage, null);
+             var tree = module.Model.SyntaxTrees.Single(item => Path.GetRelativePath(options.Root, item.FilePath).Replace('\\', '/') == change.File);
+-            byte[]? binary = Emit(module.Model.ReplaceSyntaxTree(tree, tree.WithChangedText(Microsoft.CodeAnalysis.Text.SourceText.From(change.Apply(tree.GetText().ToString()), tree.Encoding))));
++            byte[]? binary = Emit(module.Name, module.Model.ReplaceSyntaxTree(tree, tree.WithChangedText(Microsoft.CodeAnalysis.Text.SourceText.From(change.Apply(tree.GetText().ToString()), tree.Encoding))));
+             if (binary == null) return (Outcomes.Invalid, null);
+             if (binary.AsSpan().SequenceEqual(original)) return (Outcomes.EquivalentSuspected, null);
+             try
+@@ -188,10 +193,33 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+         }
+     }
+ 
+-    private static byte[]? Emit(Compilation model)
++    /// <summary>A change is compiled here and not by the build, so the unchanged modules must pass every test when they are compiled the same way.</summary>
++    private async Task CheckAsync(Workspace space, Dictionary<string, byte[]> originals)
++    {
++        foreach (var (name, binary) in originals) space.Replace(name, binary);
++        var (tests, _) = await space.RunAsync(Workspace.Without(options.Except), TimeSpan.FromMinutes(10), stop: false).ConfigureAwait(false);
++        space.Restore();
++        if (tests.Length == 0 || tests.Any(test => test.Outcome == "Failed"))
++            throw new InvalidOperationException("The recompiled modules fail without a change: " + string.Join(", ", tests.Where(test => test.Outcome == "Failed").Select(test => test.Name).Take(20)));
++    }
++
++    private byte[]? Emit(string name, Compilation model)
+     {
+         using var stream = new MemoryStream();
+-        return model.Emit(stream).Success ? stream.ToArray() : null;
++        return model.Emit(stream, manifestResources: _resources[name].Select(item => new ResourceDescription(item.Name, () => new MemoryStream(item.Data), item.IsPublic))).Success ? stream.ToArray() : null;
++    }
++
++    /// <summary>The texts and files inside a built assembly. Without them a change would fail every test that reads one.</summary>
++    private static (string Name, byte[] Data, bool IsPublic)[] Resources(string assembly)
++    {
++        using var file = new PEReader(File.OpenRead(assembly));
++        var metadata = file.GetMetadataReader();
++        return [.. metadata.ManifestResources.Select(metadata.GetManifestResource).Where(item => item.Implementation.IsNil).Select(item =>
++        {
++            var block = file.GetSectionData(file.PEHeaders.CorHeader!.ResourcesDirectory.RelativeVirtualAddress).GetReader();
++            block.Offset = (int)item.Offset;
++            return (metadata.GetString(item.Name), block.ReadBytes(block.ReadInt32()), item.Attributes.HasFlag(System.Reflection.ManifestResourceAttributes.Public));
++        })];
+     }
+ }
+ 

@@ -48,8 +48,8 @@ internal sealed class OpenInspectorCommand(InspectorModel model, ShellActions sh
     public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => new ExclusiveCommand(shell).RunAsync(
         async token =>
         {
-            await Extensibility.Shell().ShowToolWindowAsync<InspectorWindow>(activate: true, token).ConfigureAwait(false);
-            await model.OpenAsync(token).ConfigureAwait(false);
+            await Extensibility.Shell().ShowToolWindowAsync<InspectorWindow>(activate: true, token);
+            await model.OpenAsync(token);
         },
         cancellationToken);
 }
@@ -92,8 +92,8 @@ internal sealed class OpenRecorderCommand(RecorderModel model, ShellActions shel
     public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) => new ExclusiveCommand(shell).RunAsync(
         async token =>
         {
-            await Extensibility.Shell().ShowToolWindowAsync<RecorderWindow>(activate: true, token).ConfigureAwait(false);
-            await model.OpenAsync(token).ConfigureAwait(false);
+            await Extensibility.Shell().ShowToolWindowAsync<RecorderWindow>(activate: true, token);
+            await model.OpenAsync(token);
         },
         cancellationToken);
 }

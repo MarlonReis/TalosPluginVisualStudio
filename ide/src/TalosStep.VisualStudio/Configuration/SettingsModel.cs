@@ -44,8 +44,8 @@ internal sealed class SettingRow : NotifyPropertyChangedObject
         Browse = commands.Create(async cancellationToken =>
         {
             string? path = setting.Kind == SettingValueKind.Folder
-                ? await shell.PickFolderAsync(cancellationToken).ConfigureAwait(false)
-                : await shell.PickProgramAsync(cancellationToken).ConfigureAwait(false);
+                ? await shell.PickFolderAsync(cancellationToken)
+                : await shell.PickProgramAsync(cancellationToken);
             Text = path ?? Text;
         });
         ShowPlace = commands.Create(cancellationToken => HasPlace
@@ -195,13 +195,13 @@ internal sealed class SettingsModel : NotifyPropertyChangedObject
     private async Task ReadAsync(CancellationToken cancellationToken)
     {
         Status = string.Empty;
-        await ShowAsync(cancellationToken).ConfigureAwait(false);
+        await ShowAsync(cancellationToken);
     }
 
     private async Task ShowAsync(CancellationToken cancellationToken)
     {
         SettingsResult result = await host.InvokeAsync<SettingsResult>(
-            ProtocolInfo.ReadSettingsMethod, new ReadSettingsRequest { Path = Path }, cancellationToken).ConfigureAwait(false);
+            ProtocolInfo.ReadSettingsMethod, new ReadSettingsRequest { Path = Path }, cancellationToken);
         knownText = result.Text;
         Message = SettingText.Message(result);
         Rows.Clear();
@@ -217,20 +217,20 @@ internal sealed class SettingsModel : NotifyPropertyChangedObject
             return;
         }
 
-        SaveSettingsResult result = await SendAsync(changes, acceptOtherChanges: false, cancellationToken).ConfigureAwait(false);
+        SaveSettingsResult result = await SendAsync(changes, acceptOtherChanges: false, cancellationToken);
         if (result.Status == SaveStatus.ChangedOutside)
         {
-            if (!await shell.AskAsync(Strings.SettingsChangedOutside, Strings.SettingsApply, Strings.CancelAction, cancellationToken).ConfigureAwait(false))
+            if (!await shell.AskAsync(Strings.SettingsChangedOutside, Strings.SettingsApply, Strings.CancelAction, cancellationToken))
             {
                 return;
             }
 
-            result = await SendAsync(changes, acceptOtherChanges: true, cancellationToken).ConfigureAwait(false);
+            result = await SendAsync(changes, acceptOtherChanges: true, cancellationToken);
         }
 
         if (result.Status == SaveStatus.Saved)
         {
-            await ShowAsync(cancellationToken).ConfigureAwait(false);
+            await ShowAsync(cancellationToken);
         }
 
         Status = result.Status switch

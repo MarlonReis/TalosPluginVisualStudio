@@ -126,7 +126,7 @@ jobs:
         shell: pwsh
         working-directory: ide
         run: |
-          dotnet build TalosStep.VisualStudio.slnx -c Release -p:RestoreLockedMode=true -p:CreateVsixContainer=false | Tee-Object build.log
+          dotnet build TalosStep.VisualStudio.slnx -c Release -p:RestoreLockedMode=true -p:CreateVsixContainer=false | Tee-Object solution.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet build ../framework/tools/TalosStep.Quality -c Release
           exit $LASTEXITCODE
@@ -205,7 +205,7 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: |
-          if [ -f ide/build.log ]; then $(command -v python3 || command -v python) .github/scripts/annotate.py build ide/build.log; fi
+          for log in ide/*.log; do $(command -v python3 || command -v python) .github/scripts/annotate.py build "$log"; done
           $(command -v python3 || command -v python) .github/scripts/annotate.py tests ide/TestResults/run
 
       - name: Upload reports

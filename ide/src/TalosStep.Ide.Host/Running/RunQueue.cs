@@ -46,7 +46,7 @@ internal sealed class RunQueue(
     {
         string? projectFile = request.ProjectFile ?? (request.FeaturePath is { } path ? findProject(path) : null);
         ProjectSnapshot project = await readProject(
-            projectFile ?? throw new EngineException(ProtocolErrorCodes.InvalidDocument, "No project has this file."), cancellationToken).ConfigureAwait(false);
+            projectFile ?? throw new EngineException(ProtocolErrorCodes.InvalidDocument, "No project has this file."), cancellationToken);
         HashSet<string> known = new(CaseSelection.Find(project, request.FeaturePath, request.Line), StringComparer.OrdinalIgnoreCase);
         ImmutableArray<string> ids = [.. (request.CaseIds.Count == 0 ? known.AsEnumerable() : request.CaseIds).Distinct(StringComparer.OrdinalIgnoreCase)];
         if (ids.Length == 0 || !ids.All(id => known.Contains(id) && CaseFilter.IsValid(id)))
@@ -115,7 +115,7 @@ internal sealed class RunQueue(
             entry.Stop.Cancel();
         }
 
-        await worker.ConfigureAwait(false);
+        await worker;
     }
 
     private async Task WorkAsync()
@@ -123,7 +123,7 @@ internal sealed class RunQueue(
         // The run stays in the queue until it ends, so a later start only creates a new worker when this one has nothing left.
         for (Entry? entry = First(); entry is not null; entry = Next(entry))
         {
-            await RunAsync(entry).ConfigureAwait(false);
+            await RunAsync(entry);
         }
     }
 
@@ -160,7 +160,7 @@ internal sealed class RunQueue(
             report = await runner.RunAsync(
                 new RunOrder(entry.Info.ProjectFile, [.. entry.Info.CaseIds], entry.Info.IsDebug, Path.Combine(folder, "runs", entry.Info.Id)) { EventPipe = live.PipeName, KeepsVideo = entry.KeepsVideo },
                 new Observer(this, board, entry),
-                entry.Stop.Token).ConfigureAwait(false);
+                entry.Stop.Token);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {

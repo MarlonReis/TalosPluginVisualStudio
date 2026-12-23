@@ -82,8 +82,8 @@ internal sealed class LiveSession : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await stop.CancelAsync().ConfigureAwait(false);
-        await listening.ConfigureAwait(false);
+        await stop.CancelAsync();
+        await listening;
         stop.Dispose();
     }
 
@@ -132,10 +132,10 @@ internal sealed class LiveSession : IAsyncDisposable
         {
             while (true)
             {
-                await using (pipe.ConfigureAwait(false))
+                await using (pipe)
                 {
-                    await pipe.WaitForConnectionAsync(stop.Token).ConfigureAwait(false);
-                    await ReadAsync(pipe).ConfigureAwait(false);
+                    await pipe.WaitForConnectionAsync(stop.Token);
+                    await ReadAsync(pipe);
                 }
 
                 Lose();
@@ -152,7 +152,7 @@ internal sealed class LiveSession : IAsyncDisposable
     {
         byte[] buffer = new byte[LongestLine];
         int used = 0;
-        while (used < buffer.Length && await pipe.ReadAsync(buffer.AsMemory(used), stop.Token).ConfigureAwait(false) is > 0 and int count)
+        while (used < buffer.Length && await pipe.ReadAsync(buffer.AsMemory(used), stop.Token) is > 0 and int count)
         {
             used += count;
             int start = 0;

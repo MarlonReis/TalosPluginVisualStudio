@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using TalosStep.Ide.Platform;
 
 namespace TalosStep.Ide.Host.Processes;
 
@@ -87,7 +88,7 @@ internal sealed class RunProcess : IRunProcess
 
     public Task<int> Exit { get; }
 
-    public void Interrupt() => PlatformProcesses.Interrupt(process.Id, Refresh());
+    public void Interrupt() => PlatformProcesses.Interrupt(process.Id, Refresh().Select(item => item.Id));
 
     public IReadOnlyList<ProcessIdentity> End()
     {
@@ -146,7 +147,7 @@ internal sealed class RunProcess : IRunProcess
 
     private async Task<int> WaitAsync(Task output)
     {
-        await process.WaitForExitAsync().ConfigureAwait(false);
+        await process.WaitForExitAsync();
         closed.CancelAfter(LastLinesTime);
         await output.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         return process.ExitCode;
@@ -154,7 +155,7 @@ internal sealed class RunProcess : IRunProcess
 
     private async Task PumpAsync(StreamReader reader, Action<string> write)
     {
-        while (await reader.ReadLineAsync(closed.Token).ConfigureAwait(false) is { } line)
+        while (await reader.ReadLineAsync(closed.Token) is { } line)
         {
             lock (gate)
             {

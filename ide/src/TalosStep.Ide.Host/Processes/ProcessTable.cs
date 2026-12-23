@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using TalosStep.Ide.Platform;
 
 namespace TalosStep.Ide.Host.Processes;
 

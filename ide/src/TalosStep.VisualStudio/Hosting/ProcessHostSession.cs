@@ -37,7 +37,7 @@ internal sealed class ProcessHostSession : IHostSession
         try
         {
             return await rpc.InvokeWithCancellationAsync<InitializeResult>(
-                ProtocolInfo.InitializeMethod, [request], cancellationToken).ConfigureAwait(false);
+                ProtocolInfo.InitializeMethod, [request], cancellationToken);
         }
         catch (RemoteInvocationException exception)
         {
@@ -57,7 +57,7 @@ internal sealed class ProcessHostSession : IHostSession
         mayHaveRuns |= method == ProtocolInfo.StartRunMethod;
         try
         {
-            return await rpc.InvokeWithCancellationAsync<T>(method, [request], cancellationToken).ConfigureAwait(false);
+            return await rpc.InvokeWithCancellationAsync<T>(method, [request], cancellationToken);
         }
         catch (RemoteInvocationException exception)
         {
@@ -78,14 +78,14 @@ internal sealed class ProcessHostSession : IHostSession
 
         // The helper process ends by itself when the pipe closes.
         rpc.Dispose();
-        if (mayHaveRuns && !await WaitAsync(process, ExitTimeout).ConfigureAwait(false))
+        if (mayHaveRuns && !await WaitAsync(process, ExitTimeout))
         {
             // It is stopping a run and cleaning up after the application. Ending it now could leave that application open.
             _ = EndAsync(process, RunExitTimeout);
             return;
         }
 
-        await EndAsync(process, ExitTimeout).ConfigureAwait(false);
+        await EndAsync(process, ExitTimeout);
     }
 
     /// <summary>Waits for the process and ends it when it takes too long. The handle guarantees it is ours.</summary>
@@ -93,10 +93,10 @@ internal sealed class ProcessHostSession : IHostSession
     {
         using (process)
         {
-            if (!await WaitAsync(process, timeout).ConfigureAwait(false))
+            if (!await WaitAsync(process, timeout))
             {
                 process.Kill();
-                await process.WaitForExitAsync().ConfigureAwait(false);
+                await process.WaitForExitAsync();
             }
         }
     }
@@ -106,7 +106,7 @@ internal sealed class ProcessHostSession : IHostSession
         using CancellationTokenSource limit = new(timeout);
         try
         {
-            await process.WaitForExitAsync(limit.Token).ConfigureAwait(false);
+            await process.WaitForExitAsync(limit.Token);
             return true;
         }
         catch (OperationCanceledException)

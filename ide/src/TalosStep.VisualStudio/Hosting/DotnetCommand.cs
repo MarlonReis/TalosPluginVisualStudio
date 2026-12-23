@@ -69,9 +69,9 @@ internal sealed class DotnetCommand(string? path) : IDotnetCommand
         {
             Task<string> output = process.StandardOutput.ReadToEndAsync(cancellationToken);
             Task<string> error = process.StandardError.ReadToEndAsync(cancellationToken);
-            await Task.WhenAll(output, error).ConfigureAwait(false);
-            await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-            return process.ExitCode == 0 ? await output.ConfigureAwait(false) : null;
+            await Task.WhenAll(output, error);
+            await process.WaitForExitAsync(cancellationToken);
+            return process.ExitCode == 0 ? await output : null;
         }
         catch (OperationCanceledException)
         {

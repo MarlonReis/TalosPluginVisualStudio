@@ -57,7 +57,7 @@ internal sealed class FrameStore : IDisposable
             path = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".png");
         }
 
-        await File.WriteAllBytesAsync(path, png, cancellationToken).ConfigureAwait(false);
+        await File.WriteAllBytesAsync(path, png, cancellationToken);
         lock (gate)
         {
             files.AddLast((key, path, png.Length));

@@ -33,8 +33,8 @@ internal sealed class NavigationService(IHostConnection host, ISolutionReader so
 
     private async Task<T?> AskAsync<T>(string method, object request, CancellationToken cancellationToken)
         where T : class =>
-        await FindFolderAsync(cancellationToken).ConfigureAwait(false) is { } folder
-            ? await host.InvokeAsync<T>(folder, method, request, cancellationToken).ConfigureAwait(false)
+        await FindFolderAsync(cancellationToken) is { } folder
+            ? await host.InvokeAsync<T>(folder, method, request, cancellationToken)
             : null;
 
     private async Task<string?> FindFolderAsync(CancellationToken cancellationToken)
@@ -46,7 +46,7 @@ internal sealed class NavigationService(IHostConnection host, ISolutionReader so
             return answer.Folder;
         }
 
-        SolutionInfo solution = await solutions.ReadAsync(cancellationToken).ConfigureAwait(false);
+        SolutionInfo solution = await solutions.ReadAsync(cancellationToken);
         known = new Answer(solution.TalosStepFolder, watcher.Changes, clock.GetTimestamp());
         return known.Folder;
     }

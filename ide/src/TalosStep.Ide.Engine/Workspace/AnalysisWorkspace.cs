@@ -165,7 +165,7 @@ public sealed class AnalysisWorkspace(
         }
 
         (Entry entry, bool isTrusted) = Enter(path);
-        await entry.Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        await entry.Gate.WaitAsync(cancellationToken);
         try
         {
             ImmutableArray<string> changed = entry.TakeChanges();
@@ -173,7 +173,7 @@ public sealed class AnalysisWorkspace(
             {
                 if (entry.Project is null || changed.Any(ProjectAnalysis.NeedsReload))
                 {
-                    ProjectSources sources = await loader.LoadAsync(path, isTrusted, cancellationToken).ConfigureAwait(false);
+                    ProjectSources sources = await loader.LoadAsync(path, isTrusted, cancellationToken);
                     entry.Project = ProjectAnalysis.Create(sources, store, analyzer, limits, cancellationToken);
                 }
                 else

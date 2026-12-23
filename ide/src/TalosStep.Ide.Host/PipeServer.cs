@@ -22,22 +22,22 @@ internal sealed class PipeServer(IParentProcess parent, TimeSpan connectTimeout,
             Task parentExit = parent.WaitForExitAsync(lifetime.Token);
             Task connection = pipe.WaitForConnectionAsync(lifetime.Token);
             Task timeout = Task.Delay(connectTimeout, lifetime.Token);
-            Task first = await Task.WhenAny(connection, parentExit, timeout).ConfigureAwait(false);
+            Task first = await Task.WhenAny(connection, parentExit, timeout);
             cancellationToken.ThrowIfCancellationRequested();
             if (first != connection)
             {
-                await log.WriteLineAsync("No client connected. The helper process is ending.").ConfigureAwait(false);
+                await log.WriteLineAsync("No client connected. The helper process is ending.");
                 return ExitCodes.NoClient;
             }
 
-            int code = await serve(pipe, parentExit).ConfigureAwait(false);
+            int code = await serve(pipe, parentExit);
             cancellationToken.ThrowIfCancellationRequested();
-            await log.WriteLineAsync("The session ended.").ConfigureAwait(false);
+            await log.WriteLineAsync("The session ended.");
             return code;
         }
         finally
         {
-            await lifetime.CancelAsync().ConfigureAwait(false);
+            await lifetime.CancelAsync();
         }
     }
 }

@@ -125,8 +125,12 @@
         "type": "Project",
         "dependencies": {
           "StreamJsonRpc": "[2.26.154, 2.26.154]",
-          "TalosStep.Ide.Engine": "[0.1.0, )"
+          "TalosStep.Ide.Engine": "[0.1.0, )",
+          "TalosStep.Ide.Platform": "[0.1.0, )"
         }
+      },
+      "talosstep.ide.platform": {
+        "type": "Project"
       },
       "talosstep.ide.protocol": {
         "type": "Project"

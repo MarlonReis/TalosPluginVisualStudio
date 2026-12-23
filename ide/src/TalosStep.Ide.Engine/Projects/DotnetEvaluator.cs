@@ -36,8 +36,8 @@ internal sealed class DotnetEvaluator(string dotnetPath, TimeSpan timeout) : IMs
             // The error stream can hold text of the project, so it is read and dropped.
             Task<string> output = process.StandardOutput.ReadToEndAsync(limit.Token);
             Task errors = process.StandardError.ReadToEndAsync(limit.Token);
-            await Task.WhenAll(output, errors, process.WaitForExitAsync(limit.Token)).ConfigureAwait(false);
-            return process.ExitCode == 0 ? Parse(await output.ConfigureAwait(false)) : null;
+            await Task.WhenAll(output, errors, process.WaitForExitAsync(limit.Token));
+            return process.ExitCode == 0 ? Parse(await output) : null;
         }
         catch (OperationCanceledException)
         {

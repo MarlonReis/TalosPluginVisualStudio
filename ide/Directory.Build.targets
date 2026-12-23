@@ -4,7 +4,7 @@
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
     <CompilerGeneratedFilesOutputPath>$(IntermediateOutputPath)generated</CompilerGeneratedFilesOutputPath>
   </PropertyGroup>
-  <Target Name="TalosInputs" BeforeTargets="CoreCompile" Condition="$(MSBuildProjectName.StartsWith('TalosStep.Ide.'))">
+  <Target Name="TalosInputs" BeforeTargets="CoreCompile" Condition="$(MSBuildProjectDirectory.StartsWith('$(IdeRoot)src'))">
     <WriteLinesToFile File="$(IntermediateOutputPath)talos.references" Lines="@(ReferencePathWithRefAssemblies->'%(FullPath)')" Overwrite="true" />
     <WriteLinesToFile File="$(IntermediateOutputPath)talos.sources" Lines="@(Compile->'%(FullPath)')" Overwrite="true" />
   </Target>

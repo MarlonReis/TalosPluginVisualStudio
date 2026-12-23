@@ -37,12 +37,12 @@ internal sealed class NewProjectCommand(HostService host, ShellActions shell) : 
         // Ending this token closes the dialog. The dialog itself only has a Cancel button.
         using CancellationTokenSource open = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         NewProjectModel model = new(host, shell, open.Cancel);
-        await model.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await model.PrepareAsync(cancellationToken);
         using NewProjectContent content = new(model);
         try
         {
             await Extensibility.Shell().ShowDialogAsync(
-                content, Strings.NewProjectTitle, new DialogOption(DialogButton.Close, DialogResult.Close), open.Token).ConfigureAwait(false);
+                content, Strings.NewProjectTitle, new DialogOption(DialogButton.Close, DialogResult.Close), open.Token);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -71,19 +71,19 @@ internal sealed class SettingsCommand(SettingsModel model, ShellActions shell) :
     private async Task OpenAsync(CancellationToken cancellationToken)
     {
         IQueryResults<IProjectSnapshot> projects = await Extensibility.Workspaces()
-            .QueryProjectsAsync(query => query.With(project => project.Path), cancellationToken).ConfigureAwait(false);
+            .QueryProjectsAsync(query => query.With(project => project.Path), cancellationToken);
         IReadOnlyList<string> files = SettingsFinder.Find(projects.Select(project => project.Path).OfType<string>(), File.Exists);
         string? file = files.Count > 1
-            ? await shell.ChooseAsync(Strings.SettingsPick, files, cancellationToken).ConfigureAwait(false)
+            ? await shell.ChooseAsync(Strings.SettingsPick, files, cancellationToken)
             : files.FirstOrDefault();
         if (file is not null)
         {
-            await Extensibility.Shell().ShowToolWindowAsync<SettingsWindow>(activate: true, cancellationToken).ConfigureAwait(false);
-            await model.OpenAsync(file, cancellationToken).ConfigureAwait(false);
+            await Extensibility.Shell().ShowToolWindowAsync<SettingsWindow>(activate: true, cancellationToken);
+            await model.OpenAsync(file, cancellationToken);
         }
         else if (files.Count == 0)
         {
-            await shell.TellAsync(Strings.SettingsNoFile, cancellationToken).ConfigureAwait(false);
+            await shell.TellAsync(Strings.SettingsNoFile, cancellationToken);
         }
     }
 }
@@ -107,9 +107,9 @@ internal sealed class FileSettingsCommand(SettingsModel model, ShellActions shel
         new ExclusiveCommand(shell).RunAsync(
             async token =>
             {
-                Uri file = await context.GetSelectedPathAsync(token).ConfigureAwait(false);
-                await Extensibility.Shell().ShowToolWindowAsync<SettingsWindow>(activate: true, token).ConfigureAwait(false);
-                await model.OpenAsync(file.LocalPath, token).ConfigureAwait(false);
+                Uri file = await context.GetSelectedPathAsync(token);
+                await Extensibility.Shell().ShowToolWindowAsync<SettingsWindow>(activate: true, token);
+                await model.OpenAsync(file.LocalPath, token);
             },
             cancellationToken);
 }

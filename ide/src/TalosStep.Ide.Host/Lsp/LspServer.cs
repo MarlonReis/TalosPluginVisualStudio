@@ -83,11 +83,11 @@ internal sealed class LspServer
 
         // The connection only completes when its last read ends, and a read of the standard input cannot be canceled. So "exit" does
         // not wait for it. WhenAny also ignores the failure of a lost connection, because it only means the end of the session.
-        await Task.WhenAny(rpc.Completion, server.exited.Task).ConfigureAwait(false);
+        await Task.WhenAny(rpc.Completion, server.exited.Task);
         session.Dispose();
-        await lifetime.CancelAsync().ConfigureAwait(false);
-        await receiving.ConfigureAwait(false);
-        await Task.WhenAny(sending).ConfigureAwait(false);
+        await lifetime.CancelAsync();
+        await receiving;
+        await Task.WhenAny(sending);
         cancellationToken.ThrowIfCancellationRequested();
         return server.state == State.Aborted ? ExitCodes.ExitWithoutShutdown : ExitCodes.Success;
     }
@@ -212,7 +212,7 @@ internal sealed class LspServer
             (project, _) => DefinitionDetails.Find(project.Bindings, new SourcePosition(data.Path, data.Line, data.Column)) is { } definition
                 ? Describe([definition], hasMarkdownItems)
                 : null,
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return item with { Documentation = documentation };
     }
 
@@ -290,9 +290,9 @@ internal sealed class LspServer
 
     private async Task SendDiagnosticsAsync()
     {
-        await foreach (PublishDiagnosticsParams message in session.Outbox.ReadAllAsync().ConfigureAwait(false))
+        await foreach (PublishDiagnosticsParams message in session.Outbox.ReadAllAsync())
         {
-            await rpc.NotifyWithParameterObjectAsync("textDocument/publishDiagnostics", message).ConfigureAwait(false);
+            await rpc.NotifyWithParameterObjectAsync("textDocument/publishDiagnostics", message);
         }
     }
 

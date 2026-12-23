@@ -97,13 +97,13 @@ internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, Time
 
             // Without shared servers, a stopped build leaves no process and never ends one that another program uses.
             int? build = await ExecuteAsync(
-                ["build", order.ProjectFile, "--nologo", "-nodeReuse:false", "-p:UseSharedCompilation=false"], _noVariables, observer.OnOutput).ConfigureAwait(false);
+                ["build", order.ProjectFile, "--nologo", "-nodeReuse:false", "-p:UseSharedCompilation=false"], _noVariables, observer.OnOutput);
             if (stop.IsCancellationRequested || build != 0)
             {
                 return All(started, stop.IsCancellationRequested ? RunOutcome.Cancelled : RunOutcome.BuildFailed);
             }
 
-            if (!await HasOptionsAsync().ConfigureAwait(false))
+            if (!await HasOptionsAsync())
             {
                 return All(started, stop.IsCancellationRequested ? RunOutcome.Cancelled : RunOutcome.Unsupported);
             }
@@ -135,7 +135,7 @@ internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, Time
                 }
 
                 int? exit = await ExecuteAsync(
-                    [.. start, .. Options("--filter", filter, number)], variables, Watch).ConfigureAwait(false);
+                    [.. start, .. Options("--filter", filter, number)], variables, Watch);
                 if (exit == InvalidOptionExitCode)
                 {
                     lock (owner.checkedProjects)
@@ -178,7 +178,7 @@ internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, Time
             }
 
             List<string> help = [];
-            await ExecuteAsync(["run", "--project", order.ProjectFile, "--no-build", "--", "--help"], _noVariables, help.Add).ConfigureAwait(false);
+            await ExecuteAsync(["run", "--project", order.ProjectFile, "--no-build", "--", "--help"], _noVariables, help.Add);
             string[] words = [.. help.SelectMany(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))];
             bool hasAll = _options.All(option => words.Contains(option, StringComparer.Ordinal));
             if (hasAll)
@@ -210,18 +210,18 @@ internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, Time
 
             try
             {
-                return await process.Exit.WaitAsync(stop).ConfigureAwait(false);
+                return await process.Exit.WaitAsync(stop);
             }
             catch (OperationCanceledException)
             {
                 stopped = DateTime.UtcNow;
                 observer.OnState(RunState.Stopping);
                 process.Interrupt();
-                Task ended = await Task.WhenAny(process.Exit, Task.Delay(owner.StopTime, CancellationToken.None)).ConfigureAwait(false);
+                Task ended = await Task.WhenAny(process.Exit, Task.Delay(owner.StopTime, CancellationToken.None));
 
                 // The program can end and leave a process behind, so the tree is checked in both cases.
                 left.AddRange(process.End().Select(item => item.ToString()));
-                return ended == process.Exit ? await process.Exit.ConfigureAwait(false) : null;
+                return ended == process.Exit ? await process.Exit : null;
             }
         }
 

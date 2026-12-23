@@ -262,7 +262,7 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
 
         recorded = Known.First(item => item.Id == window).Title;
         RecordingState first = await Service.InvokeAsync<RecordingState>(
-            ProtocolInfo.StartRecordingMethod, new StartRecordingRequest(window, Masks), cancellationToken).ConfigureAwait(false);
+            ProtocolInfo.StartRecordingMethod, new StartRecordingRequest(window, Masks), cancellationToken);
         StopWatching();
         (Code, Definitions, Reused, HasPreview) = (string.Empty, string.Empty, string.Empty, false);
         Show(first);
@@ -278,8 +278,8 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
         {
             while (true)
             {
-                await Task.Delay(interval, cancellationToken).ConfigureAwait(false);
-                Show(await Service.InvokeAsync<RecordingState>(ProtocolInfo.ReadRecordingMethod, new EmptyRequest(), cancellationToken).ConfigureAwait(false));
+                await Task.Delay(interval, cancellationToken);
+                Show(await Service.InvokeAsync<RecordingState>(ProtocolInfo.ReadRecordingMethod, new EmptyRequest(), cancellationToken));
             }
         }
         catch (OperationCanceledException)
@@ -301,7 +301,7 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
         }
 
         StopWatching();
-        Show(await Service.InvokeAsync<RecordingState>(ProtocolInfo.StopRecordingMethod, new EmptyRequest(), cancellationToken).ConfigureAwait(false));
+        Show(await Service.InvokeAsync<RecordingState>(ProtocolInfo.StopRecordingMethod, new EmptyRequest(), cancellationToken));
         Message = state.Steps.Count == 0 ? Strings.EditNothingRecorded : state.HasCheck ? string.Empty : Strings.RecorderNoCheck;
     }
 
@@ -324,11 +324,11 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
         (picking, IsPicking) = (source, true);
         try
         {
-            PickResult picked = await Service.InvokeAsync<PickResult>(ProtocolInfo.PickMethod, new ScreenWindowRequest(window), source.Token).ConfigureAwait(false);
+            PickResult picked = await Service.InvokeAsync<PickResult>(ProtocolInfo.PickMethod, new ScreenWindowRequest(window), source.Token);
             if (picked.Control is { } control)
             {
                 Show(await Service.InvokeAsync<RecordingState>(
-                    ProtocolInfo.AddCheckMethod, new AddCheckRequest(control, Enum.Parse<TestCommand>(Check)), cancellationToken).ConfigureAwait(false));
+                    ProtocolInfo.AddCheckMethod, new AddCheckRequest(control, Enum.Parse<TestCommand>(Check)), cancellationToken));
             }
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -344,7 +344,7 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
     private async Task IncludeAsync(string key, CancellationToken cancellationToken)
     {
         RecordedStep included = await Service.InvokeAsync<RecordedStep>(
-            ProtocolInfo.IncludeValueMethod, new RecordedStepRequest(int.Parse(key, System.Globalization.CultureInfo.InvariantCulture)), cancellationToken).ConfigureAwait(false);
+            ProtocolInfo.IncludeValueMethod, new RecordedStepRequest(int.Parse(key, System.Globalization.CultureInfo.InvariantCulture)), cancellationToken);
         Show(state with { Steps = [.. state.Steps.Select(step => step.Number == included.Number ? included : step)] });
     }
 
@@ -362,7 +362,7 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
         WriteTestResult result = await Service.InvokeHostAsync<WriteTestResult>(
             ProtocolInfo.WriteTestMethod,
             new WriteTestRequest { Path = place.Path, Style = chosen, CaseId = CaseId, Title = Title, Window = recorded, Steps = state.Steps },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         (Code, Definitions, HasPreview) = (result.Code, result.Definitions, result.Refusal == EditRefusal.None);
         Reused = result.Reused.Count == 0 ? string.Empty : UsageText.Format(Strings.RecorderReused, string.Join(Environment.NewLine, result.Reused));
         target = place;
@@ -377,11 +377,10 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
         }
 
         EditResult result = await Service.InvokeHostAsync<EditResult>(
-            ProtocolInfo.InsertTestMethod, new InsertTestRequest(place.Path, place.Line, Enum.Parse<TestStyle>(Style), Code, Definitions), cancellationToken)
-            .ConfigureAwait(false);
+            ProtocolInfo.InsertTestMethod, new InsertTestRequest(place.Path, place.Line, Enum.Parse<TestStyle>(Style), Code, Definitions), cancellationToken);
 
         // A second click would add the same test again.
-        HasPreview = !await ApplyAsync(result, cancellationToken).ConfigureAwait(false);
+        HasPreview = !await ApplyAsync(result, cancellationToken);
     }
 
     private void Show(RecordingState next)

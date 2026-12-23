@@ -27,7 +27,7 @@ internal sealed class ParentProcess(int processId) : IParentProcess
 
         using (parent)
         {
-            await parent.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+            await parent.WaitForExitAsync(cancellationToken);
         }
     }
 }

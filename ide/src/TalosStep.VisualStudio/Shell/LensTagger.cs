@@ -75,8 +75,8 @@ internal abstract class LensTagger : TextViewTagger<CodeLensTag>
     {
         if (path is { } current && snapshots.Find(current) is { } document)
         {
-            IEnumerable<TaggedTrackingTextRange<CodeLensTag>> tags = await CreateTagsAsync(document, cancellationToken).ConfigureAwait(false);
-            await UpdateTagsAsync([new TextRange(document, 0, document.Length)], tags, cancellationToken).ConfigureAwait(false);
+            IEnumerable<TaggedTrackingTextRange<CodeLensTag>> tags = await CreateTagsAsync(document, cancellationToken);
+            await UpdateTagsAsync([new TextRange(document, 0, document.Length)], tags, cancellationToken);
         }
     }
 }

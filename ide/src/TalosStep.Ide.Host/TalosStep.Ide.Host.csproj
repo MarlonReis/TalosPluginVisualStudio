@@ -4,8 +4,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <!-- Started with "dotnet TalosStep.Ide.Host.dll", so one output serves amd64 and arm64. -->
     <UseAppHost>false</UseAppHost>
-    <!-- The generated code of LibraryImport needs it. -->
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SelfContained>false</SelfContained>
     <TemplateProject>$(TalosStepRoot)src/TalosStep.Templates/TalosStep.Templates.csproj</TemplateProject>
     <TemplateFolder>$(MSBuildProjectDirectory)/obj/templates/$(Configuration)/</TemplateFolder>
@@ -15,6 +13,7 @@
   <ItemGroup>
     <PackageReference Include="StreamJsonRpc" Version="[2.26.154]" />
     <ProjectReference Include="../TalosStep.Ide.Engine/TalosStep.Ide.Engine.csproj" />
+    <ProjectReference Include="../TalosStep.Ide.Platform/TalosStep.Ide.Platform.csproj" />
     <InternalsVisibleTo Include="TalosStep.Ide.Engine.Tests" />
     <InternalsVisibleTo Include="TalosStep.Ide.Inspector" />
     <InternalsVisibleTo Include="TalosStep.Ide.Inspector.Tests" />

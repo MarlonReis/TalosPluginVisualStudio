@@ -59,13 +59,13 @@ internal sealed class DefinitionTagger(
         ITextDocumentSnapshot document, CancellationToken cancellationToken)
     {
         string path = document.Uri.LocalPath;
-        if (await navigation.ListUsagesAsync(path, cancellationToken).ConfigureAwait(false) is not { } usages)
+        if (await navigation.ListUsagesAsync(path, cancellationToken) is not { } usages)
         {
             return [];
         }
 
         board.Set(path, usages);
-        if (await EditorSettings.IsLensOnMethodAsync(extensibility, cancellationToken).ConfigureAwait(false))
+        if (await EditorSettings.IsLensOnMethodAsync(extensibility, cancellationToken))
         {
             return [];
         }
@@ -117,7 +117,7 @@ internal sealed class DefinitionLensProvider(UsageBoard board, DefinitionCommand
         }
 
         return codeElement.Kind == CodeElementKind.KnownValues.Method
-            && await EditorSettings.IsLensOnMethodAsync(Extensibility, token).ConfigureAwait(false)
+            && await EditorSettings.IsLensOnMethodAsync(Extensibility, token)
             && DefinitionLens.Find(board, null, codeElementContext).Count > 0
                 ? new DefinitionLens(null, board, commands)
                 : null;

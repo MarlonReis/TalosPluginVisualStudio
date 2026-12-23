@@ -56,10 +56,10 @@ internal sealed class GherkinLanguageServer : LanguageServerProvider
         await gate.ExecuteAsync(
             async () =>
             {
-                options = await ReadOptionsAsync(cancellationToken).ConfigureAwait(false);
-                connection = await server.StartAsync(options, cancellationToken).ConfigureAwait(false);
+                options = await ReadOptionsAsync(cancellationToken);
+                connection = await server.StartAsync(options, cancellationToken);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return connection;
     }
 
@@ -96,8 +96,8 @@ internal sealed class GherkinLanguageServer : LanguageServerProvider
     {
         try
         {
-            subscription ??= await EditorSettings.SubscribeAsync(Extensibility, OnOptionsChanged, CancellationToken.None).ConfigureAwait(false);
-            return await EditorSettings.ReadAsync(Extensibility, cancellationToken).ConfigureAwait(false);
+            subscription ??= await EditorSettings.SubscribeAsync(Extensibility, OnOptionsChanged, CancellationToken.None);
+            return await EditorSettings.ReadAsync(Extensibility, cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -141,7 +141,7 @@ internal sealed class GherkinLanguageServer : LanguageServerProvider
                 Choices = { { Strings.RestartAction, true }, { Strings.CloseAction, false } },
                 DismissedReturns = false,
             };
-            if (await Extensibility.Shell().ShowPromptAsync(message, choices, CancellationToken.None).ConfigureAwait(false))
+            if (await Extensibility.Shell().ShowPromptAsync(message, choices, CancellationToken.None))
             {
                 Restart();
             }

@@ -65,9 +65,9 @@ internal sealed class ScenarioTagger : LensTagger
         ITextDocumentSnapshot document, CancellationToken cancellationToken)
     {
         string path = document.Uri.LocalPath;
-        ResultListResult? results = await navigation.ListResultsAsync(path, cancellationToken).ConfigureAwait(false);
+        ResultListResult? results = await navigation.ListResultsAsync(path, cancellationToken);
         IReadOnlyList<ScenarioState> scenarios = ScenarioStates.Of(results?.Cases ?? [], runs.StateOf);
-        await margin.ShowAsync(path, scenarios, cancellationToken).ConfigureAwait(false);
+        await margin.ShowAsync(path, scenarios, cancellationToken);
         return
         [
             .. scenarios

@@ -27,7 +27,7 @@ internal static class SourceChannelClient
     public static async Task RunAsync(string pipeName, OpenDocuments documents, CancellationToken cancellationToken)
     {
         using NamedPipeClientStream pipe = HostPipe.Open(pipeName);
-        await pipe.ConnectAsync(cancellationToken).ConfigureAwait(false);
+        await pipe.ConnectAsync(cancellationToken);
         using JsonRpc rpc = new(new HeaderDelimitedMessageHandler(pipe, pipe, new SystemTextJsonFormatter()));
         rpc.StartListening();
 
@@ -44,12 +44,12 @@ internal static class SourceChannelClient
                 if (changes.Count > 0)
                 {
                     await rpc.InvokeWithCancellationAsync<bool>(
-                        ProtocolInfo.ChangeDocumentsMethod, [new ChangeDocumentsRequest { Changes = changes }], cancellationToken).ConfigureAwait(false);
+                        ProtocolInfo.ChangeDocumentsMethod, [new ChangeDocumentsRequest { Changes = changes }], cancellationToken);
                     known = version;
                 }
 
                 Task<bool> next = signal.Reader.ReadAsync(cancellationToken).AsTask();
-                await Task.WhenAny(next, rpc.Completion).ConfigureAwait(false);
+                await Task.WhenAny(next, rpc.Completion);
                 cancellationToken.ThrowIfCancellationRequested();
             }
         }

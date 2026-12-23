@@ -87,7 +87,7 @@ internal sealed class RunBoard(int longestOutput = 2000, int finishedRuns = 20, 
                 next = changed.Task;
             }
 
-            await next.WaitAsync(cancellationToken).ConfigureAwait(false);
+            await next.WaitAsync(cancellationToken);
         }
     }
 

@@ -16,8 +16,7 @@ internal sealed class InspectorService(InspectorHost inspector, HostService host
 {
     /// <summary>Calls the inspector. It starts with the first call.</summary>
     public async Task<T> InvokeAsync<T>(string method, object request, CancellationToken cancellationToken) =>
-        await inspector.Connection.InvokeAsync<T>(await host.FindFolderAsync(cancellationToken).ConfigureAwait(false), method, request, cancellationToken)
-            .ConfigureAwait(false);
+        await inspector.Connection.InvokeAsync<T>(await host.FindFolderAsync(cancellationToken), method, request, cancellationToken);
 
     /// <summary>Calls the helper process that reads the code.</summary>
     public Task<T> InvokeHostAsync<T>(string method, object request, CancellationToken cancellationToken) =>
@@ -27,9 +26,9 @@ internal sealed class InspectorService(InspectorHost inspector, HostService host
     public async Task<MaskList> ListMasksAsync(CancellationToken cancellationToken)
     {
         List<MaskList> found = [];
-        foreach (string project in await shell.ListTestProjectsAsync(cancellationToken).ConfigureAwait(false))
+        foreach (string project in await shell.ListTestProjectsAsync(cancellationToken))
         {
-            found.Add(await host.InvokeAsync<MaskList>(ProtocolInfo.ListMasksMethod, new FileRequest { Path = project }, cancellationToken).ConfigureAwait(false));
+            found.Add(await host.InvokeAsync<MaskList>(ProtocolInfo.ListMasksMethod, new FileRequest { Path = project }, cancellationToken));
         }
 
         return new MaskList([.. found.SelectMany(list => list.Ids).Distinct(StringComparer.Ordinal)], found.All(list => list.IsCertain));
@@ -37,5 +36,5 @@ internal sealed class InspectorService(InspectorHost inspector, HostService host
 
     /// <summary>Starts the inspector again after it failed too many times.</summary>
     public async Task RestartAsync(CancellationToken cancellationToken) =>
-        await inspector.Connection.RestartAsync(await host.FindFolderAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+        await inspector.Connection.RestartAsync(await host.FindFolderAsync(cancellationToken), cancellationToken);
 }

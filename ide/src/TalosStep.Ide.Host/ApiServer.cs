@@ -48,7 +48,7 @@ internal sealed class ApiServer(Handshake handshake, IParentProcess parent, Time
             runs,
             new EvidenceService(navigator, settings, () => runs.History, matcher)));
         rpc.StartListening();
-        await Task.WhenAny(rpc.Completion, parentExit).ConfigureAwait(false);
+        await Task.WhenAny(rpc.Completion, parentExit);
         return ExitCodes.Success;
     }
 }

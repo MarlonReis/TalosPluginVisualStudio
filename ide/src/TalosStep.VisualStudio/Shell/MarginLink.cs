@@ -24,7 +24,7 @@ internal sealed class MarginLink(VisualStudioExtensibility extensibility, RunCen
         try
         {
             IRunBridge? bridge = await extensibility.ServiceBroker.GetProxyAsync<IRunBridge>(
-                IRunBridge.Configuration.ServiceDescriptor, cancellationToken).ConfigureAwait(false);
+                IRunBridge.Configuration.ServiceDescriptor, cancellationToken);
             using (bridge as IDisposable)
             {
                 if (bridge is null)
@@ -32,7 +32,7 @@ internal sealed class MarginLink(VisualStudioExtensibility extensibility, RunCen
                     return;
                 }
 
-                await bridge.SetMarksAsync(path, ScenarioStates.MarksOf(scenarios), cancellationToken).ConfigureAwait(false);
+                await bridge.SetMarksAsync(path, ScenarioStates.MarksOf(scenarios), cancellationToken);
             }
 
             if (Interlocked.Exchange(ref isListening, 1) == 0)
@@ -58,12 +58,12 @@ internal sealed class MarginLink(VisualStudioExtensibility extensibility, RunCen
         try
         {
             IRunBridge? bridge = await extensibility.ServiceBroker.GetProxyAsync<IRunBridge>(
-                IRunBridge.Configuration.ServiceDescriptor, token).ConfigureAwait(false);
+                IRunBridge.Configuration.ServiceDescriptor, token);
             using (bridge as IDisposable)
             {
                 while (bridge is not null)
                 {
-                    RunClick click = await bridge.WaitForClickAsync(token).ConfigureAwait(false);
+                    RunClick click = await bridge.WaitForClickAsync(token);
                     _ = new ExclusiveCommand(shell).RunAsync(
                         cancellationToken => runs.StartAsync(new RunRequest { FeaturePath = click.Path, Line = click.Line }, cancellationToken), token);
                 }

@@ -24,17 +24,17 @@ internal sealed class HostApplication(Stream input, Stream output, TextWriter lo
     {
         if (!HostOptions.TryParse(args, out HostOptions? options))
         {
-            await log.WriteLineAsync(HostOptions.Usage).ConfigureAwait(false);
+            await log.WriteLineAsync(HostOptions.Usage);
             return ExitCodes.InvalidArguments;
         }
 
         if (options.Mode == ProtocolInfo.LspMode)
         {
-            return await LspServer.RunAsync(input, output, log, options, TypingPause, cancellationToken).ConfigureAwait(false);
+            return await LspServer.RunAsync(input, output, log, options, TypingPause, cancellationToken);
         }
 
         Handshake handshake = new(Version, Environment.Version.ToString());
         ApiServer server = new(handshake, new ParentProcess(options.ParentProcessId), ConnectTimeout, log);
-        return await server.RunAsync(options.PipeName, cancellationToken).ConfigureAwait(false);
+        return await server.RunAsync(options.PipeName, cancellationToken);
     }
 }

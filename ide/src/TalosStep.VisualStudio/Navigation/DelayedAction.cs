@@ -43,8 +43,8 @@ internal sealed class DelayedAction(Func<CancellationToken, Task> action, TimeSp
     {
         try
         {
-            await Task.Delay(pause, source.Token).ConfigureAwait(false);
-            await action(source.Token).ConfigureAwait(false);
+            await Task.Delay(pause, source.Token);
+            await action(source.Token);
         }
         catch (OperationCanceledException)
         {

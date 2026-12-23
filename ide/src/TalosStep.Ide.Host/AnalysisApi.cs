@@ -94,15 +94,15 @@ internal sealed class AnalysisApi(Handshake handshake, AnalysisWorkspace workspa
 
     [JsonRpcMethod(ProtocolInfo.WriteTestMethod)]
     public Task<WriteTestResult> WriteTestAsync(WriteTestRequest request, CancellationToken cancellationToken) =>
-        RunAsync(async () => TestWriter.Write(await navigator.ReadAsync(request.Path, cancellationToken).ConfigureAwait(false), request));
+        RunAsync(async () => TestWriter.Write(await navigator.ReadAsync(request.Path, cancellationToken), request));
 
     [JsonRpcMethod(ProtocolInfo.InsertTestMethod)]
     public Task<EditResult> InsertTestAsync(InsertTestRequest request, CancellationToken cancellationToken) => RunAsync(async () =>
-        EditsOf(inserter.Insert(await navigator.ReadAsync(request.Path, cancellationToken).ConfigureAwait(false), request, cancellationToken)));
+        EditsOf(inserter.Insert(await navigator.ReadAsync(request.Path, cancellationToken), request, cancellationToken)));
 
     [JsonRpcMethod(ProtocolInfo.InsertCommandMethod)]
     public Task<EditResult> InsertCommandAsync(InsertCommandRequest request, CancellationToken cancellationToken) => RunAsync(async () =>
-        EditsOf(CommandInserter.Insert(await navigator.ReadAsync(request.Path, cancellationToken).ConfigureAwait(false), request)));
+        EditsOf(CommandInserter.Insert(await navigator.ReadAsync(request.Path, cancellationToken), request)));
 
     [JsonRpcMethod(ProtocolInfo.ReadEvidenceMethod)]
     public Task<EvidenceResult> ReadEvidenceAsync(EvidenceRequest request, CancellationToken cancellationToken) =>

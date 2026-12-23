@@ -34,7 +34,7 @@ internal sealed class OutputLog : IExtensionLog, IRunOutput, IDisposable
                 if (output is null)
                 {
                     output = await extensibility.Views().Output
-                        .CreateOutputChannelAsync("TalosStep", cancellationToken).ConfigureAwait(false);
+                        .CreateOutputChannelAsync("TalosStep", cancellationToken);
                     _ = PumpAsync(output);
                 }
             },
@@ -50,9 +50,9 @@ internal sealed class OutputLog : IExtensionLog, IRunOutput, IDisposable
     {
         try
         {
-            await foreach (string message in messages.Reader.ReadAllAsync().ConfigureAwait(false))
+            await foreach (string message in messages.Reader.ReadAllAsync())
             {
-                await channel.WriteLineAsync(message).ConfigureAwait(false);
+                await channel.WriteLineAsync(message);
             }
         }
         catch (Exception)

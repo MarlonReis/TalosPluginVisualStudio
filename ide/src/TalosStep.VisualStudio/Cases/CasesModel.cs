@@ -328,7 +328,7 @@ internal sealed class CasesModel : NotifyPropertyChangedObject, IDisposable
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
         int load = Interlocked.Increment(ref loads);
-        IReadOnlyList<ProjectCases> loaded = await source.LoadAsync(cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ProjectCases> loaded = await source.LoadAsync(cancellationToken);
         lock (gate)
         {
             if (load != loads)

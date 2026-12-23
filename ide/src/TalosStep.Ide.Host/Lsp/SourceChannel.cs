@@ -20,16 +20,16 @@ internal sealed class SourceChannel(EditorSession session)
         try
         {
             await using NamedPipeServerStream pipe = Pipes.Create(pipeName);
-            await pipe.WaitForConnectionAsync(cancellationToken).ConfigureAwait(false);
+            await pipe.WaitForConnectionAsync(cancellationToken);
             using JsonRpc rpc = new(new HeaderDelimitedMessageHandler(pipe, pipe, new SystemTextJsonFormatter()));
             rpc.AddLocalRpcTarget(new SourceChannel(session));
             rpc.StartListening();
-            await rpc.Completion.WaitAsync(cancellationToken).ConfigureAwait(false);
+            await rpc.Completion.WaitAsync(cancellationToken);
         }
         catch (Exception exception)
         {
             // Without the channel, the files on disk are used.
-            await log.WriteLineAsync($"The source channel ended: {exception.GetType().Name}.").ConfigureAwait(false);
+            await log.WriteLineAsync($"The source channel ended: {exception.GetType().Name}.");
         }
     }
 

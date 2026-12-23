@@ -16,8 +16,8 @@ public sealed class SettingsEditor(Func<string, CancellationToken, Task<ProjectS
     public async Task<SettingsResult> ReadAsync(string path, CancellationToken cancellationToken)
     {
         Check(path);
-        string? text = await SettingsFile.ReadAsync(path, cancellationToken).ConfigureAwait(false);
-        ProjectSnapshot? project = await readProject(path, cancellationToken).ConfigureAwait(false);
+        string? text = await SettingsFile.ReadAsync(path, cancellationToken);
+        ProjectSnapshot? project = await readProject(path, cancellationToken);
         ImmutableArray<CodeSetting> code = project is null ? [] : CodeSettings.Read(project.Sources, cancellationToken);
         string folder = Path.GetDirectoryName(project?.ProjectFile ?? path)!;
         return SettingsAnalyzer.Analyze(text, variable, code, folder, isCodePartial: project is null or { IsPartial: true });

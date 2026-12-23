@@ -205,7 +205,7 @@ internal sealed class EditorSession : IDisposable
 
         try
         {
-            ProjectSnapshot snapshot = await workspace.ReadAsync(project, cancellationToken).ConfigureAwait(false);
+            ProjectSnapshot snapshot = await workspace.ReadAsync(project, cancellationToken);
             return snapshot.Find(open.Path) is { } document ? answer(snapshot, document) : default;
         }
         catch (EngineException exception)
@@ -344,8 +344,8 @@ internal sealed class EditorSession : IDisposable
             }
 
             // The read is not canceled by the next change. It keeps what it loaded, so typing cannot delay the first analysis forever.
-            ProjectSnapshot snapshot = await workspace.ReadAsync(project.File, lifetime.Token).ConfigureAwait(false);
-            await project.Gate.WaitAsync(lifetime.Token).ConfigureAwait(false);
+            ProjectSnapshot snapshot = await workspace.ReadAsync(project.File, lifetime.Token);
+            await project.Gate.WaitAsync(lifetime.Token);
             try
             {
                 Validate(project, turn, snapshot);

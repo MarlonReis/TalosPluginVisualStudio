@@ -98,17 +98,17 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
     /// <inheritdoc cref="StartAsync(RunRequest, CancellationToken)"/>
     public async Task StartAsync(IReadOnlyList<RunRequest> requests, CancellationToken cancellationToken)
     {
-        if (!await ConfirmAsync(RunNotice.Desktop, Strings.RunWarning, Strings.RunAction, cancellationToken).ConfigureAwait(false)
-            || (requests.Any(request => request.IsDebug) && !await ConfirmAsync(RunNotice.Breakpoints, Strings.DebugExplanation, Strings.DebugAction, cancellationToken).ConfigureAwait(false)))
+        if (!await ConfirmAsync(RunNotice.Desktop, Strings.RunWarning, Strings.RunAction, cancellationToken)
+            || (requests.Any(request => request.IsDebug) && !await ConfirmAsync(RunNotice.Breakpoints, Strings.DebugExplanation, Strings.DebugAction, cancellationToken)))
         {
             return;
         }
 
-        await support.PrepareAsync(cancellationToken).ConfigureAwait(false);
-        bool keepsVideo = await support.KeepsVideosAsync(cancellationToken).ConfigureAwait(false);
+        await support.PrepareAsync(cancellationToken);
+        bool keepsVideo = await support.KeepsVideosAsync(cancellationToken);
         foreach (RunRequest request in requests)
         {
-            await SendAsync(request with { KeepsVideo = keepsVideo }, cancellationToken).ConfigureAwait(false);
+            await SendAsync(request with { KeepsVideo = keepsVideo }, cancellationToken);
         }
     }
 
@@ -118,7 +118,7 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
         // The last one first, so that the queue does not start a run that is about to stop.
         foreach (RunInfo run in Open.Reverse())
         {
-            await StopAsync(run, cancellationToken).ConfigureAwait(false);
+            await StopAsync(run, cancellationToken);
         }
     }
 
@@ -127,12 +127,12 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
         RunInfo run;
         try
         {
-            run = await host.InvokeAsync<RunInfo>(ProtocolInfo.StartRunMethod, request, cancellationToken).ConfigureAwait(false);
+            run = await host.InvokeAsync<RunInfo>(ProtocolInfo.StartRunMethod, request, cancellationToken);
         }
         catch (HostUnavailableException exception) when (
             exception.ErrorCode is ProtocolErrorCodes.InvalidCase or ProtocolErrorCodes.InvalidDocument or ProtocolErrorCodes.InvalidProject)
         {
-            await shell.TellAsync(Strings.RunNoCases, cancellationToken).ConfigureAwait(false);
+            await shell.TellAsync(Strings.RunNoCases, cancellationToken);
             return;
         }
 
@@ -146,8 +146,8 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
             }
         }
 
-        await WarnAsync(Strings.DebugFixedLimits, run.FixedLimits, cancellationToken).ConfigureAwait(false);
-        await WarnAsync(Strings.RunFixedVideo, run.FixedVideo, cancellationToken).ConfigureAwait(false);
+        await WarnAsync(Strings.DebugFixedLimits, run.FixedLimits, cancellationToken);
+        await WarnAsync(Strings.RunFixedVideo, run.FixedVideo, cancellationToken);
     }
 
     /// <summary>The code of the project wins over an option of the IDE, so the user must know where.</summary>
@@ -163,15 +163,15 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
 
     private async Task<bool> ConfirmAsync(RunNotice notice, string message, string action, CancellationToken cancellationToken)
     {
-        if (!await support.IsWantedAsync(notice, cancellationToken).ConfigureAwait(false))
+        if (!await support.IsWantedAsync(notice, cancellationToken))
         {
             return true;
         }
 
-        string? answer = await shell.ChooseAsync(message, [action, Strings.DoNotShowAgain, Strings.CancelAction], cancellationToken).ConfigureAwait(false);
+        string? answer = await shell.ChooseAsync(message, [action, Strings.DoNotShowAgain, Strings.CancelAction], cancellationToken);
         if (answer == Strings.DoNotShowAgain)
         {
-            await support.TurnOffAsync(notice, cancellationToken).ConfigureAwait(false);
+            await support.TurnOffAsync(notice, cancellationToken);
         }
 
         return answer is not null && answer != Strings.CancelAction;
@@ -209,7 +209,7 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
             while (true)
             {
                 RunChangesResult news = await host.InvokeAsync<RunChangesResult>(
-                    ProtocolInfo.RunChangesMethod, new RunChangesRequest { After = number }, CancellationToken.None).ConfigureAwait(false);
+                    ProtocolInfo.RunChangesMethod, new RunChangesRequest { After = number }, CancellationToken.None);
                 number = news.Number;
                 foreach (string line in news.Output)
                 {
@@ -223,7 +223,7 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
 
                 foreach (RunInfo run in news.Runs)
                 {
-                    await ReceiveAsync(run).ConfigureAwait(false);
+                    await ReceiveAsync(run);
                 }
 
                 Lose(run => !news.OpenRuns.Contains(run.Id));
@@ -250,7 +250,7 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
             Lose(_ => true);
             if (hadRuns)
             {
-                await shell.ReportAsync(exception, CancellationToken.None).ConfigureAwait(false);
+                await shell.ReportAsync(exception, CancellationToken.None);
             }
         }
     }
@@ -265,7 +265,7 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
         }
         else if (run.State == RunState.Finished && isOpen && Explain(run) is { } message)
         {
-            await shell.TellAsync(message, CancellationToken.None).ConfigureAwait(false);
+            await shell.TellAsync(message, CancellationToken.None);
         }
     }
 
@@ -273,7 +273,7 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
     {
         try
         {
-            if (await support.AttachAsync(run.Debugger!, CancellationToken.None).ConfigureAwait(false))
+            if (await support.AttachAsync(run.Debugger!, CancellationToken.None))
             {
                 Update(run with { State = RunState.Running, Debugger = null });
                 return;
@@ -287,8 +287,8 @@ internal sealed class RunCenter(HostService host, IShell shell, IRunSupport supp
         try
         {
             // Nobody else would end a process that waits for a debugger.
-            await StopAsync(run, CancellationToken.None).ConfigureAwait(false);
-            await shell.TellAsync(Strings.DebugFailed, CancellationToken.None).ConfigureAwait(false);
+            await StopAsync(run, CancellationToken.None);
+            await shell.TellAsync(Strings.DebugFailed, CancellationToken.None);
         }
         catch (Exception exception)
         {

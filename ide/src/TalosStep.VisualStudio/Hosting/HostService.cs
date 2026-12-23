@@ -10,12 +10,12 @@ namespace TalosStep.VisualStudio.Hosting;
 internal sealed class HostService(IHostConnection host, ISolutionReader solutions)
 {
     public async Task<T> InvokeAsync<T>(string method, object request, CancellationToken cancellationToken) =>
-        await host.InvokeAsync<T>(await FindFolderAsync(cancellationToken).ConfigureAwait(false), method, request, cancellationToken).ConfigureAwait(false);
+        await host.InvokeAsync<T>(await FindFolderAsync(cancellationToken), method, request, cancellationToken);
 
     /// <summary>The folder of the solution, or the one of the user when no solution is open.</summary>
     public async Task<string> FindFolderAsync(CancellationToken cancellationToken)
     {
-        SolutionInfo solution = await solutions.ReadAsync(cancellationToken).ConfigureAwait(false);
+        SolutionInfo solution = await solutions.ReadAsync(cancellationToken);
         return Path.GetDirectoryName(solution.Path) is { Length: > 0 } folder ? folder : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     }
 }

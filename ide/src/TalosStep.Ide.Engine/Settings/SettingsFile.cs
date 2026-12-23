@@ -17,12 +17,12 @@ internal static class SettingsFile
     /// <summary>Returns the text without its byte order mark, or null when there is no file.</summary>
     /// <exception cref="EngineException">The file cannot be read as UTF-8.</exception>
     public static async Task<string?> ReadAsync(string path, CancellationToken cancellationToken) =>
-        await LoadAsync(path, cancellationToken).ConfigureAwait(false) is { } file ? file.Text
+        await LoadAsync(path, cancellationToken) is { } file ? file.Text
             : throw new EngineException(ProtocolErrorCodes.InvalidDocument, "The settings file cannot be read as UTF-8.");
 
     public static async Task<SaveSettingsResult> SaveAsync(SaveSettingsRequest request, CancellationToken cancellationToken)
     {
-        if (await LoadAsync(request.Path, cancellationToken).ConfigureAwait(false) is not { } file)
+        if (await LoadAsync(request.Path, cancellationToken) is not { } file)
         {
             return new SaveSettingsResult(SaveStatus.Unavailable);
         }
@@ -58,7 +58,7 @@ internal static class SettingsFile
 
         try
         {
-            await File.WriteAllTextAsync(request.Path, text, new UTF8Encoding(file.HasMark), cancellationToken).ConfigureAwait(false);
+            await File.WriteAllTextAsync(request.Path, text, new UTF8Encoding(file.HasMark), cancellationToken);
             return new SaveSettingsResult(SaveStatus.Saved);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -71,7 +71,7 @@ internal static class SettingsFile
     {
         try
         {
-            byte[] bytes = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
+            byte[] bytes = await File.ReadAllBytesAsync(path, cancellationToken);
             bool hasMark = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble);
             return (_encoding.GetString(bytes.AsSpan(hasMark ? Encoding.UTF8.Preamble.Length : 0)), hasMark);
         }

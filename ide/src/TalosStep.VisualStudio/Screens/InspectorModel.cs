@@ -301,11 +301,11 @@ internal sealed class InspectorModel : ScreenModel
         }
 
         children.Clear();
-        await LoadAsync(window, null, cancellationToken).ConfigureAwait(false);
+        await LoadAsync(window, null, cancellationToken);
         Queue<ScreenControl> open = new(children[string.Empty].Where(control => expanded.Contains(control.Id)));
         while (open.TryDequeue(out ScreenControl? parent))
         {
-            await LoadAsync(window, parent.Id, cancellationToken).ConfigureAwait(false);
+            await LoadAsync(window, parent.Id, cancellationToken);
             foreach (ScreenControl child in children[parent.Id].Where(control => expanded.Contains(control.Id)))
             {
                 open.Enqueue(child);
@@ -318,7 +318,7 @@ internal sealed class InspectorModel : ScreenModel
     private async Task LoadAsync(string window, string? parent, CancellationToken cancellationToken)
     {
         ScreenChildrenResult found = await Service.InvokeAsync<ScreenChildrenResult>(
-            ProtocolInfo.ScreenChildrenMethod, new ScreenChildrenRequest(window, parent), cancellationToken).ConfigureAwait(false);
+            ProtocolInfo.ScreenChildrenMethod, new ScreenChildrenRequest(window, parent), cancellationToken);
         children[parent ?? string.Empty] = found.Controls;
         Message = found.IsGone ? Strings.ControlRemoved : found.IsPartial ? Strings.InspectorPartial : Message;
     }
@@ -332,7 +332,7 @@ internal sealed class InspectorModel : ScreenModel
 
         if (!expanded.Remove(id))
         {
-            await LoadAsync(window, id, cancellationToken).ConfigureAwait(false);
+            await LoadAsync(window, id, cancellationToken);
             expanded.Add(id);
         }
 
@@ -347,7 +347,7 @@ internal sealed class InspectorModel : ScreenModel
         }
 
         InspectionResult found = await Service.InvokeAsync<InspectionResult>(
-            ProtocolInfo.InspectMethod, new ScreenControlRequest(window, id) { Masks = Masks }, cancellationToken).ConfigureAwait(false);
+            ProtocolInfo.InspectMethod, new ScreenControlRequest(window, id) { Masks = Masks }, cancellationToken);
         Forget();
         if (found.Detail is not { } detail)
         {
@@ -356,7 +356,7 @@ internal sealed class InspectorModel : ScreenModel
         }
 
         selected = detail.Control;
-        await HighlightAsync(window, [id], cancellationToken).ConfigureAwait(false);
+        await HighlightAsync(window, [id], cancellationToken);
         Details = ScreenTexts.Details(detail);
         Suggestions.AddRange(found.Suggestions.Select((item, index) => new SuggestionRow(index, item)));
         Commands.AddRange(found.Commands.Select(name => new FilterChoice(name, name)));
@@ -372,7 +372,7 @@ internal sealed class InspectorModel : ScreenModel
         {
             if (!children.ContainsKey(parent ?? string.Empty))
             {
-                await LoadAsync(window, parent, cancellationToken).ConfigureAwait(false);
+                await LoadAsync(window, parent, cancellationToken);
             }
 
             if (parent is not null)
@@ -399,7 +399,7 @@ internal sealed class InspectorModel : ScreenModel
         string? control;
         try
         {
-            control = (await Service.InvokeAsync<PickResult>(ProtocolInfo.PickMethod, new ScreenWindowRequest(window), source.Token).ConfigureAwait(false)).Control;
+            control = (await Service.InvokeAsync<PickResult>(ProtocolInfo.PickMethod, new ScreenWindowRequest(window), source.Token)).Control;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -412,7 +412,7 @@ internal sealed class InspectorModel : ScreenModel
 
         if (control is not null)
         {
-            await SelectAsync(control, cancellationToken).ConfigureAwait(false);
+            await SelectAsync(control, cancellationToken);
         }
     }
 
@@ -426,7 +426,7 @@ internal sealed class InspectorModel : ScreenModel
         }
 
         PictureResult picture = await Service.InvokeAsync<PictureResult>(
-            ProtocolInfo.PictureMethod, new PictureRequest(window, selected?.Id, Masks), cancellationToken).ConfigureAwait(false);
+            ProtocolInfo.PictureMethod, new PictureRequest(window, selected?.Id, Masks), cancellationToken);
         if (picture.Png is null)
         {
             Message = Strings.InspectorNoPicture;
@@ -434,8 +434,7 @@ internal sealed class InspectorModel : ScreenModel
         }
 
         string title = Known.First(item => item.Id == window).Title;
-        await Shell.ShowPictureAsync(title, selected is null ? Strings.PictureHidden : $"{ScreenTexts.Name(selected)}. {Strings.PictureHidden}", picture.Png, cancellationToken)
-            .ConfigureAwait(false);
+        await Shell.ShowPictureAsync(title, selected is null ? Strings.PictureHidden : $"{ScreenTexts.Name(selected)}. {Strings.PictureHidden}", picture.Png, cancellationToken);
     }
 
     private Task UseAsync(string key, CancellationToken cancellationToken)
@@ -476,8 +475,8 @@ internal sealed class InspectorModel : ScreenModel
         }
 
         SelectorResult found = await Service.InvokeAsync<SelectorResult>(
-            ProtocolInfo.TestSelectorMethod, new SelectorRequest(window, Selector, Scopes()) { Masks = Masks }, cancellationToken).ConfigureAwait(false);
-        await HighlightAsync(window, [.. found.Matches.Select(match => match.Id)], cancellationToken).ConfigureAwait(false);
+            ProtocolInfo.TestSelectorMethod, new SelectorRequest(window, Selector, Scopes()) { Masks = Masks }, cancellationToken);
+        await HighlightAsync(window, [.. found.Matches.Select(match => match.Id)], cancellationToken);
         Matches.Clear();
         Matches.AddRange(found.Matches.Select(match => new FilterChoice(match.Id, ScreenTexts.Name(match))));
         Result = $"{ScreenTexts.Result(found)} {ScreenTexts.Warnings(found.Warnings)}".TrimEnd();
@@ -499,8 +498,8 @@ internal sealed class InspectorModel : ScreenModel
         RecordedStep step = new() { Command = chosen, Selector = Selector, Scopes = Scopes() };
         await ApplyAsync(
             await Service.InvokeHostAsync<EditResult>(
-                ProtocolInfo.InsertCommandMethod, new InsertCommandRequest(place.Path, place.Line, place.Column, step), cancellationToken).ConfigureAwait(false),
-            cancellationToken).ConfigureAwait(false);
+                ProtocolInfo.InsertCommandMethod, new InsertCommandRequest(place.Path, place.Line, place.Column, step), cancellationToken),
+            cancellationToken);
     }
 
     private void Show()

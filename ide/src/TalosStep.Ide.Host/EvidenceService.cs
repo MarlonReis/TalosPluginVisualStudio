@@ -29,8 +29,8 @@ internal sealed class EvidenceService(Navigator navigator, SettingsEditor settin
             return found;
         }
 
-        ProjectSnapshot project = await navigator.ReadProjectAsync(projectFile, cancellationToken).ConfigureAwait(false);
-        SettingInfo limit = await FindSettingAsync(projectFile, "stepTimeoutMs", cancellationToken).ConfigureAwait(false);
+        ProjectSnapshot project = await navigator.ReadProjectAsync(projectFile, cancellationToken);
+        SettingInfo limit = await FindSettingAsync(projectFile, "stepTimeoutMs", cancellationToken);
         CaseOutline? outline = CaseOutline.Read(project, [attempt.CaseId], matcher, cancellationToken).FirstOrDefault();
         HistoryEntry? entry = history().List(projectFile, attempt.CaseId).FirstOrDefault(item => IsSame(item.EvidenceFolder, request.Folder));
         string? now = outline is null ? null : EvidenceDescriber.HashOf(project.Find(outline.FeaturePath)!.Text);
@@ -63,7 +63,7 @@ internal sealed class EvidenceService(Navigator navigator, SettingsEditor settin
             return new EvidenceComparison { PassedStatus = EvidenceStatus.Missing };
         }
 
-        EvidenceResult passed = await ReadAsync(new EvidenceRequest(folder, current.CaseId, projectFile), cancellationToken).ConfigureAwait(false);
+        EvidenceResult passed = await ReadAsync(new EvidenceRequest(folder, current.CaseId, projectFile), cancellationToken);
         if (passed.Attempt is not { } attempt)
         {
             return new EvidenceComparison { PassedStatus = passed.Status };
@@ -75,13 +75,13 @@ internal sealed class EvidenceService(Navigator navigator, SettingsEditor settin
 
     public async Task<EvidenceList> ListAsync(string projectFile, CancellationToken cancellationToken)
     {
-        string root = await FindRootAsync(projectFile, cancellationToken).ConfigureAwait(false);
+        string root = await FindRootAsync(projectFile, cancellationToken);
         return new EvidenceList(new EvidenceCleaner(reader).List(root));
     }
 
     public async Task<DeleteEvidenceResult> DeleteAsync(DeleteEvidenceRequest request, CancellationToken cancellationToken)
     {
-        string root = await FindRootAsync(request.ProjectFile, cancellationToken).ConfigureAwait(false);
+        string root = await FindRootAsync(request.ProjectFile, cancellationToken);
         return new EvidenceCleaner(reader).Delete(root, request.Folders);
     }
 
@@ -90,11 +90,11 @@ internal sealed class EvidenceService(Navigator navigator, SettingsEditor settin
 
     /// <summary>A folder that the code calculates is unknown here, so the default one counts.</summary>
     private async Task<string> FindRootAsync(string projectFile, CancellationToken cancellationToken) =>
-        (await FindSettingAsync(projectFile, "evidenceDirectory", cancellationToken).ConfigureAwait(false)).Value is { } value && Path.IsPathFullyQualified(value)
+        (await FindSettingAsync(projectFile, "evidenceDirectory", cancellationToken)).Value is { } value && Path.IsPathFullyQualified(value)
             ? value
             : Path.Combine(Path.GetDirectoryName(projectFile)!, "artifacts", "evidence");
 
     private async Task<SettingInfo> FindSettingAsync(string projectFile, string name, CancellationToken cancellationToken) =>
-        (await settings.ReadAsync(Path.Combine(Path.GetDirectoryName(projectFile)!, "talosstep.json"), cancellationToken).ConfigureAwait(false))
+        (await settings.ReadAsync(Path.Combine(Path.GetDirectoryName(projectFile)!, "talosstep.json"), cancellationToken))
             .Settings.Single(item => item.Name == name);
 }

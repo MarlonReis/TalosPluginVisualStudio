@@ -13,10 +13,10 @@ internal sealed class VisualStudioVersionReader(VisualStudioExtensibility extens
     public async Task<string?> ReadAsync(CancellationToken cancellationToken)
     {
         IVisualStudioInfoService? service = await extensibility.ServiceBroker.GetProxyAsync<IVisualStudioInfoService>(
-            IVisualStudioInfoService.Configuration.ServiceDescriptor, cancellationToken).ConfigureAwait(false);
+            IVisualStudioInfoService.Configuration.ServiceDescriptor, cancellationToken);
         using (service as IDisposable)
         {
-            return service is null ? null : await service.GetVersionAsync(cancellationToken).ConfigureAwait(false);
+            return service is null ? null : await service.GetVersionAsync(cancellationToken);
         }
     }
 }

@@ -33,22 +33,22 @@ internal sealed class Navigator(
     private readonly Dictionary<string, IDisposable> watchers = new(StringComparer.OrdinalIgnoreCase);
 
     public async Task<UsageListResult> ListUsagesAsync(string path, CancellationToken cancellationToken) =>
-        await ReadAsync(path, cancellationToken).ConfigureAwait(false) is { } project
+        await ReadAsync(path, cancellationToken) is { } project
             ? usages.List(project, path, cancellationToken)
             : new UsageListResult { IsPartial = false, Definitions = [] };
 
     public async Task<ResultListResult> ListResultsAsync(string path, CancellationToken cancellationToken) =>
-        (await ReadAsync(path, cancellationToken).ConfigureAwait(false)) is { } project && project.Find(path) is { } document
+        (await ReadAsync(path, cancellationToken)) is { } project && project.Find(path) is { } document
             ? usages.ListResults(project, document)
             : new ResultListResult { Cases = [] };
 
     /// <summary>Every case of a project, also of one that this process did not read yet.</summary>
     public async Task<CaseListResult> ListCasesAsync(string projectFile, CancellationToken cancellationToken) =>
-        usages.ListCases(await ReadProjectAsync(projectFile, cancellationToken).ConfigureAwait(false), catalog);
+        usages.ListCases(await ReadProjectAsync(projectFile, cancellationToken), catalog);
 
     public async Task<RenameSentenceResult> RenameAsync(RenameSentenceRequest request, CancellationToken cancellationToken)
     {
-        ProjectSnapshot? project = await ReadAsync(request.Definition.Path, cancellationToken).ConfigureAwait(false);
+        ProjectSnapshot? project = await ReadAsync(request.Definition.Path, cancellationToken);
         if (project is null || DefinitionDetails.Find(project.Bindings, request.Definition)?.Info.Text != request.OldText)
         {
             return new RenameSentenceResult { Refusal = RenameRefusal.NotFound, Files = [] };
@@ -67,7 +67,7 @@ internal sealed class Navigator(
 
     /// <summary>The masks of the project of a file. Without a project, nothing is known.</summary>
     public async Task<MaskList> ListMasksAsync(string path, CancellationToken cancellationToken) =>
-        await ReadAsync(path, cancellationToken).ConfigureAwait(false) is { } project
+        await ReadAsync(path, cancellationToken) is { } project
             ? MaskReader.Read(project, cancellationToken)
             : new MaskList([], IsCertain: false);
 
@@ -113,7 +113,7 @@ internal sealed class Navigator(
             return null;
         }
 
-        return await ReadProjectAsync(project, cancellationToken).ConfigureAwait(false);
+        return await ReadProjectAsync(project, cancellationToken);
     }
 
     /// <summary>Returns the current state of a project.</summary>
@@ -125,7 +125,7 @@ internal sealed class Navigator(
             workspace.Close(projectFile);
         }
 
-        return await workspace.ReadAsync(projectFile, cancellationToken).ConfigureAwait(false);
+        return await workspace.ReadAsync(projectFile, cancellationToken);
     }
 
     private bool IsWatched(string project)

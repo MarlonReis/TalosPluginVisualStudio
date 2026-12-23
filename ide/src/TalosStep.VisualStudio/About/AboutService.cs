@@ -30,14 +30,14 @@ internal sealed class AboutService(
         Func<string, CancellationToken, Task<InitializeResult>> connect,
         CancellationToken cancellationToken)
     {
-        SolutionInfo solution = await solutions.ReadAsync(cancellationToken).ConfigureAwait(false);
+        SolutionInfo solution = await solutions.ReadAsync(cancellationToken);
         string? folder = solution.TalosStepFolder;
         (string helper, bool canRestart) = folder is null
             ? (Strings.HelperNotNeeded, false)
-            : await DescribeHelperAsync(connect, folder, cancellationToken).ConfigureAwait(false);
-        string? visualStudio = await readVisualStudioVersion(cancellationToken).ConfigureAwait(false);
+            : await DescribeHelperAsync(connect, folder, cancellationToken);
+        string? visualStudio = await readVisualStudioVersion(cancellationToken);
         // Since .NET 10 a global.json can name folders with an SDK. "dotnet --version" would run the program of that folder.
-        string? sdk = SdkFolders.AreNamed(folder) ? null : await dotnet.ReadAsync(["--version"], folder, cancellationToken).ConfigureAwait(false);
+        string? sdk = SdkFolders.AreNamed(folder) ? null : await dotnet.ReadAsync(["--version"], folder, cancellationToken);
 
         string text = string.Join(
             Environment.NewLine,
@@ -55,7 +55,7 @@ internal sealed class AboutService(
     {
         try
         {
-            InitializeResult result = await connect(folder, cancellationToken).ConfigureAwait(false);
+            InitializeResult result = await connect(folder, cancellationToken);
             return ($"{result.HostVersion} (.NET {result.RuntimeVersion})", false);
         }
         catch (HostUnavailableException exception)

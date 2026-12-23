@@ -44,8 +44,8 @@ internal sealed class ToolRunner : IToolRunner
         {
             process.StandardInput.Close();
             Lock gate = new();
-            await Task.WhenAll(Pump(process.StandardOutput, gate), Pump(process.StandardError, gate)).ConfigureAwait(false);
-            await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+            await Task.WhenAll(Pump(process.StandardOutput, gate), Pump(process.StandardError, gate));
+            await process.WaitForExitAsync(cancellationToken);
             return process.ExitCode;
         }
         catch (OperationCanceledException)
@@ -56,7 +56,7 @@ internal sealed class ToolRunner : IToolRunner
 
         async Task Pump(StreamReader reader, Lock gate)
         {
-            while (await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false) is { } line)
+            while (await reader.ReadLineAsync(cancellationToken) is { } line)
             {
                 lock (gate)
                 {

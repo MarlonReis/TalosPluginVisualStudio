@@ -20,7 +20,7 @@ internal sealed class LspMessageHandler(Stream output, Stream input, IJsonRpcMes
         {
             try
             {
-                return await base.ReadCoreAsync(cancellationToken).ConfigureAwait(false);
+                return await base.ReadCoreAsync(cancellationToken);
             }
             catch (JsonException)
             {
@@ -35,7 +35,7 @@ internal sealed class LspMessageHandler(Stream output, Stream input, IJsonRpcMes
                             Message = "The message is not valid JSON-RPC.",
                         },
                     },
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken);
             }
         }
     }

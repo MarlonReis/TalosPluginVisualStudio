@@ -43,7 +43,7 @@ internal sealed class InspectorSession(IScreen screen, IScreenWorker worker, Tim
             return new SelectorResult(SelectorStatus.Invalid, []);
         }
 
-        SelectorResult result = await InvokeAsync(() => screen.Find(request.Window, request.Selector, request.Scopes), cancellationToken).ConfigureAwait(false);
+        SelectorResult result = await InvokeAsync(() => screen.Find(request.Window, request.Selector, request.Scopes), cancellationToken);
         return result with { Warnings = SelectorAdvisor.WarningsOf(request.Selector, request.Masks) };
     }
 
@@ -60,7 +60,7 @@ internal sealed class InspectorSession(IScreen screen, IScreenWorker worker, Tim
 
     /// <summary>The user decides how long it takes, so it has no time limit.</summary>
     public async Task<PickResult> PickAsync(ScreenWindowRequest request, CancellationToken cancellationToken) =>
-        new(await screen.PickAsync(request.Window, cancellationToken).ConfigureAwait(false));
+        new(await screen.PickAsync(request.Window, cancellationToken));
 
     /// <summary>Starts again when a recording is already open. Its steps are lost, so the user interface asks first.</summary>
     public Task<RecordingState> StartRecordingAsync(StartRecordingRequest request, CancellationToken cancellationToken)
@@ -148,7 +148,7 @@ internal sealed class InspectorSession(IScreen screen, IScreenWorker worker, Tim
     {
         try
         {
-            return await worker.InvokeAsync(action, cancellationToken).WaitAsync(limit, cancellationToken).ConfigureAwait(false);
+            return await worker.InvokeAsync(action, cancellationToken).WaitAsync(limit, cancellationToken);
         }
         catch (TimeoutException)
         {

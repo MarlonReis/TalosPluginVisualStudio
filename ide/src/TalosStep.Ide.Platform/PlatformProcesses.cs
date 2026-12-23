@@ -2,16 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace TalosStep.Ide.Host.Processes;
+namespace TalosStep.Ide.Platform;
 
-/// <summary>What each system does in its own way. A test run only reaches the side of its own system.</summary>
-[ExcludeFromCodeCoverage(Justification = "Each system runs its own side. docs/progress.md lists the verification.")]
+/// <summary>What each system does in its own way. A test run only reaches the side of its own system, so the pipeline adds the runs of all of them.</summary>
 internal static partial class PlatformProcesses
 {
     private const int Interruption = 2;
@@ -29,7 +27,7 @@ internal static partial class PlatformProcesses
     }
 
     /// <summary>Asks the processes of a tree for a normal end.</summary>
-    public static void Interrupt(int root, IReadOnlyList<ProcessIdentity> tree)
+    public static void Interrupt(int root, IEnumerable<int> tree)
     {
         if (OperatingSystem.IsWindows())
         {
@@ -37,9 +35,9 @@ internal static partial class PlatformProcesses
             return;
         }
 
-        foreach (ProcessIdentity item in tree)
+        foreach (int id in tree)
         {
-            _ = Signal(item.Id, Interruption);
+            _ = Signal(id, Interruption);
         }
     }
 
@@ -73,7 +71,6 @@ internal static partial class PlatformProcesses
 
 /// <summary>The calls of Windows that .NET does not offer. They only run on Windows.</summary>
 [SupportedOSPlatform("windows")]
-[ExcludeFromCodeCoverage(Justification = "Runs only on Windows. docs/progress.md lists its verification.")]
 internal static partial class WindowsProcesses
 {
     private const uint SnapshotProcesses = 0x2;
@@ -85,11 +82,7 @@ internal static partial class WindowsProcesses
     {
         List<(int, int)> result = [];
         nint snapshot = CreateToolhelp32Snapshot(SnapshotProcesses, 0);
-        if (snapshot == -1)
-        {
-            throw new Win32Exception();
-        }
-
+        Check(snapshot != -1);
         try
         {
             ProcessEntry entry = new() { Size = (uint)Marshal.SizeOf<ProcessEntry>() };
@@ -103,6 +96,15 @@ internal static partial class WindowsProcesses
         finally
         {
             CloseHandle(snapshot);
+        }
+    }
+
+    /// <exception cref="Win32Exception">Windows refused the call before this one. The exception has its reason.</exception>
+    public static void Check(bool isDone)
+    {
+        if (!isDone)
+        {
+            throw new Win32Exception();
         }
     }
 
@@ -132,8 +134,9 @@ internal static partial class WindowsProcesses
     /// <returns>The job, or 0 when Windows refused it.</returns>
     public static nint Guard(nint process)
     {
+        // Without a job the other calls are refused too, so one check is enough.
         nint job = CreateJobObject(0, null);
-        if (job != 0 && (!SetLimit(job, EndOnClose) || !AssignProcessToJobObject(job, process)))
+        if (!SetLimit(job, EndOnClose) || !AssignProcessToJobObject(job, process))
         {
             CloseHandle(job);
             return 0;
@@ -142,14 +145,11 @@ internal static partial class WindowsProcesses
         return job;
     }
 
-    /// <summary>Closes the job after a normal end. What the lifecycle of the user left open stays open.</summary>
+    /// <summary>Closes the job after a normal end. What the lifecycle of the user left open stays open. Windows ignores the 0 of a refused job.</summary>
     public static void Release(nint job)
     {
-        if (job != 0)
-        {
-            SetLimit(job, 0);
-            CloseHandle(job);
-        }
+        SetLimit(job, 0);
+        CloseHandle(job);
     }
 
     private static bool SetLimit(nint job, uint flags)

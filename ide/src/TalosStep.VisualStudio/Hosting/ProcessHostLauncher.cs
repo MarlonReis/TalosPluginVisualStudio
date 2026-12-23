@@ -20,12 +20,12 @@ internal sealed class ProcessHostLauncher(HostProgram program, TimeSpan startTim
             ProtocolInfo.PipeOption, pipeName,
             ProtocolInfo.ParentProcessOption, Environment.ProcessId.ToString(CultureInfo.InvariantCulture),
         ];
-        Process process = await program.StartAsync(arguments, usesStreams: false, cancellationToken).ConfigureAwait(false);
+        Process process = await program.StartAsync(arguments, usesStreams: false, cancellationToken);
         NamedPipeClientStream pipe = HostPipe.Open(pipeName);
         ProcessHostSession? session = null;
         try
         {
-            await ConnectAsync(process, pipe, cancellationToken).ConfigureAwait(false);
+            await ConnectAsync(process, pipe, cancellationToken);
             session = new ProcessHostSession(process, pipe);
             return session;
         }
@@ -33,8 +33,8 @@ internal sealed class ProcessHostLauncher(HostProgram program, TimeSpan startTim
         {
             if (session is null)
             {
-                await pipe.DisposeAsync().ConfigureAwait(false);
-                await ProcessHostSession.EndAsync(process, TimeSpan.Zero).ConfigureAwait(false);
+                await pipe.DisposeAsync();
+                await ProcessHostSession.EndAsync(process, TimeSpan.Zero);
             }
         }
     }
@@ -45,7 +45,7 @@ internal sealed class ProcessHostLauncher(HostProgram program, TimeSpan startTim
         attempt.CancelAfter(startTimeout);
         Task connection = pipe.ConnectAsync(attempt.Token);
         Task exit = process.WaitForExitAsync(attempt.Token);
-        Task first = await Task.WhenAny(connection, exit).ConfigureAwait(false);
+        Task first = await Task.WhenAny(connection, exit);
         cancellationToken.ThrowIfCancellationRequested();
         if (first == connection && connection.IsCompletedSuccessfully)
         {
@@ -53,8 +53,8 @@ internal sealed class ProcessHostLauncher(HostProgram program, TimeSpan startTim
         }
 
         bool ended = exit.IsCompletedSuccessfully;
-        await attempt.CancelAsync().ConfigureAwait(false);
-        await Task.WhenAny(connection).ConfigureAwait(false);
+        await attempt.CancelAsync();
+        await Task.WhenAny(connection);
         throw new HostStartException(ended
             ? $"it ended with code {process.ExitCode}."
             : "it did not open its pipe in time.");

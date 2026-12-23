@@ -54,7 +54,7 @@ internal sealed class ExtensionEntrypoint : Extension
             new RestartBudget(TimeProvider.System),
             services.GetRequiredService<OpenDocuments>(),
             services.GetRequiredService<IExtensionLog>(),
-            async token => (await EditorSettings.ReadAsync(services.GetRequiredService<VisualStudioExtensibility>(), token).ConfigureAwait(false)).TrustedFolders));
+            async token => (await EditorSettings.ReadAsync(services.GetRequiredService<VisualStudioExtensibility>(), token)).TrustedFolders));
         serviceCollection.AddSingleton(services => new InspectorHost(new HostConnection(
                 new ProcessHostLauncher(
                     new HostProgram(

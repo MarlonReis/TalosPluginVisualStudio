@@ -32,26 +32,25 @@ internal sealed class EvidenceService(InspectorService helpers, FrameStore store
     {
         // Positions closer than this have the same picture, because the framework records some pictures each second.
         string key = FormattableString.Invariant($"{video}|{Math.Round(offset / 50)}");
-        if (await FindAsync(key, cancellationToken).ConfigureAwait(false) is { } known)
+        if (await FindAsync(key, cancellationToken) is { } known)
         {
             return (known, null);
         }
 
-        FrameResult frame = await helpers.InvokeAsync<FrameResult>(ProtocolInfo.FrameMethod, new FrameRequest(video, offset), cancellationToken)
-            .ConfigureAwait(false);
-        return frame.Png is { } png ? (await AddAsync(key, png, cancellationToken).ConfigureAwait(false), frame.DurationMs) : (null, null);
+        FrameResult frame = await helpers.InvokeAsync<FrameResult>(ProtocolInfo.FrameMethod, new FrameRequest(video, offset), cancellationToken);
+        return frame.Png is { } png ? (await AddAsync(key, png, cancellationToken), frame.DurationMs) : (null, null);
     }
 
     /// <summary>A copy of a picture of the evidence, or null when it is gone. The original is closed at once.</summary>
     public async Task<ShownPicture?> ReadPictureAsync(EvidencePicture picture, CancellationToken cancellationToken)
     {
-        if (await FindAsync(picture.Path, cancellationToken).ConfigureAwait(false) is { } known)
+        if (await FindAsync(picture.Path, cancellationToken) is { } known)
         {
             return known;
         }
 
-        return await ReadFileAsync(picture.Path, cancellationToken).ConfigureAwait(false) is { } png
-            ? await AddAsync(picture.Path, png, cancellationToken).ConfigureAwait(false)
+        return await ReadFileAsync(picture.Path, cancellationToken) is { } png
+            ? await AddAsync(picture.Path, png, cancellationToken)
             : null;
     }
 
@@ -59,9 +58,9 @@ internal sealed class EvidenceService(InspectorService helpers, FrameStore store
     public async Task<(ShownPicture? Picture, double Share)> MarkAsync(ShownPicture current, ShownPicture passed, CancellationToken cancellationToken)
     {
         DifferenceResult result = await helpers.InvokeAsync<DifferenceResult>(
-            ProtocolInfo.DifferenceMethod, new DifferenceRequest(current.Png, passed.Png), cancellationToken).ConfigureAwait(false);
+            ProtocolInfo.DifferenceMethod, new DifferenceRequest(current.Png, passed.Png), cancellationToken);
         return result.Png is { } png
-            ? (await AddAsync($"{current.Path}|{passed.Path}", png, cancellationToken).ConfigureAwait(false), result.ChangedShare)
+            ? (await AddAsync($"{current.Path}|{passed.Path}", png, cancellationToken), result.ChangedShare)
             : (null, 0);
     }
 
@@ -69,10 +68,10 @@ internal sealed class EvidenceService(InspectorService helpers, FrameStore store
     public void Clear() => store.Clear();
 
     private async Task<ShownPicture?> FindAsync(string key, CancellationToken cancellationToken) =>
-        store.Find(key) is { } path && await ReadFileAsync(path, cancellationToken).ConfigureAwait(false) is { } png ? new ShownPicture(png, path) : null;
+        store.Find(key) is { } path && await ReadFileAsync(path, cancellationToken) is { } png ? new ShownPicture(png, path) : null;
 
     private async Task<ShownPicture> AddAsync(string key, byte[] png, CancellationToken cancellationToken) =>
-        new(png, await store.AddAsync(key, png, cancellationToken).ConfigureAwait(false));
+        new(png, await store.AddAsync(key, png, cancellationToken));
 
     private static async Task<byte[]?> ReadFileAsync(string path, CancellationToken cancellationToken)
     {
@@ -80,7 +79,7 @@ internal sealed class EvidenceService(InspectorService helpers, FrameStore store
         {
             using FileStream file = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using MemoryStream copy = new();
-            await file.CopyToAsync(copy, cancellationToken).ConfigureAwait(false);
+            await file.CopyToAsync(copy, cancellationToken);
             return copy.ToArray();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

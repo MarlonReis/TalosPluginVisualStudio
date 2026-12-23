@@ -2,7 +2,6 @@
 
 annotate.py tests <folder>      the failed tests of every .trx file, the coverage gaps and the measurements
 annotate.py build <log>         the errors of a build
-annotate.py mutation <summary>  the totals and the mutants that survived
 """
 import glob
 import json
@@ -12,11 +11,11 @@ import sys
 import xml.etree.ElementTree as tree
 
 
-def show(level, title, lines):
+def show(level, title, lines, longest=600):
     """One annotation holds many lines, because GitHub shows only ten for each step."""
     text, parts = "", []
     for line in lines:
-        line = " ".join(line.split())[:600]
+        line = " ".join(line.split())[:longest]
         if len(text) + len(line) > 3500:
             parts.append(text)
             text = ""
@@ -81,19 +80,5 @@ def build(path):
         show("error", "Build", sorted({line.strip() for line in file if re.search(r"\berror\b.*:", line)}))
 
 
-def mutation(path):
-    with open(path, encoding="utf-8") as file:
-        summary = json.load(file)
-    show("notice", "Mutation", [
-        f"Generated {summary['generated']}, executed {summary['executed']}, partial {summary['partial']}",
-        *[f"{name}: " + ", ".join(f"{key} {value}" for key, value in counts.items()) for name, counts in summary["modules"].items()]])
-    rows = {}
-    for item in summary["results"]:
-        if item["outcome"] in ("Survived", "NoCoverage", "InfrastructureError"):
-            name = item["sourceFile"].replace("src/TalosStep.Ide.", "")
-            rows.setdefault((item["outcome"], name), []).append(f"{item['line']} {item['alteration'][:40]}")
-    show("warning", "Mutants to read", [f"{outcome} {name}: " + "; ".join(changes) for (outcome, name), changes in sorted(rows.items())])
-
-
 if __name__ == "__main__":
-    {"tests": tests, "build": build, "mutation": mutation}[sys.argv[1]](sys.argv[2])
+    {"tests": tests, "build": build}[sys.argv[1]](sys.argv[2])

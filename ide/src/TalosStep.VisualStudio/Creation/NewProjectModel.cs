@@ -37,9 +37,9 @@ internal sealed class NewProjectModel : NotifyPropertyChangedObject
         this.shell = shell;
         this.close = close;
         ExclusiveCommand commands = new(shell);
-        BrowseFolder = commands.Create(async cancellationToken => Folder = await shell.PickFolderAsync(cancellationToken).ConfigureAwait(false) ?? Folder);
+        BrowseFolder = commands.Create(async cancellationToken => Folder = await shell.PickFolderAsync(cancellationToken) ?? Folder);
         BrowseApplication = commands.Create(
-            async cancellationToken => Application = await shell.PickProgramAsync(cancellationToken).ConfigureAwait(false) ?? Application);
+            async cancellationToken => Application = await shell.PickProgramAsync(cancellationToken) ?? Application);
         RefreshWindows = commands.Create(ListWindowsAsync);
         Create = commands.Create(CreateAsync);
     }
@@ -173,14 +173,14 @@ internal sealed class NewProjectModel : NotifyPropertyChangedObject
     /// <summary>Fills the folder and the list of windows before the dialog opens.</summary>
     public async Task PrepareAsync(CancellationToken cancellationToken)
     {
-        Folder = await host.FindFolderAsync(cancellationToken).ConfigureAwait(false);
-        await ListWindowsAsync(cancellationToken).ConfigureAwait(false);
+        Folder = await host.FindFolderAsync(cancellationToken);
+        await ListWindowsAsync(cancellationToken);
     }
 
     private async Task ListWindowsAsync(CancellationToken cancellationToken)
     {
         WindowListResult result = await host.InvokeAsync<WindowListResult>(
-            ProtocolInfo.ListWindowsMethod, new EmptyRequest(), cancellationToken).ConfigureAwait(false);
+            ProtocolInfo.ListWindowsMethod, new EmptyRequest(), cancellationToken);
         Windows.Clear();
         Windows.AddRange(result.Titles);
     }
@@ -191,7 +191,7 @@ internal sealed class NewProjectModel : NotifyPropertyChangedObject
         bool isDone = false;
         try
         {
-            isDone = await TryCreateAsync(cancellationToken).ConfigureAwait(false);
+            isDone = await TryCreateAsync(cancellationToken);
         }
         finally
         {
@@ -220,7 +220,7 @@ internal sealed class NewProjectModel : NotifyPropertyChangedObject
                 SampleFeature = SampleFeature,
                 Lifecycle = Lifecycle,
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (result.ProjectFile is not { } project)
         {
             Message = string.Join(Environment.NewLine, result.Problems.Select(problem => Strings.Get("New_" + problem)));
@@ -228,21 +228,21 @@ internal sealed class NewProjectModel : NotifyPropertyChangedObject
             return false;
         }
 
-        switch (await shell.AddProjectAsync(project, cancellationToken).ConfigureAwait(false))
+        switch (await shell.AddProjectAsync(project, cancellationToken))
         {
             case ProjectAddition.Failed:
                 await host.InvokeAsync<bool>(
-                    ProtocolInfo.DiscardProjectMethod, new ProjectRequest { ProjectFile = project }, cancellationToken).ConfigureAwait(false);
+                    ProtocolInfo.DiscardProjectMethod, new ProjectRequest { ProjectFile = project }, cancellationToken);
                 Message = Strings.NewProjectNotAdded;
                 return false;
             case ProjectAddition.NoSolution:
-                await shell.TellAsync(SettingText.Format(nameof(Strings.NewProjectNoSolution), project), cancellationToken).ConfigureAwait(false);
+                await shell.TellAsync(SettingText.Format(nameof(Strings.NewProjectNoSolution), project), cancellationToken);
                 break;
         }
 
         if (result.FeatureFile is { } feature)
         {
-            await shell.OpenAsync(feature, 1, 1, cancellationToken).ConfigureAwait(false);
+            await shell.OpenAsync(feature, 1, 1, cancellationToken);
         }
 
         return true;

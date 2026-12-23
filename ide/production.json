@@ -2,6 +2,7 @@
   "TalosStep.Ide.Protocol": "production",
   "TalosStep.Ide.Engine": "production",
   "TalosStep.Ide.Host": "production",
+  "TalosStep.Ide.Platform": "measured",
   "TalosStep.Ide.Inspector": "measured",
   "TalosStep.VisualStudio": "measured",
   "TalosStep.VisualStudio.InProc": "measured",

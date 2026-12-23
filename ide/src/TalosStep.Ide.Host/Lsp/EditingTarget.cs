@@ -113,18 +113,18 @@ internal sealed class EditingTarget(JsonRpc client, EditorSession session, IStep
                 && string.Equals(current.Change.Path, edit.Target, StringComparison.OrdinalIgnoreCase)
                     ? current
                     : null,
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (offer is null)
         {
-            await ShowAsync(texts.Get("FileChanged")).ConfigureAwait(false);
+            await ShowAsync(texts.Get("FileChanged"));
             return null;
         }
 
         ApplyEditResult result = await client.InvokeWithParameterObjectAsync<ApplyEditResult>(
-            "workspace/applyEdit", new ApplyEditParams(offer.Title, Convert([offer.Change])), cancellationToken).ConfigureAwait(false);
+            "workspace/applyEdit", new ApplyEditParams(offer.Title, Convert([offer.Change])), cancellationToken);
         if (!result.Applied)
         {
-            await ShowAsync(texts.Get("NotApplied")).ConfigureAwait(false);
+            await ShowAsync(texts.Get("NotApplied"));
         }
 
         return null;
@@ -133,8 +133,7 @@ internal sealed class EditingTarget(JsonRpc client, EditorSession session, IStep
     [JsonRpcMethod("textDocument/prepareRename", UseSingleObjectParameterDeserialization = true)]
     public async Task<TextRange?> PrepareRenameAsync(PositionParams parameters, CancellationToken cancellationToken)
     {
-        (SentenceRename Rename, TextRange Range)? result = await RenameAsync(parameters.TextDocument.Uri, parameters.Position, null, cancellationToken)
-            .ConfigureAwait(false);
+        (SentenceRename Rename, TextRange Range)? result = await RenameAsync(parameters.TextDocument.Uri, parameters.Position, null, cancellationToken);
         return result?.Range;
     }
 
@@ -142,7 +141,7 @@ internal sealed class EditingTarget(JsonRpc client, EditorSession session, IStep
     public async Task<WorkspaceEdit?> RenameAsync(RenameParams parameters, CancellationToken cancellationToken)
     {
         string uri = parameters.TextDocument.Uri;
-        if (await RenameAsync(uri, parameters.Position, parameters.NewName, cancellationToken).ConfigureAwait(false)
+        if (await RenameAsync(uri, parameters.Position, parameters.NewName, cancellationToken)
             is not { Rename.Files: { IsEmpty: false } files })
         {
             return null;
@@ -154,7 +153,7 @@ internal sealed class EditingTarget(JsonRpc client, EditorSession session, IStep
                 InformationMessage,
                 texts.Get("ConfirmRename", string.Join('\n', files.Select(file => Path.GetFileName(file.Path)))),
                 [new MessageAction(texts.Get("Rename")), new MessageAction(texts.Get("Cancel"))]),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (answer?.Title != texts.Get("Rename"))
         {
             return null;
@@ -166,8 +165,7 @@ internal sealed class EditingTarget(JsonRpc client, EditorSession session, IStep
             session.Refresh(file.Path);
         }
 
-        (SentenceRename Rename, TextRange Range)? now = await RenameAsync(uri, parameters.Position, parameters.NewName, cancellationToken)
-            .ConfigureAwait(false);
+        (SentenceRename Rename, TextRange Range)? now = await RenameAsync(uri, parameters.Position, parameters.NewName, cancellationToken);
         return now is { } current && current.Rename.Files.Select(file => (file.Path, file.Stamp)).SequenceEqual(files.Select(file => (file.Path, file.Stamp)))
             ? Convert(files)
             : throw new LocalRpcException(texts.Get("FileChanged")) { ErrorCode = RequestFailed };
@@ -191,7 +189,7 @@ internal sealed class EditingTarget(JsonRpc client, EditorSession session, IStep
         [.. definitions.Find(project, document, position, cancellationToken)?.Definitions ?? []];
 
     private async Task<T?> AskAsync<T>(string uri, Func<ProjectSnapshot, FeatureDocument, T?> answer, CancellationToken cancellationToken)
-        where T : class => (T?)await query(uri, (project, document) => answer(project, document), cancellationToken).ConfigureAwait(false);
+        where T : class => (T?)await query(uri, (project, document) => answer(project, document), cancellationToken);
 
     /// <summary>Makes one edit, or returns null when it does not apply to the line.</summary>
     private Offer? Create(ProjectSnapshot project, FeatureDocument document, EditKind kind, int line, CancellationToken cancellationToken)
@@ -233,7 +231,7 @@ internal sealed class EditingTarget(JsonRpc client, EditorSession session, IStep
                     : renamer.Rename(project, hover.Definitions[0].Info.Position, newName, cancellationToken);
                 return (rename, hover?.Sentence ?? default);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return result is not ValueTuple<SentenceRename, TextRange> found ? null
             : found.Item1.Refusal == RenameRefusal.None ? found
             : throw new LocalRpcException(texts.Explain(found.Item1.Refusal)) { ErrorCode = RequestFailed };

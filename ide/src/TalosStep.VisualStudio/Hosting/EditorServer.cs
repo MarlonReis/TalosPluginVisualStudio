@@ -45,7 +45,7 @@ internal sealed class EditorServer(HostProgram program, OpenDocuments documents,
     /// <summary>Starts a new process and ends the previous one. Returns null when the editor is off or the process cannot start.</summary>
     public async Task<IDuplexPipe?> StartAsync(EditorOptions options, CancellationToken cancellationToken)
     {
-        await StopAsync().ConfigureAwait(false);
+        await StopAsync();
         lock (gate)
         {
             isReported = false;
@@ -66,7 +66,7 @@ internal sealed class EditorServer(HostProgram program, OpenDocuments documents,
         ];
         try
         {
-            Process process = await program.StartAsync(arguments, usesStreams: true, cancellationToken).ConfigureAwait(false);
+            Process process = await program.StartAsync(arguments, usesStreams: true, cancellationToken);
             Connection connection = new(process);
             log.Write("The TalosStep editor is running.");
             lock (gate)
@@ -109,18 +109,18 @@ internal sealed class EditorServer(HostProgram program, OpenDocuments documents,
             connection.End();
 
             // The server ends by itself when its input closes.
-            await connection.Output.CompleteAsync().ConfigureAwait(false);
-            await ProcessHostSession.EndAsync(connection.Process, ExitTimeout).ConfigureAwait(false);
+            await connection.Output.CompleteAsync();
+            await ProcessHostSession.EndAsync(connection.Process, ExitTimeout);
         }
     }
 
-    public async ValueTask DisposeAsync() => await StopAsync().ConfigureAwait(false);
+    public async ValueTask DisposeAsync() => await StopAsync();
 
     private async Task SendSourcesAsync(string pipeName, Connection connection)
     {
         try
         {
-            await SourceChannelClient.RunAsync(pipeName, documents, connection.Ended).ConfigureAwait(false);
+            await SourceChannelClient.RunAsync(pipeName, documents, connection.Ended);
         }
         catch (OperationCanceledException)
         {

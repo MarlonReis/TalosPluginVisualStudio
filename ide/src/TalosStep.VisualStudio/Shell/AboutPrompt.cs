@@ -16,14 +16,13 @@ internal sealed class AboutPrompt(
 {
     public async Task ShowAsync(bool restart, CancellationToken cancellationToken)
     {
-        await log.OpenAsync(extensibility, cancellationToken).ConfigureAwait(false);
+        await log.OpenAsync(extensibility, cancellationToken);
         bool again = restart;
         do
         {
-            PromptContent content = await DescribeAsync(again, cancellationToken).ConfigureAwait(false);
+            PromptContent content = await DescribeAsync(again, cancellationToken);
             again = await extensibility.Shell()
-                .ShowPromptAsync(content.Text, Options(content.CanRestart), cancellationToken)
-                .ConfigureAwait(false);
+                .ShowPromptAsync(content.Text, Options(content.CanRestart), cancellationToken);
         }
         while (again);
     }
@@ -45,8 +44,8 @@ internal sealed class AboutPrompt(
         try
         {
             return restart
-                ? await about.RestartAsync(cancellationToken).ConfigureAwait(false)
-                : await about.DescribeAsync(cancellationToken).ConfigureAwait(false);
+                ? await about.RestartAsync(cancellationToken)
+                : await about.DescribeAsync(cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

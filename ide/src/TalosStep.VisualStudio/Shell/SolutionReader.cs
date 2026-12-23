@@ -24,7 +24,7 @@ internal sealed class SolutionReader(VisualStudioExtensibility extensibility, So
     {
         WorkspacesExtensibility workspaces = extensibility.Workspaces();
         IQueryResults<ISolutionSnapshot> solutions = await workspaces
-            .QuerySolutionAsync(solution => solution.With(item => item.Path), cancellationToken).ConfigureAwait(false);
+            .QuerySolutionAsync(solution => solution.With(item => item.Path), cancellationToken);
         string? path = solutions.FirstOrDefault()?.Path;
         watcher.Track(string.IsNullOrEmpty(path) ? null : path);
         _ = events.Value;
@@ -39,7 +39,7 @@ internal sealed class SolutionReader(VisualStudioExtensibility extensibility, So
                 .With(project => project.ProjectReferences.With(reference => reference.ReferencedProjectPath))
                 .With(project => project.ActiveConfigurations
                     .With(configuration => configuration.PackageReferences.With(package => package.Name))),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         List<string> references = [];
         foreach (IProjectSnapshot project in projects)

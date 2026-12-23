@@ -28,11 +28,11 @@ internal sealed class ExclusiveCommand(IShell shell)
 
         try
         {
-            await action(cancellationToken).ConfigureAwait(false);
+            await action(cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            await shell.ReportAsync(exception, cancellationToken).ConfigureAwait(false);
+            await shell.ReportAsync(exception, cancellationToken);
         }
         finally
         {
