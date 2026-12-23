@@ -43,6 +43,6 @@ internal static class PackageAssemblies
         return from file in package.Value.GetProperty("compile").EnumerateObject()
                where ProjectPaths.HasExtension(file.Name, ".dll")
                from folder in folders
-               select Path.Combine(folder, path, file.Name);
+               select Path.GetFullPath(Path.Combine(folder, path, file.Name));
     }
 }

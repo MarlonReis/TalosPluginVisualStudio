@@ -22,6 +22,8 @@ public sealed class RunProcessTests : IDisposable
 {
     private static readonly IReadOnlyDictionary<string, string> NoVariables = ImmutableDictionary<string, string>.Empty;
 
+    private static readonly string Sleeper = OperatingSystem.IsWindows() ? Path.Combine(Environment.SystemDirectory, "ping.exe") : "/bin/sleep";
+
     private readonly TestFolder folder = new();
     private readonly ConcurrentQueue<string> lines = new();
 
@@ -43,15 +45,18 @@ public sealed class RunProcessTests : IDisposable
     }
 
     [TestMethod]
-    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
     public async Task EndClosesOnlyTheTreeOfTheRun()
     {
-        using Process stranger = Process.Start("/bin/sleep", "60");
+        using Process stranger = Process.Start(Sleeper, SleepOf(60));
         try
         {
-            using IRunProcess process = Start("trap '' INT; sleep 61 & echo child $!; wait");
-            int child = int.Parse((await LineAsync("child ")).Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture);
-            Assert.AreEqual("sleep", process.FindChild(child)!.Name);
+            using IRunProcess process = OperatingSystem.IsWindows()
+                ? new RunProcessStarter(ProcessTable.Current).Start(new ToolCommand("cmd.exe", ["/c", "ping -n 61 127.0.0.1"], folder.Root), NoVariables, lines.Enqueue)!
+                : Start("trap '' INT; sleep 61 & echo child $!; wait");
+            int child = OperatingSystem.IsWindows()
+                ? await ChildAsync(process, stranger.Id)
+                : int.Parse((await LineAsync("child ")).Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture);
+            Assert.AreEqual(Path.GetFileNameWithoutExtension(Sleeper), process.FindChild(child)!.Name, ignoreCase: true);
             Assert.IsNull(process.FindChild(stranger.Id));
             Assert.IsNull(process.FindChild(Environment.ProcessId));
 
@@ -69,15 +74,14 @@ public sealed class RunProcessTests : IDisposable
     }
 
     [TestMethod]
-    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
     public async Task ProcessesThatStayAreReported()
     {
         StubbornTable table = new();
-        using IRunProcess process = new RunProcessStarter(table).Start(new ToolCommand("/bin/sleep", ["0.2"], folder.Root), NoVariables, lines.Enqueue)!;
+        using IRunProcess process = new RunProcessStarter(table).Start(new ToolCommand(Sleeper, SleepOf(1), folder.Root), NoVariables, lines.Enqueue)!;
 
         CollectionAssert.AreEqual(new[] { "root", "late" }, process.End().Select(item => item.Name).ToArray());
-        using IRunProcess hidden = new RunProcessStarter(new EmptyTable()).Start(new ToolCommand("/bin/sleep", ["0"], folder.Root), NoVariables, lines.Enqueue)!;
-        Assert.AreEqual("sleep", hidden.End().Single().Name);
+        using IRunProcess hidden = new RunProcessStarter(new EmptyTable()).Start(new ToolCommand(Sleeper, SleepOf(0), folder.Root), NoVariables, lines.Enqueue)!;
+        Assert.AreEqual(Path.GetFileNameWithoutExtension(Sleeper), hidden.End().Single().Name);
         Assert.AreEqual(0, await hidden.Exit.WaitAsync(TestContext.CancellationToken));
         Assert.AreEqual(0, await process.Exit.WaitAsync(TestContext.CancellationToken));
     }
@@ -98,16 +102,17 @@ public sealed class RunProcessTests : IDisposable
     }
 
     [TestMethod]
-    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
     public void AProcessOfAnotherUserStays()
     {
-        if (Environment.IsPrivilegedProcess)
+        if (Environment.IsPrivilegedProcess && !OperatingSystem.IsWindows())
         {
             Assert.Inconclusive("This user can end every process.");
         }
 
         // The first process of the system belongs to its administrator. macOS does not even show when it started.
-        Assert.IsFalse(ProcessTable.Current.End(ProcessTable.Current.Find(1) ?? new ProcessIdentity(1, default, "first")));
+        // Windows protects its own one, with the ID 4, from everybody.
+        int first = OperatingSystem.IsWindows() ? 4 : 1;
+        Assert.IsFalse(ProcessTable.Current.End(ProcessTable.Current.Find(first) ?? new ProcessIdentity(first, default, "first")));
     }
 
     /// <summary>Creates, compiles and runs a real test project with the real commands.</summary>
@@ -210,6 +215,31 @@ public sealed class RunProcessTests : IDisposable
 
     private IRunProcess Start(string script) => new RunProcessStarter(ProcessTable.Current).Start(
         new ToolCommand("/bin/sh", ["-c", script], folder.Root), new Dictionary<string, string> { ["VALUE"] = "given" }, lines.Enqueue)!;
+
+    /// <summary>Windows has no "sleep" program. The first of several pings does not wait.</summary>
+    private static string[] SleepOf(int seconds) => OperatingSystem.IsWindows()
+        ? ["-n", (seconds + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), "127.0.0.1"]
+        : [seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)];
+
+    /// <summary>The "ping" that the run started, and not the one with another ID that the test started.</summary>
+    private async Task<int> ChildAsync(IRunProcess process, int stranger)
+    {
+        while (true)
+        {
+            foreach (Process item in Process.GetProcessesByName("ping"))
+            {
+                using (item)
+                {
+                    if (item.Id != stranger && process.FindChild(item.Id) is not null)
+                    {
+                        return item.Id;
+                    }
+                }
+            }
+
+            await Task.Delay(50, TestContext.CancellationToken);
+        }
+    }
 
     private async Task<string> LineAsync(string start)
     {

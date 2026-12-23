@@ -296,7 +296,7 @@ public sealed class StepGeneratorTests
     [TestMethod]
     public async Task FirstDefinitionCreatesAFile()
     {
-        string feature = project.Write("Audit log & <x>.feature", Audit);
+        string feature = project.Write("Audit log & (x).feature", Audit);
         project.Write("World.cs", "namespace My.App;\npublic class World { }");
         project.Write("Old.cs", "namespace Zed { class Old { } }");
 
@@ -318,7 +318,7 @@ public sealed class StepGeneratorTests
             {
             }
 
-            /// <summary>The step definitions of Audit log &amp; &lt;x>.feature.</summary>
+            /// <summary>The step definitions of Audit log &amp; (x).feature.</summary>
             public static class Audit_log____x_Steps
             {
                 public static Bindings<Audit_log____x_Context> Create() => new Bindings<Audit_log____x_Context>()

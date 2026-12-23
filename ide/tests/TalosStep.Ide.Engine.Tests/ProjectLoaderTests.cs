@@ -236,8 +236,7 @@ public sealed class ProjectLoaderTests
     [TestMethod]
     public async Task OutputThatIsNotJsonIsAFailedEvaluation()
     {
-        // "msbuild" is not a command of this program, so it prints something else or fails.
-        string program = OperatingSystem.IsWindows() ? "where.exe" : "/bin/echo";
+        string program = OperatingSystem.IsWindows() ? folder.Write("echo.cmd", "@echo text") : "/bin/echo";
 
         Assert.IsNull(await Evaluator(program).EvaluateAsync(folder.Write("P.csproj", ""), null, TestContext.CancellationToken));
     }

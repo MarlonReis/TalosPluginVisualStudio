@@ -61,7 +61,9 @@ public sealed class PerformanceTests
         TestContext.WriteLine(string.Create(
             CultureInfo.InvariantCulture,
             $"PERFORMANCE trusted={isTrusted} first={first.TotalMilliseconds:F0} ms, feature change={feature1.TotalMilliseconds:F0} ms, change in a method={code1.TotalMilliseconds:F0} ms, change of a constant={constant.TotalMilliseconds:F0} ms"));
-        Assert.IsLessThan(TimeSpan.FromSeconds(5), first);
+        // The goal is 5 seconds on the computer of a developer. The shared machines of GitHub are slower, so they only stop what is far from it.
+        bool isShared = Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true";
+        Assert.IsLessThan(TimeSpan.FromSeconds(isShared ? 15 : 5), first);
         Assert.IsLessThan(TimeSpan.FromMilliseconds(200), feature1);
         Assert.IsLessThan(TimeSpan.FromMilliseconds(200), code1);
     }

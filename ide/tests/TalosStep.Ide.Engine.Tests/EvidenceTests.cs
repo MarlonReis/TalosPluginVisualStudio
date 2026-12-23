@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -359,6 +361,21 @@ public sealed class EvidenceTests : IDisposable
         {
             using FileStream open = new(Path.Combine(path, "steps.jsonl"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             Assert.AreEqual(1, cleaner.Delete(folder.Root, [path]).Kept);
+
+            DirectoryInfo closed = Directory.CreateDirectory(folder.PathOf("closed"));
+            FileSystemAccessRule rule = new(WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory, AccessControlType.Deny);
+            DirectorySecurity security = closed.GetAccessControl();
+            security.AddAccessRule(rule);
+            closed.SetAccessControl(security);
+            try
+            {
+                Assert.HasCount(1, cleaner.List(folder.Root));
+            }
+            finally
+            {
+                security.RemoveAccessRule(rule);
+                closed.SetAccessControl(security);
+            }
         }
         else
         {

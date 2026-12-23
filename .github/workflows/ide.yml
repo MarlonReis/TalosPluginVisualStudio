@@ -22,7 +22,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
   # The commit of the framework that the extension is built with. Change it in the three workflows together.
-  FRAMEWORK_REF: da46ee06873ae52a9f3c0d8a94baf72ed1e32e11
+  FRAMEWORK_REF: e429e2a8953b53813c4a8b00020ce4ab15c7cda6
 
 jobs:
   portable:
@@ -160,6 +160,11 @@ jobs:
         shell: pwsh
         working-directory: ide
         run: |
+          # The owner did not choose a license yet. The package is still checked, with a text that says so. The release workflow refuses it.
+          if (-not (Get-ChildItem .. -Filter 'LICENSE*' -File)) {
+            Set-Content ../LICENSE.txt 'No license was chosen yet. All rights reserved. This package is only for tests.'
+            Write-Output '::warning title=License::There is no LICENSE file. The package of this run is only for tests.'
+          }
           dotnet build TalosStep.VisualStudio.slnx -c Release -t:Rebuild -p:ContinuousIntegrationBuild=true -p:RestoreLockedMode=true | Tee-Object build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $program = Get-ChildItem tests/TalosStep.VisualStudio.Tests/bin/Release -Recurse -Filter TalosStep.VisualStudio.Tests.dll | Select-Object -First 1

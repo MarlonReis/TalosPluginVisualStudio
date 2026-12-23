@@ -11,9 +11,10 @@
     <InspectorProject>$(MSBuildProjectDirectory)/../TalosStep.Ide.Inspector/TalosStep.Ide.Inspector.csproj</InspectorProject>
     <HelperPublishFolder>$(MSBuildProjectDirectory)/obj/helpers/$(Configuration)/</HelperPublishFolder>
     <TalosStepIcon>$(TalosStepRoot)docs/assets/icon.png</TalosStepIcon>
-    <TalosStepLicense Condition="'$(TalosStepLicense)' == '' and Exists('$(TalosStepRoot)LICENSE.txt')">$(TalosStepRoot)LICENSE.txt</TalosStepLicense>
-    <TalosStepLicense Condition="'$(TalosStepLicense)' == '' and Exists('$(TalosStepRoot)LICENSE.md')">$(TalosStepRoot)LICENSE.md</TalosStepLicense>
-    <TalosStepLicense Condition="'$(TalosStepLicense)' == ''">$(TalosStepRoot)LICENSE</TalosStepLicense>
+    <TalosStepLicense Condition="'$(TalosStepLicense)' == '' and Exists('$(IdeRoot)../LICENSE.txt')">$(IdeRoot)../LICENSE.txt</TalosStepLicense>
+    <TalosStepLicense Condition="'$(TalosStepLicense)' == ''">$(IdeRoot)../LICENSE</TalosStepLicense>
+    <!-- The SDK adds this package only where the targeting pack is missing. The lock file must be the same on every system. -->
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
   </PropertyGroup>
 
   <ItemGroup>
@@ -41,6 +42,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <!-- The icons in the margin are WPF elements. -->
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Xaml" />
@@ -59,7 +61,7 @@
 
   <Target Name="CheckVsixAssets" BeforeTargets="GetVsixSourceItems" Condition="'$(CreateVsixContainer)' == 'true'">
     <Error Condition="!Exists('$(TalosStepIcon)') or !Exists('$(TalosStepLicense)')"
-           Text="The VSIX needs docs/assets/icon.png and the license from the TalosStep repository. Pass -p:TalosStepRoot=&lt;repository folder&gt;." />
+           Text="The VSIX needs docs/assets/icon.png from the framework and a LICENSE file in the root of this repository." />
   </Target>
 
   <!-- The helper processes are framework-dependent, so the VSIX carries the published output of each one in its own folder. -->

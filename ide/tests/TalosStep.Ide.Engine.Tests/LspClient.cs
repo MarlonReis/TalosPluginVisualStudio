@@ -226,7 +226,7 @@ internal sealed class LspClient : IAsyncDisposable
 
     public void CloseInput() => output.Dispose();
 
-    public static string UriOf(string path) => new Uri(path).AbsoluteUri;
+    public static string UriOf(string path) => new Uri(Path.GetFullPath(path)).AbsoluteUri;
 
     public async ValueTask DisposeAsync()
     {

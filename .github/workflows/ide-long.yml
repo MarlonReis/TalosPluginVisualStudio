@@ -13,13 +13,13 @@ permissions: {}
 
 concurrency:
   group: ide-long-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
   # The commit of the framework that the extension is built with. Change it in the three workflows together.
-  FRAMEWORK_REF: da46ee06873ae52a9f3c0d8a94baf72ed1e32e11
+  FRAMEWORK_REF: e429e2a8953b53813c4a8b00020ce4ab15c7cda6
 
 jobs:
   mutation:

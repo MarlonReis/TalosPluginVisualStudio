@@ -20,7 +20,7 @@ concurrency:
 
 env:
   # The commit of the framework that the extension is built with. Change it in the three workflows together.
-  FRAMEWORK_REF: da46ee06873ae52a9f3c0d8a94baf72ed1e32e11
+  FRAMEWORK_REF: e429e2a8953b53813c4a8b00020ce4ab15c7cda6
 
 jobs:
   verify:
@@ -60,6 +60,14 @@ jobs:
         run: |
           echo '::error::Publish from the main branch.'
           exit 1
+
+      - name: Publish only with a license
+        if: inputs.mode == 'publish'
+        run: |
+          if ! ls LICENSE* > /dev/null 2>&1; then
+            echo '::error::There is no LICENSE file.'
+            exit 1
+          fi
 
       # The rehearsal lists the same reasons and ends well. The publishing mode stops here.
       - name: Read the checks
