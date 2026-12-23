@@ -1,0 +1,203 @@
+name: Visual Studio extension
+
+# Tests the extension of ide/. The portable modules run on three systems. Windows also builds the package and compares it with ide/vsix.json.
+# It never publishes: that is the manual workflow ide-release.yml.
+on:
+  push:
+    branches: [main]
+    paths: ['ide/**', '.github/**']
+  pull_request:
+    branches: [main]
+    paths: ['ide/**', '.github/**']
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: ide-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  # The commit of the framework that the extension is built with. Change it in the three workflows together.
+  FRAMEWORK_REF: da46ee06873ae52a9f3c0d8a94baf72ed1e32e11
+
+jobs:
+  portable:
+    name: Portable modules on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MarlonReis/Talos
+          ref: ${{ env.FRAMEWORK_REF }}
+          path: framework
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ide/global.json
+
+      - name: Build
+        shell: pwsh
+        working-directory: ide
+        run: |
+          dotnet build tests/TalosStep.Ide.Engine.Tests -c Release -p:RestoreLockedMode=true | Tee-Object build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build ../framework/tools/TalosStep.Quality -c Release
+          exit $LASTEXITCODE
+
+      - name: Run the tests and measure coverage
+        shell: pwsh
+        working-directory: ide
+        run: |
+          $run = New-Item -ItemType Directory -Force TestResults/run
+          New-Item -ItemType File -Force "$run/run.started" | Out-Null
+          dotnet tests/TalosStep.Ide.Engine.Tests/bin/Release/net10.0/TalosStep.Ide.Engine.Tests.dll --results-directory "$run" --report-trx --coverage --coverage-output-format cobertura --coverage-output "$run/engine.cobertura.xml"
+          exit $LASTEXITCODE
+
+      # Protocol, Engine and Host need every line and branch. The other modules are listed as Pending here, because Windows measures them.
+      - name: Check the coverage
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        working-directory: ide
+        run: |
+          dotnet ../framework/tools/TalosStep.Quality/bin/Release/net10.0/TalosStep.Quality.dll modules TestResults/run --root . --manifest production.json
+          exit $LASTEXITCODE
+
+      - name: Show the results
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          if [ -f ide/build.log ]; then $(command -v python3 || command -v python) .github/scripts/annotate.py build ide/build.log; fi
+          $(command -v python3 || command -v python) .github/scripts/annotate.py tests ide/TestResults/run
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ide-portable-${{ matrix.os }}
+          path: ide/TestResults/run/
+          if-no-files-found: warn
+          retention-days: 30
+
+  package:
+    name: Extension package
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MarlonReis/Talos
+          ref: ${{ env.FRAMEWORK_REF }}
+          path: framework
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ide/global.json
+
+      - name: Build
+        shell: pwsh
+        working-directory: ide
+        run: |
+          dotnet build TalosStep.VisualStudio.slnx -c Release -p:RestoreLockedMode=true -p:CreateVsixContainer=false | Tee-Object build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build ../framework/tools/TalosStep.Quality -c Release
+          exit $LASTEXITCODE
+
+      # The package comes later, so a problem in it does not hide the tests. Every suite runs, also after another one failed. The inspector needs the desktop of the runner.
+      - name: Run the tests of the Visual Studio layer and of the inspector
+        shell: pwsh
+        working-directory: ide
+        run: |
+          $run = New-Item -ItemType Directory -Force TestResults/run
+          New-Item -ItemType File -Force "$run/run.started" | Out-Null
+          $failed = $false
+          foreach ($name in 'TalosStep.VisualStudio.Tests', 'TalosStep.Ide.Inspector.Tests', 'TalosStep.Ide.Engine.Tests') {
+            $program = Get-ChildItem "tests/$name/bin/Release" -Recurse -Filter "$name.dll" | Where-Object { $_.FullName -notmatch '\\ref\\' } | Select-Object -First 1
+            dotnet $program.FullName --results-directory "$run" --report-trx --report-trx-filename "$name.trx" --filter "FullyQualifiedName!~VsixHasTheExpectedContent" --coverage --coverage-output-format cobertura --coverage-output "$run/$name.cobertura.xml"
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Publish the coverage of every module
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        working-directory: ide
+        run: |
+          dotnet ../framework/tools/TalosStep.Quality/bin/Release/net10.0/TalosStep.Quality.dll modules TestResults/run --root . --manifest production.json
+          exit $LASTEXITCODE
+
+      # Another build, because the paths of this machine must not be inside the package, and coverage needs them.
+      - name: Build the package
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        working-directory: ide
+        run: |
+          dotnet build TalosStep.VisualStudio.slnx -c Release -t:Rebuild -p:ContinuousIntegrationBuild=true -p:RestoreLockedMode=true | Tee-Object build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $program = Get-ChildItem tests/TalosStep.VisualStudio.Tests/bin/Release -Recurse -Filter TalosStep.VisualStudio.Tests.dll | Select-Object -First 1
+          dotnet $program.FullName --results-directory TestResults/run --report-trx --report-trx-filename package.trx --filter "FullyQualifiedName~PackageTests"
+          exit $LASTEXITCODE
+
+      - name: Check the package
+        id: check
+        shell: pwsh
+        working-directory: ide
+        run: |
+          $package = Get-ChildItem src/TalosStep.VisualStudio.InProc/bin/Release -Recurse -Filter *.vsix | Select-Object -First 1
+          if (-not $package) { Write-Output '::error::There is no package.'; exit 1 }
+          New-Item -ItemType Directory -Force TestResults/package | Out-Null
+          Copy-Item $package.FullName TestResults/package/TalosStep.VisualStudio.vsix
+          dotnet ../framework/tools/TalosStep.Quality/bin/Release/net10.0/TalosStep.Quality.dll vsix TestResults/package/TalosStep.VisualStudio.vsix --root .
+          exit $LASTEXITCODE
+
+      - name: Upload the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vsix
+          path: ide/TestResults/package/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Show the results
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          if [ -f ide/build.log ]; then $(command -v python3 || command -v python) .github/scripts/annotate.py build ide/build.log; fi
+          $(command -v python3 || command -v python) .github/scripts/annotate.py tests ide/TestResults/run
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ide-windows
+          path: ide/TestResults/run/
+          if-no-files-found: warn
+          retention-days: 30

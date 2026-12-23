@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TalosStep settings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "application": {
+      "description": "The absolute path of the .exe file to test.",
+      "type": "string"
+    },
+    "mainWindow": {
+      "description": "The exact title of the main window.",
+      "type": "string"
+    },
+    "readyControl": {
+      "description": "The control that shows that the application is ready. #id is an automation ID. Any other text is the exact accessible name.",
+      "type": "string"
+    },
+    "openTimeoutMs": {
+      "description": "The time to find the main window, in milliseconds.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86400000,
+      "default": 30000
+    },
+    "stepTimeoutMs": {
+      "description": "The time of one step with its retries, in milliseconds.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86400000,
+      "default": 10000
+    },
+    "attemptTimeoutMs": {
+      "description": "The time of the whole attempt, in milliseconds.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86400000,
+      "default": 120000
+    },
+    "pollMs": {
+      "description": "The pause between two queries, in milliseconds.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 150
+    },
+    "screenshotOnFailure": {
+      "description": "Keeps a picture of a failed attempt.",
+      "type": "boolean",
+      "default": false
+    },
+    "video": {
+      "description": "When a video is kept.",
+      "enum": [
+        "Off",
+        "OnFailure",
+        "Always"
+      ],
+      "default": "Off"
+    },
+    "evidenceRequired": {
+      "description": "Missing evidence fails an attempt that would pass.",
+      "type": "boolean",
+      "default": true
+    },
+    "evidenceDirectory": {
+      "description": "The absolute root folder of the evidence. The default is artifacts/evidence in the working directory.",
+      "type": "string"
+    },
+    "framesPerSecond": {
+      "description": "The frames recorded in each second.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "default": 4
+    },
+    "queueCapacity": {
+      "description": "The frames that can wait to be written.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64,
+      "default": 8
+    },
+    "finalizationTimeoutMs": {
+      "description": "The time to finish the video or the last picture, in milliseconds.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86400000,
+      "default": 30000
+    }
+  }
+}

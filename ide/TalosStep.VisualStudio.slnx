@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TalosStep.Ide.Protocol/TalosStep.Ide.Protocol.csproj" />
+    <Project Path="src/TalosStep.Ide.Engine/TalosStep.Ide.Engine.csproj" />
+    <Project Path="src/TalosStep.Ide.Host/TalosStep.Ide.Host.csproj" />
+    <Project Path="src/TalosStep.Ide.Inspector/TalosStep.Ide.Inspector.csproj" />
+    <Project Path="src/TalosStep.VisualStudio/TalosStep.VisualStudio.csproj" />
+    <Project Path="src/TalosStep.VisualStudio.InProc/TalosStep.VisualStudio.InProc.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TalosStep.Ide.Engine.Tests/TalosStep.Ide.Engine.Tests.csproj" />
+    <Project Path="tests/TalosStep.Ide.Inspector.Tests/TalosStep.Ide.Inspector.Tests.csproj" />
+    <Project Path="tests/TalosStep.VisualStudio.Tests/TalosStep.VisualStudio.Tests.csproj" />
+  </Folder>
+</Solution>

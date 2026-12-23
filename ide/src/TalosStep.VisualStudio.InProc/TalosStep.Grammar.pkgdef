@@ -1,0 +1,5 @@
+[$RootKey$\TextMate\Repositories]
+"TalosStep"="$PackageFolder$\Grammars"
+
+[$RootKey$\TextMate\LanguageConfiguration\GrammarMapping]
+"source.talosstep.gherkin"="$PackageFolder$\gherkin-language-configuration.json"

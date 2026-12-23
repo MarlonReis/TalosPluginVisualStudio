@@ -1,0 +1,33 @@
+<Project>
+  <!-- Inherit the TalosStep repository settings when ide/ lives inside that repository. -->
+  <PropertyGroup>
+    <TalosStepParentProps>$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))</TalosStepParentProps>
+  </PropertyGroup>
+  <Import Project="$(TalosStepParentProps)" Condition="'$(TalosStepParentProps)' != ''" />
+
+  <PropertyGroup>
+    <!-- Root of the TalosStep repository: provides src/TalosStep.Core, src/TalosStep.Gherkin, the icon and the license. -->
+    <TalosStepRoot Condition="'$(TalosStepRoot)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</TalosStepRoot>
+    <!-- The framework sources may also be in a folder next to this one. -->
+    <TalosStepRoot Condition="!Exists('$(TalosStepRoot)/src/TalosStep.Core') And Exists('$(MSBuildThisFileDirectory)../framework/src/TalosStep.Core')">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '../framework'))</TalosStepRoot>
+    <TalosStepRoot>$([MSBuild]::EnsureTrailingSlash('$(TalosStepRoot)'))</TalosStepRoot>
+    <IdeRoot>$(MSBuildThisFileDirectory)</IdeRoot>
+
+    <Version>0.1.0</Version>
+    <Company>TalosStep</Company>
+    <Product>TalosStep</Product>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <LangVersion>14</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NeutralLanguage>en</NeutralLanguage>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- TalosStep.Core and TalosStep.Gherkin are not in this solution, so they must follow its configuration. -->
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
+    <!-- Lets the Windows-only projects compile on macOS and Linux. Packing the VSIX still needs Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+</Project>

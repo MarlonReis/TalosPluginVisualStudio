@@ -1,0 +1,11 @@
+<Project>
+  <!-- The mutation tool of the repository compiles the portable modules from these two lists and from the generated files. -->
+  <PropertyGroup>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>$(IntermediateOutputPath)generated</CompilerGeneratedFilesOutputPath>
+  </PropertyGroup>
+  <Target Name="TalosInputs" BeforeTargets="CoreCompile" Condition="$(MSBuildProjectName.StartsWith('TalosStep.Ide.'))">
+    <WriteLinesToFile File="$(IntermediateOutputPath)talos.references" Lines="@(ReferencePathWithRefAssemblies->'%(FullPath)')" Overwrite="true" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)talos.sources" Lines="@(Compile->'%(FullPath)')" Overwrite="true" />
+  </Target>
+</Project>

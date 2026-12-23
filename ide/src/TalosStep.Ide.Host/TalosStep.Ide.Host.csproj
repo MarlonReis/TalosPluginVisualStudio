@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Started with "dotnet TalosStep.Ide.Host.dll", so one output serves amd64 and arm64. -->
+    <UseAppHost>false</UseAppHost>
+    <!-- The generated code of LibraryImport needs it. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SelfContained>false</SelfContained>
+    <TemplateProject>$(TalosStepRoot)src/TalosStep.Templates/TalosStep.Templates.csproj</TemplateProject>
+    <TemplateFolder>$(MSBuildProjectDirectory)/obj/templates/$(Configuration)/</TemplateFolder>
+    <SatelliteResourceLanguages>en;pt-BR</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="StreamJsonRpc" Version="[2.26.154]" />
+    <ProjectReference Include="../TalosStep.Ide.Engine/TalosStep.Ide.Engine.csproj" />
+    <InternalsVisibleTo Include="TalosStep.Ide.Engine.Tests" />
+    <InternalsVisibleTo Include="TalosStep.Ide.Inspector" />
+    <InternalsVisibleTo Include="TalosStep.Ide.Inspector.Tests" />
+  </ItemGroup>
+
+  <!-- The new project dialog uses this package, so it works without a package source. -->
+  <Target Name="PackTemplate" BeforeTargets="AssignTargetPaths">
+    <MSBuild Projects="$(TemplateProject)" Targets="Restore" Properties="Configuration=$(Configuration);RestoreForTemplate=true" RemoveProperties="NoBuild;PublishDir;TargetFramework" />
+    <MSBuild Projects="$(TemplateProject)" Targets="Build;Pack" Properties="Configuration=$(Configuration);PackageOutputPath=$(TemplateFolder);OutputFileNamesWithoutVersion=true" RemoveProperties="NoBuild;PublishDir;TargetFramework" />
+    <ItemGroup>
+      <Content Include="$(TemplateFolder)TalosStep.Templates.nupkg" Link="Templates/TalosStep.Templates.nupkg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

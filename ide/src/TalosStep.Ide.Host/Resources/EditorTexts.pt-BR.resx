@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="GenerateSentence" xml:space="preserve"><value>Gerar definição do passo em {0}</value></data>
+  <data name="GeneratePattern" xml:space="preserve"><value>Gerar definição do passo que lê os valores, em {0}</value></data>
+  <data name="GenerateSentenceInNewFile" xml:space="preserve"><value>Gerar definição do passo no novo arquivo {0}</value></data>
+  <data name="GeneratePatternInNewFile" xml:space="preserve"><value>Gerar definição do passo que lê os valores, no novo arquivo {0}</value></data>
+  <data name="GenerateAll" xml:space="preserve"><value>Gerar todos os passos ausentes ({0}) em {1}</value></data>
+  <data name="UseNextId" xml:space="preserve"><value>Usar o próximo ID de caso livre: {0}</value></data>
+  <data name="FileChanged" xml:space="preserve"><value>Um arquivo mudou desde a análise, por isso nada foi editado. Tente novamente.</value></data>
+  <data name="NotApplied" xml:space="preserve"><value>O editor não aplicou a alteração.</value></data>
+  <data name="ConfirmRename" xml:space="preserve"><value>A nova frase altera estes arquivos:
+{0}</value></data>
+  <data name="Rename" xml:space="preserve"><value>Renomear</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="RefusalNotFound" xml:space="preserve"><value>Nenhuma definição de passo foi encontrada aqui, ou ela mudou desde a análise.</value></data>
+  <data name="RefusalPattern" xml:space="preserve"><value>Este passo usa uma expressão regular, que pode aceitar outras frases. Altere o padrão no arquivo C#.</value></data>
+  <data name="RefusalNotLiteral" xml:space="preserve"><value>A frase não é um texto literal na chamada, por isso pode ter outros usos. Altere-a no arquivo C#.</value></data>
+  <data name="RefusalUncertainAssociation" xml:space="preserve"><value>Não é certo qual definição executa em todos os passos, por isso a frase não foi renomeada.</value></data>
+  <data name="RefusalAmbiguous" xml:space="preserve"><value>Mais de uma definição aceita um passo que usa esta frase. Corrija isso primeiro.</value></data>
+  <data name="RefusalPlaceholder" xml:space="preserve"><value>Um esquema de cenário monta esta frase com um marcador, por isso ela não pode ser renomeada automaticamente.</value></data>
+  <data name="RefusalInvalidFeature" xml:space="preserve"><value>Uma feature deste projeto tem erros, por isso alguns usos podem estar ocultos. Corrija-os primeiro.</value></data>
+  <data name="RefusalInvalidText" xml:space="preserve"><value>A nova frase deve ter uma linha, sem espaços nas pontas e sem marcadores.</value></data>
+  <data name="RefusalAlreadyDefined" xml:space="preserve"><value>Outra definição já aceita a nova frase.</value></data>
+</root>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.VisualStudio.Sdk.Build/18.11.1098">
+  <PropertyGroup>
+    <TargetFrameworks>vs17_14</TargetFrameworks>
+    <ExtensionType>VisualStudio.Extensibility</ExtensionType>
+    <!-- Installed as a part of TalosStep.VisualStudio.InProc, in its own folder to avoid dependency conflicts. -->
+    <CreateVsixContainer>false</CreateVsixContainer>
+    <AssemblyVSIXSubPath>OutOfProc</AssemblyVSIXSubPath>
+    <SatelliteResourceLanguages>en;pt-BR</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../TalosStep.Ide.Protocol/TalosStep.Ide.Protocol.csproj" />
+    <Compile Include="../TalosStep.VisualStudio.InProc/IVisualStudioInfoService.cs" Link="Shell/IVisualStudioInfoService.cs" />
+    <Compile Include="../TalosStep.VisualStudio.InProc/IRunBridge.cs" Link="Shell/IRunBridge.cs" />
+    <Compile Include="../TalosStep.VisualStudio.InProc/IPictureBridge.cs" Link="Shell/IPictureBridge.cs" />
+    <!-- Remote UI reads it by the full name of its class. -->
+    <Page Remove="Shell/*.xaml" />
+    <EmbeddedResource Include="Shell/*.xaml" LogicalName="TalosStep.VisualStudio.Shell.%(Filename).xaml" />
+    <InternalsVisibleTo Include="TalosStep.VisualStudio.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.VisualStudio.Sdk.Build/18.11.1098">
+  <PropertyGroup>
+    <TargetFrameworks>vs17_14</TargetFrameworks>
+    <ExtensionType>VSSDK+VisualStudio.Extensibility</ExtensionType>
+    <GeneratePkgDefFile>false</GeneratePkgDefFile>
+    <SatelliteResourceLanguages>en;pt-BR</SatelliteResourceLanguages>
+    <!-- VsixUtil.exe runs only on Windows. Other systems compile everything and skip the package. -->
+    <CreateVsixContainer Condition="!$([MSBuild]::IsOSPlatform('Windows'))">false</CreateVsixContainer>
+    <OutOfProcFolder>$(MSBuildProjectDirectory)/../TalosStep.VisualStudio/</OutOfProcFolder>
+    <HostProject>$(MSBuildProjectDirectory)/../TalosStep.Ide.Host/TalosStep.Ide.Host.csproj</HostProject>
+    <InspectorProject>$(MSBuildProjectDirectory)/../TalosStep.Ide.Inspector/TalosStep.Ide.Inspector.csproj</InspectorProject>
+    <HelperPublishFolder>$(MSBuildProjectDirectory)/obj/helpers/$(Configuration)/</HelperPublishFolder>
+    <TalosStepIcon>$(TalosStepRoot)docs/assets/icon.png</TalosStepIcon>
+    <TalosStepLicense Condition="'$(TalosStepLicense)' == '' and Exists('$(TalosStepRoot)LICENSE.txt')">$(TalosStepRoot)LICENSE.txt</TalosStepLicense>
+    <TalosStepLicense Condition="'$(TalosStepLicense)' == '' and Exists('$(TalosStepRoot)LICENSE.md')">$(TalosStepRoot)LICENSE.md</TalosStepLicense>
+    <TalosStepLicense Condition="'$(TalosStepLicense)' == ''">$(TalosStepRoot)LICENSE</TalosStepLicense>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../TalosStep.VisualStudio/TalosStep.VisualStudio.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <IncludeInVSIX>true</IncludeInVSIX>
+      <IncludeOutputGroupsInVSIX>ExtensionFilesOutputGroup</IncludeOutputGroupsInVSIX>
+    </ProjectReference>
+    <ProjectReference Include="$(HostProject)">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <UndefineProperties>TargetFramework</UndefineProperties>
+      <IncludeInVSIX>false</IncludeInVSIX>
+    </ProjectReference>
+    <ProjectReference Include="$(InspectorProject)">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <UndefineProperties>TargetFramework</UndefineProperties>
+      <IncludeInVSIX>false</IncludeInVSIX>
+    </ProjectReference>
+    <DependentExtensionJson Include="$(OutOfProcFolder)bin/$(Configuration)/vs17_14/.vsextension/extension.json" />
+    <!-- The compiler merges that file into the one of the VSIX, so a change of it must start the compiler. -->
+    <CustomAdditionalCompileInputs Include="@(DependentExtensionJson)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The icons in the margin are WPF elements. -->
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System.Xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Colors and typing rules. Visual Studio reads them by itself, so they work without the helper process. -->
+    <Content Include="gherkin-language-configuration.json" />
+    <Content Include="TalosStep.Grammar.pkgdef" />
+    <Content Include="Grammars/gherkin.tmLanguage" />
+    <!-- Generated from the rules of the framework. A test compares both. -->
+    <Content Include="Schemas/talosstep.schema.json" />
+    <Content Include="$(TalosStepIcon)" Link="icon.png" Condition="Exists('$(TalosStepIcon)')" />
+    <Content Include="$(TalosStepLicense)" Link="LICENSE.txt" Condition="Exists('$(TalosStepLicense)')" />
+  </ItemGroup>
+
+  <Target Name="CheckVsixAssets" BeforeTargets="GetVsixSourceItems" Condition="'$(CreateVsixContainer)' == 'true'">
+    <Error Condition="!Exists('$(TalosStepIcon)') or !Exists('$(TalosStepLicense)')"
+           Text="The VSIX needs docs/assets/icon.png and the license from the TalosStep repository. Pass -p:TalosStepRoot=&lt;repository folder&gt;." />
+  </Target>
+
+  <!-- The helper processes are framework-dependent, so the VSIX carries the published output of each one in its own folder. -->
+  <Target Name="PublishHelpers" AfterTargets="ResolveProjectReferences">
+    <RemoveDir Directories="$(HelperPublishFolder)" />
+    <MSBuild Projects="$(HostProject)" Targets="Publish" Properties="Configuration=$(Configuration);NoBuild=true;PublishDir=$(HelperPublishFolder)Host/" RemoveProperties="TargetFramework" />
+    <MSBuild Projects="$(InspectorProject)" Targets="Publish" Properties="Configuration=$(Configuration);NoBuild=true;PublishDir=$(HelperPublishFolder)Inspector/" RemoveProperties="TargetFramework" />
+  </Target>
+
+  <Target Name="IncludeHelpersInVsix" BeforeTargets="GetVsixSourceItems" DependsOnTargets="PublishHelpers">
+    <ItemGroup>
+      <HelperFile Include="$(HelperPublishFolder)**/*" Exclude="$(HelperPublishFolder)**/*.pdb;$(HelperPublishFolder)**/*.xml" />
+      <VSIXSourceItem Include="@(HelperFile)">
+        <VSIXSubPath>%(RecursiveDir)</VSIXSubPath>
+      </VSIXSourceItem>
+    </ItemGroup>
+  </Target>
+</Project>

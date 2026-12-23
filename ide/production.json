@@ -1,0 +1,11 @@
+{
+  "TalosStep.Ide.Protocol": "production",
+  "TalosStep.Ide.Engine": "production",
+  "TalosStep.Ide.Host": "production",
+  "TalosStep.Ide.Inspector": "measured",
+  "TalosStep.VisualStudio": "measured",
+  "TalosStep.VisualStudio.InProc": "measured",
+  "TalosStep.Ide.Engine.Tests": "test",
+  "TalosStep.Ide.Inspector.Tests": "test",
+  "TalosStep.VisualStudio.Tests": "test"
+}

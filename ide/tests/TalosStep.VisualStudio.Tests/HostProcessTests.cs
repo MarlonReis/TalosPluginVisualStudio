@@ -1,0 +1,209 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using TalosStep.Ide.Protocol;
+using TalosStep.VisualStudio.Hosting;
+using TalosStep.VisualStudio.Navigation;
+
+namespace TalosStep.VisualStudio.Tests;
+
+/// <summary>Tests with the real helper process.</summary>
+[TestClass]
+public sealed class HostProcessTests
+{
+    private readonly FakeLog log = new();
+
+    internal static string HostAssembly { get; } = Metadata("HostAssembly");
+
+    [TestMethod]
+    public async Task ExtensionAndHostExchangeVersions()
+    {
+        await using ProcessHostSession session = await LaunchAsync();
+
+        InitializeResult result = await session.InitializeAsync(Request(ProtocolInfo.Version), CancellationToken.None);
+
+        Assert.AreEqual(ProtocolInfo.Version, result.ProtocolVersion);
+        Assert.AreEqual("0.1.0", result.HostVersion);
+        StringAssert.StartsWith(result.RuntimeVersion, "10.");
+        Assert.IsTrue(session.IsAlive);
+    }
+
+    [TestMethod]
+    public async Task IncompatibleVersionIsReported()
+    {
+        await using ProcessHostSession session = await LaunchAsync();
+
+        HostUnavailableException exception = await Assert.ThrowsExactlyAsync<HostUnavailableException>(
+            () => session.InitializeAsync(Request(ProtocolInfo.Version + ".1"), CancellationToken.None));
+
+        Assert.AreEqual(HostFailure.IncompatibleProtocol, exception.Failure);
+        StringAssert.Contains(exception.Message, "protocol version");
+    }
+
+    [TestMethod]
+    public async Task InvalidFolderIsRejected()
+    {
+        await using ProcessHostSession session = await LaunchAsync();
+        InitializeRequest request = new() { ProtocolVersion = ProtocolInfo.Version, SolutionFolder = "relative" };
+
+        HostUnavailableException exception = await Assert.ThrowsExactlyAsync<HostUnavailableException>(
+            () => session.InitializeAsync(request, CancellationToken.None));
+
+        Assert.AreEqual(HostFailure.Rejected, exception.Failure);
+    }
+
+    [TestMethod]
+    public async Task StopEndsOnlyTheProcessThatTheExtensionStarted()
+    {
+        using Process other = StartIdleHost();
+        await using ProcessHostSession session = await LaunchAsync();
+        using Process started = Process.GetProcessById(session.ProcessId);
+
+        await session.DisposeAsync();
+
+        Assert.IsTrue(started.HasExited);
+        Assert.IsFalse(other.HasExited);
+        other.Kill();
+    }
+
+    [TestMethod]
+    public async Task CrashIsRepairedByTheNextRequest()
+    {
+        ProcessHostSession? session = null;
+        ProcessHostLauncher real = Launcher(HostAssembly);
+        FakeLauncher launcher = new(async (_, token) => session = (ProcessHostSession)await real.LaunchAsync(token));
+        await using HostConnection connection = new(launcher, new RestartBudget(TimeProvider.System), new OpenDocuments(), log);
+        await connection.ConnectAsync(Path.GetTempPath(), CancellationToken.None);
+
+        using (Process host = Process.GetProcessById(session!.ProcessId))
+        {
+            host.Kill();
+            await host.WaitForExitAsync();
+        }
+
+        await connection.ConnectAsync(Path.GetTempPath(), CancellationToken.None);
+
+        Assert.IsTrue(log.Messages.Any(message => message.Contains("ended unexpectedly")));
+        Assert.AreEqual(2, log.Messages.Count(message => message.EndsWith("is running.")));
+    }
+
+    [TestMethod]
+    public async Task CrashBeforeTheAnswerIsReported()
+    {
+        await using ProcessHostSession session = await LaunchAsync();
+        using (Process host = Process.GetProcessById(session.ProcessId))
+        {
+            host.Kill();
+            await host.WaitForExitAsync();
+        }
+
+        await Assert.ThrowsExactlyAsync<HostStartException>(
+            () => session.InitializeAsync(Request(ProtocolInfo.Version), CancellationToken.None));
+        await Assert.ThrowsExactlyAsync<HostStartException>(
+            () => session.InvokeAsync<bool>(ProtocolInfo.ListUsagesMethod, new FileRequest { Path = "/a.cs" }, CancellationToken.None));
+    }
+
+    [TestMethod]
+    public async Task HostEndsWhenItsParentEnds()
+    {
+        using Process parent = StartIdleHost();
+        string pipe = "tt." + Guid.NewGuid().ToString("N");
+        using Process host = StartHost("api", "--pipe", pipe, "--parent-pid", parent.Id.ToString());
+        using System.IO.Pipes.NamedPipeClientStream client = new(
+            ".", pipe, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
+        await client.ConnectAsync(20_000);
+        Assert.IsFalse(host.HasExited);
+
+        parent.Kill();
+        await host.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(20));
+
+        Assert.AreEqual(0, host.ExitCode);
+    }
+
+    [TestMethod]
+    public async Task MissingRuntimeIsReported()
+    {
+        FakeDotnet[] computers = [new(null, null), new("/dotnet", "Microsoft.NETCore.App 8.0.0 [/x]")];
+        foreach (FakeDotnet dotnet in computers)
+        {
+            ProcessHostLauncher launcher = new(new HostProgram(dotnet, HostAssembly, log), TimeSpan.FromSeconds(5));
+
+            HostUnavailableException exception = await Assert.ThrowsExactlyAsync<HostUnavailableException>(
+                () => launcher.LaunchAsync(CancellationToken.None));
+
+            Assert.AreEqual(HostFailure.RuntimeMissing, exception.Failure);
+        }
+    }
+
+    [TestMethod]
+    public async Task MissingFilesAreReported() =>
+        await Assert.ThrowsExactlyAsync<HostStartException>(
+            () => Launcher(HostAssembly + ".missing").LaunchAsync(CancellationToken.None));
+
+    [TestMethod]
+    public async Task ProcessThatEndsAtStartIsReported()
+    {
+        string broken = Path.GetTempFileName();
+        try
+        {
+            HostStartException exception = await Assert.ThrowsExactlyAsync<HostStartException>(
+                () => Launcher(broken).LaunchAsync(CancellationToken.None));
+            StringAssert.Contains(exception.Message, "ended with code");
+        }
+        finally
+        {
+            File.Delete(broken);
+        }
+    }
+
+    [TestMethod]
+    public async Task SlowStartIsReported()
+    {
+        ProcessHostLauncher launcher = new(new HostProgram(DotnetCommand.Installed(), HostAssembly, log), TimeSpan.FromMilliseconds(1));
+
+        HostStartException exception = await Assert.ThrowsExactlyAsync<HostStartException>(
+            () => launcher.LaunchAsync(CancellationToken.None));
+
+        StringAssert.Contains(exception.Message, "in time");
+    }
+
+    [TestMethod]
+    public async Task StartCanBeCanceled()
+    {
+        using CancellationTokenSource source = new();
+        await source.CancelAsync();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => Launcher(HostAssembly).LaunchAsync(source.Token));
+    }
+
+    internal static string Metadata(string key) => typeof(HostProcessTests).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>().Single(item => item.Key == key).Value!;
+
+    private static InitializeRequest Request(string version) =>
+        new() { ProtocolVersion = version, SolutionFolder = Path.GetTempPath() };
+
+    private static Process StartIdleHost() => StartHost("lsp");
+
+    private static Process StartHost(params string[] arguments)
+    {
+        ProcessStartInfo start = new(DotnetCommand.Installed().Path!) { RedirectStandardInput = true };
+        start.ArgumentList.Add(HostAssembly);
+        foreach (string argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        return Process.Start(start)!;
+    }
+
+    private ProcessHostLauncher Launcher(string assembly) =>
+        new(new HostProgram(DotnetCommand.Installed(), assembly, log), TimeSpan.FromSeconds(20));
+
+    private async Task<ProcessHostSession> LaunchAsync() =>
+        (ProcessHostSession)await Launcher(HostAssembly).LaunchAsync(CancellationToken.None);
+}

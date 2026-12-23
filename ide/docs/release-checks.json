@@ -1,0 +1,146 @@
+[
+  {
+    "id": "installation-2022",
+    "title": "Installation, manual steps of docs/manual-tests.md in Visual Studio 2022",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "editing-2022",
+    "title": "Editing, manual steps of docs/manual-tests.md in Visual Studio 2022",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "running-2022",
+    "title": "Running, manual steps of docs/manual-tests.md in Visual Studio 2022",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "screens-2022",
+    "title": "Screens, manual steps of docs/manual-tests.md in Visual Studio 2022",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "access-2022",
+    "title": "Access, manual steps of docs/manual-tests.md in Visual Studio 2022",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "failures-2022",
+    "title": "Failures, manual steps of docs/manual-tests.md in Visual Studio 2022",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "installation-2026",
+    "title": "Installation, manual steps of docs/manual-tests.md in Visual Studio 2026",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "editing-2026",
+    "title": "Editing, manual steps of docs/manual-tests.md in Visual Studio 2026",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "running-2026",
+    "title": "Running, manual steps of docs/manual-tests.md in Visual Studio 2026",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "screens-2026",
+    "title": "Screens, manual steps of docs/manual-tests.md in Visual Studio 2026",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "access-2026",
+    "title": "Access, manual steps of docs/manual-tests.md in Visual Studio 2026",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "failures-2026",
+    "title": "Failures, manual steps of docs/manual-tests.md in Visual Studio 2026",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "framework-windows",
+    "title": ".\\Verify.cmd on an interactive Windows desktop, step 48",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "inspector-windows",
+    "title": "Tests of TalosStep.Ide.Inspector.Tests on Windows, with the synthetic recording, step 48",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "package-windows",
+    "title": "The package of the workflow approved by the vsix check",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "performance-windows",
+    "title": "Numbers of docs/performance.md measured in Visual Studio, step 46",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "pictures",
+    "title": "Real pictures for the README and the Marketplace, step 49",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  },
+  {
+    "id": "packages-published",
+    "title": "The TalosStep packages with the changes of prompts 05 and 07 are on NuGet.org",
+    "status": "Pending",
+    "source": null,
+    "version": null,
+    "date": null
+  }
+]

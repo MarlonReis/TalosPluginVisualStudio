@@ -1,0 +1,33 @@
+{
+  "identity": "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11",
+  "publisher": "TalosStep",
+  "versionRange": "[17.14,)",
+  "architectures": ["amd64", "arm64"],
+  "required": [
+    "extension.vsixmanifest",
+    "icon.png",
+    "LICENSE.txt",
+    ".vsextension/extension.json",
+    ".vsextension/string-resources.json",
+    ".vsextension/pt-BR/string-resources.json",
+    ".vsextension/settingsRegistration.json",
+    "TalosStep.VisualStudio.InProc.dll",
+    "OutOfProc/TalosStep.VisualStudio.dll",
+    "OutOfProc/TalosStep.Ide.Protocol.dll",
+    "OutOfProc/pt-BR/TalosStep.VisualStudio.resources.dll",
+    "gherkin-language-configuration.json",
+    "TalosStep.Grammar.pkgdef",
+    "Grammars/gherkin.tmLanguage",
+    "Schemas/talosstep.schema.json",
+    "Host/TalosStep.Ide.Host.dll",
+    "Host/TalosStep.Ide.Host.runtimeconfig.json",
+    "Host/TalosStep.Ide.Host.deps.json",
+    "Host/StreamJsonRpc.dll",
+    "Host/pt-BR/TalosStep.Ide.Host.resources.dll",
+    "Host/Templates/TalosStep.Templates.nupkg",
+    "Inspector/TalosStep.Ide.Inspector.dll",
+    "Inspector/TalosStep.Ide.Inspector.runtimeconfig.json",
+    "Inspector/TalosStep.Ide.Inspector.deps.json",
+    "Inspector/TalosStep.Windows.dll"
+  ]
+}

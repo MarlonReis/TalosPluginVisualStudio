@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
+  <Metadata>
+    <Identity Id="TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11" Version="0.1.0" Language="en-US" Publisher="TalosStep" />
+    <DisplayName>TalosStep</DisplayName>
+    <Description xml:space="preserve">Write, run and investigate TalosStep tests: Gherkin editor, case explorer, live run, evidence with synchronized video, screen inspector and test recorder.</Description>
+    <MoreInfo>https://github.com/MarlonReis/TalosPluginVisualStudio</MoreInfo>
+    <License>LICENSE.txt</License>
+    <ReleaseNotes>https://github.com/MarlonReis/TalosPluginVisualStudio/blob/main/ide/marketplace/release-notes.md</ReleaseNotes>
+    <Icon>icon.png</Icon>
+    <Tags>gherkin;bdd;ui testing;mstest;wpf;winforms;test recorder</Tags>
+    <Preview>true</Preview>
+  </Metadata>
+  <Installation ExtensionType="VSSDK+VisualStudio.Extensibility">
+    <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.14,)">
+      <ProductArchitecture>amd64</ProductArchitecture>
+    </InstallationTarget>
+    <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.14,)">
+      <ProductArchitecture>arm64</ProductArchitecture>
+    </InstallationTarget>
+    <DotnetTargetVersions>net8.0;net10.0</DotnetTargetVersions>
+  </Installation>
+  <Prerequisites>
+    <Prerequisite Id="Microsoft.VisualStudio.Component.CoreEditor" Version="[17.14,)" DisplayName="Visual Studio core editor" />
+  </Prerequisites>
+  <Assets>
+    <Asset Type="Microsoft.VisualStudio.VsPackage" Path="TalosStep.Grammar.pkgdef" />
+    <Asset Type="Microsoft.VisualStudio.MefComponent" Path="TalosStep.VisualStudio.InProc.dll" />
+  </Assets>
+</PackageManifest>

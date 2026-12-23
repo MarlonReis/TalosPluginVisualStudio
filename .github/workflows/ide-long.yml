@@ -1,0 +1,180 @@
+name: Visual Studio extension, long checks
+
+# The checks of ide/ that take too long for a pull request: the mutation campaign and one hour of use of the helper processes.
+# A push that changes this file starts it too, so a branch can run it before the workflow is on main.
+on:
+  push:
+    paths: ['.github/workflows/ide-long.yml']
+  schedule:
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ide-long-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  # The commit of the framework that the extension is built with. Change it in the three workflows together.
+  FRAMEWORK_REF: da46ee06873ae52a9f3c0d8a94baf72ed1e32e11
+
+jobs:
+  mutation:
+    name: Mutation, part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MarlonReis/Talos
+          ref: ${{ env.FRAMEWORK_REF }}
+          path: framework
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ide/global.json
+
+      - name: Build
+        run: |
+          (cd ide && dotnet build tests/TalosStep.Ide.Engine.Tests -c Release -p:RestoreLockedMode=true)
+          (cd ide && dotnet build ../framework/tools/TalosStep.Mutation -c Release)
+
+      # The exit code is 1 when a mutant survives. The last job shows them all, so a part only fails without a result.
+      - name: Run this part
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          dotnet framework/tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll assemblies campaign --root ide \
+            --modules TalosStep.Ide.Protocol,TalosStep.Ide.Engine,TalosStep.Ide.Host \
+            --tests ide/tests/TalosStep.Ide.Engine.Tests/bin/Release/net10.0/TalosStep.Ide.Engine.Tests.dll \
+            --except PerformanceTests --workers 3 --minutes 150 --shard "$PART/8" || true
+          test -f campaign/mutation-summary.json
+
+      - name: Save the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ide-mutation-part-${{ matrix.part }}
+          path: campaign/*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  score:
+    name: Mutation score
+    needs: mutation
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ide-mutation-part-*
+          path: parts
+
+      # A missing or partial campaign is not a result, so it fails. Survivors are listed for a person to read.
+      - name: Add the parts
+        run: |
+          jq -s '{parts: length, generated: (map(.generated) | add), executed: (map(.executed) | add), partial: (any(.partial) or length != 8),
+            modules: (map(.modules | to_entries) | add | group_by(.key) | map({key: .[0].key, value: (map(.value.outcomes | to_entries) | add | group_by(.key) | map({key: .[0].key, value: (map(.value) | add)}) | from_entries)}) | from_entries),
+            results: (map(.results) | add)}' parts/*/mutation-summary.json > ide-mutation.json
+          {
+            echo '## Mutation of the extension'
+            jq -r '"Generated \(.generated), executed \(.executed), partial: \(.partial)", "", (.modules | to_entries[] | "- \(.key): \(.value | to_entries | map("\(.key) \(.value)") | join(", "))")' ide-mutation.json
+            echo
+            echo '| File | Line | Change | Result |'
+            echo '|---|---|---|---|'
+            jq -r '.results[] | select(.outcome != "Invalid" and .outcome != "EquivalentSuspected" and .outcome != "Timeout") | "| \(.sourceFile) | \(.line) | `\(.alteration | gsub("[|`\n]"; " "))` | \(.outcome) |"' ide-mutation.json | head -400
+          } >> "$GITHUB_STEP_SUMMARY"
+          python3 .github/scripts/annotate.py mutation ide-mutation.json
+          test "$(jq .partial ide-mutation.json)" = false
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ide-mutation
+          path: ide-mutation.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  long-use:
+    name: One hour of use on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MarlonReis/Talos
+          ref: ${{ env.FRAMEWORK_REF }}
+          path: framework
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ide/global.json
+
+      - name: Build
+        working-directory: ide
+        run: dotnet build tests/TalosStep.Ide.Engine.Tests -c Release -p:RestoreLockedMode=true
+
+      - name: Use the helper processes for one hour
+        shell: pwsh
+        working-directory: ide
+        env:
+          TALOSSTEP_LONG_USE_MINUTES: '60'
+        run: |
+          dotnet tests/TalosStep.Ide.Engine.Tests/bin/Release/net10.0/TalosStep.Ide.Engine.Tests.dll --filter "FullyQualifiedName~PerformanceTests" --results-directory TestResults/long --report-trx
+          $code = $LASTEXITCODE
+          exit $code
+
+      - name: Show the results
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: $(command -v python3 || command -v python) .github/scripts/annotate.py tests ide/TestResults/long
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ide-long-use-${{ matrix.os }}
+          path: ide/TestResults/long/
+          if-no-files-found: warn
+          retention-days: 30

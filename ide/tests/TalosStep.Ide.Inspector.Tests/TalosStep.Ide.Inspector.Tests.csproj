@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="[4.5.3]" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="[18.12.0]" />
+    <ProjectReference Include="../../src/TalosStep.Ide.Inspector/TalosStep.Ide.Inspector.csproj" />
+    <ProjectReference Include="$(TalosStepRoot)examples/TalosStep.PayrollDemo/TalosStep.PayrollDemo.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="Demo" Value="$(TalosStepRoot)examples/TalosStep.PayrollDemo/bin/$(Configuration)/net10.0-windows10.0.19041.0/PayrollDemo.exe" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,123 @@
+<DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:vs="http://schemas.microsoft.com/visualstudio/extensibility/2022/xaml"
+              xmlns:styles="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
+              xmlns:colors="clr-namespace:Microsoft.VisualStudio.PlatformUI;assembly=Microsoft.VisualStudio.Shell.15.0">
+    <DataTemplate.Resources>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.TextBoxStyleKey}}" />
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.ButtonStyleKey}}">
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.ComboBoxStyleKey}}" />
+        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.TextBlockEnvironmentForegroundStyleKey}}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </DataTemplate.Resources>
+    <DockPanel Background="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowBackgroundBrushKey}}" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Margin="8,8,8,4">
+            <WrapPanel>
+                <ComboBox ItemsSource="{Binding Windows}" SelectedValuePath="Value" DisplayMemberPath="Text" MinWidth="260" Margin="0,0,8,6"
+                          SelectedValue="{Binding SelectedWindow, Mode=TwoWay}" AutomationProperties.Name="{Binding WindowText}" />
+                <Button Content="{Binding RefreshText}" Command="{Binding RefreshWindows}" />
+                <Button Content="{Binding ReadText}" Command="{Binding RefreshTree}" />
+                <Button Content="{Binding PickText}" Command="{Binding Pick}" />
+                <Button Content="{Binding PictureText}" Command="{Binding ShowPicture}" />
+                <Button Content="{Binding RestartText}" Command="{Binding Restart}" Visibility="{Binding CanRestart, Converter={StaticResource Visible}}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+            <TextBlock Text="{Binding MaskNote}" TextWrapping="Wrap" />
+            <WrapPanel Visibility="{Binding IsPicking, Converter={StaticResource Visible}}">
+                <TextBlock Text="{Binding PickingText}" TextWrapping="Wrap" Margin="0,0,8,0" FontWeight="Bold" AutomationProperties.LiveSetting="Assertive" />
+                <Button Content="{Binding CancelText}" Command="{Binding StopPicking}" />
+            </WrapPanel>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ListBox x:Name="Tree" ItemsSource="{Binding Rows}" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                     AutomationProperties.Name="{Binding TreeText}" SelectedValuePath="Id"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
+                     Background="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowBackgroundBrushKey}}">
+                <ListBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding Select}" CommandParameter="{Binding SelectedValue, ElementName=Tree}" />
+                    <KeyBinding Key="Space" Command="{Binding Toggle}" CommandParameter="{Binding SelectedValue, ElementName=Tree}" />
+                </ListBox.InputBindings>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
+                        <Setter Property="Foreground" Value="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsGone}" Value="True">
+                                <Setter Property="FontStyle" Value="Italic" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Background="Transparent" Margin="{Binding Margin}">
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Expander}" Width="16" AutomationProperties.Name="{Binding DataContext.ExpandText, ElementName=Tree}">
+                                <TextBlock.InputBindings>
+                                    <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.Toggle, ElementName=Tree}" CommandParameter="{Binding Id}" />
+                                </TextBlock.InputBindings>
+                            </TextBlock>
+                            <TextBlock Text="{Binding Text}" Background="Transparent">
+                                <TextBlock.InputBindings>
+                                    <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.Select, ElementName=Tree}" CommandParameter="{Binding Id}" />
+                                </TextBlock.InputBindings>
+                            </TextBlock>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="8,0,8,8">
+                <StackPanel>
+                    <TextBlock Text="{Binding Details}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding NoSelector}" TextWrapping="Wrap" FontWeight="Bold" />
+                    <TextBlock Text="{Binding SuggestionsText}" FontWeight="Bold" Margin="0,10,0,4" />
+                    <ItemsControl x:Name="Suggested" ItemsSource="{Binding Suggestions}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{Binding DataContext.UseText, ElementName=Suggested}"
+                                            Command="{Binding DataContext.Use, ElementName=Suggested}" CommandParameter="{Binding Key}" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" Opacity="0.7" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding SelectorText}" TextWrapping="Wrap" Margin="0,4,0,2" />
+                    <TextBox Text="{Binding Selector, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding SelectorText}" />
+                    <TextBlock Text="{Binding PanelsText}" TextWrapping="Wrap" Margin="0,4,0,2" />
+                    <TextBox Text="{Binding Panels, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding PanelsText}" />
+                    <TextBlock Text="{Binding DialogText}" TextWrapping="Wrap" Margin="0,4,0,2" />
+                    <TextBox Text="{Binding Dialog, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DialogText}" />
+                    <Button Content="{Binding TestText}" Command="{Binding Test}" HorizontalAlignment="Left" Margin="0,8,0,4" />
+                    <TextBlock Text="{Binding Result}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <ItemsControl x:Name="Found" ItemsSource="{Binding Matches}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Text}" Command="{Binding DataContext.Select, ElementName=Found}" CommandParameter="{Binding Value}"
+                                        HorizontalAlignment="Left" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <WrapPanel Margin="0,8,0,0">
+                        <ComboBox ItemsSource="{Binding Commands}" SelectedValuePath="Value" DisplayMemberPath="Text" MinWidth="140" Margin="0,0,8,6"
+                                  SelectedValue="{Binding Command, Mode=TwoWay}" AutomationProperties.Name="{Binding CommandText}" />
+                        <Button Content="{Binding InsertText}" Command="{Binding Insert}" />
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</DataTemplate>

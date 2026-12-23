@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows8.0</TargetFramework>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <!-- The tested types need no desktop framework, so these tests also run on macOS and Linux. -->
+    <DisableTransitiveFrameworkReferences>true</DisableTransitiveFrameworkReferences>
+    <UseAppHost>false</UseAppHost>
+    <!-- Expected without the desktop framework: WindowsBase resolves to the facade of the base runtime. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="[4.5.3]" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="[18.12.0]" />
+    <ProjectReference Include="../../src/TalosStep.VisualStudio/TalosStep.VisualStudio.csproj">
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <SetTargetFramework>TargetFramework=vs17_14</SetTargetFramework>
+    </ProjectReference>
+    <ProjectReference Include="../../src/TalosStep.Ide.Host/TalosStep.Ide.Host.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <UndefineProperties>TargetFramework</UndefineProperties>
+    </ProjectReference>
+    <ProjectReference Include="../../src/TalosStep.VisualStudio.InProc/TalosStep.VisualStudio.InProc.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <SetTargetFramework>TargetFramework=vs17_14</SetTargetFramework>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The types of the view models. The package itself would bring the build steps of an extension. -->
+    <Reference Include="Microsoft.VisualStudio.Extensibility" HintPath="$(IdeRoot)src/TalosStep.VisualStudio/bin/$(Configuration)/vs17_14/Microsoft.VisualStudio.Extensibility.dll" />
+    <Reference Include="Microsoft.VisualStudio.Extensibility.Framework" HintPath="$(IdeRoot)src/TalosStep.VisualStudio/bin/$(Configuration)/vs17_14/Microsoft.VisualStudio.Extensibility.Framework.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="HostAssembly" Value="$(IdeRoot)src/TalosStep.Ide.Host/bin/$(Configuration)/net10.0/TalosStep.Ide.Host.dll" />
+    <AssemblyMetadata Include="InProcFolder" Value="$(IdeRoot)src/TalosStep.VisualStudio.InProc/" />
+    <AssemblyMetadata Include="Configuration" Value="$(Configuration)" />
+  </ItemGroup>
+</Project>

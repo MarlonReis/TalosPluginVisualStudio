@@ -1,0 +1,283 @@
+{
+  "sdk": [
+    {
+      "name": "Microsoft.VisualStudio.Sdk.Build",
+      "version": "18.11.1098",
+      "purpose": "MSBuild SDK of both extension projects, target vs17_14"
+    },
+    {
+      "name": ".NET SDK",
+      "version": "10.0.404",
+      "purpose": "Build, with roll forward to the latest feature band"
+    }
+  ],
+  "direct": [
+    {
+      "name": "Microsoft.CodeAnalysis.CSharp",
+      "version": "5.13.0",
+      "projects": [
+        "TalosStep.Ide.Engine"
+      ],
+      "purpose": "Reads the C# files to find step definitions. Nothing is emitted"
+    },
+    {
+      "name": "Microsoft.NETFramework.ReferenceAssemblies",
+      "version": "1.0.3",
+      "projects": [
+        "TalosStep.VisualStudio.InProc"
+      ],
+      "purpose": "Compiles .NET Framework 4.8. Added by the .NET SDK"
+    },
+    {
+      "name": "Microsoft.Testing.Extensions.CodeCoverage",
+      "version": "18.12.0",
+      "projects": [
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Inspector.Tests",
+        "TalosStep.VisualStudio.Tests"
+      ],
+      "purpose": "Coverage"
+    },
+    {
+      "name": "Microsoft.VisualStudio.Extensibility.Build",
+      "version": "17.14.40608",
+      "projects": [
+        "TalosStep.VisualStudio",
+        "TalosStep.VisualStudio.InProc"
+      ],
+      "purpose": "Build targets of the extension model"
+    },
+    {
+      "name": "Microsoft.VisualStudio.Extensibility.Sdk",
+      "version": "17.14.40608",
+      "projects": [
+        "TalosStep.VisualStudio",
+        "TalosStep.VisualStudio.InProc"
+      ],
+      "purpose": "Extension model of Visual Studio 17.14"
+    },
+    {
+      "name": "Microsoft.VisualStudio.SDK",
+      "version": "17.14.40265",
+      "projects": [
+        "TalosStep.VisualStudio.InProc"
+      ],
+      "purpose": "In-process services of devenv.exe"
+    },
+    {
+      "name": "Microsoft.VSSDK.BuildTools",
+      "version": "18.11.1098",
+      "projects": [
+        "TalosStep.VisualStudio",
+        "TalosStep.VisualStudio.InProc"
+      ],
+      "purpose": "Creates the VSIX"
+    },
+    {
+      "name": "MSTest",
+      "version": "4.5.3",
+      "projects": [
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Inspector.Tests",
+        "TalosStep.VisualStudio.Tests"
+      ],
+      "purpose": "Tests"
+    },
+    {
+      "name": "StreamJsonRpc",
+      "version": "2.26.154",
+      "projects": [
+        "TalosStep.Ide.Host"
+      ],
+      "purpose": "JSON-RPC between the extension and the helper process"
+    }
+  ],
+  "acceptedTransitive": [
+    {
+      "name": "MessagePack",
+      "version": "2.5.198",
+      "projects": [
+        "TalosStep.VisualStudio",
+        "TalosStep.VisualStudio.InProc"
+      ],
+      "reason": "Brought by the Visual Studio SDK or by StreamJsonRpc."
+    },
+    {
+      "name": "MessagePack",
+      "version": "2.5.307",
+      "projects": [
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Host"
+      ],
+      "reason": "Brought by the Visual Studio SDK or by StreamJsonRpc."
+    },
+    {
+      "name": "MessagePack.Annotations",
+      "version": "2.5.198",
+      "projects": [
+        "TalosStep.VisualStudio",
+        "TalosStep.VisualStudio.InProc"
+      ],
+      "reason": "Brought by the Visual Studio SDK or by StreamJsonRpc."
+    },
+    {
+      "name": "MessagePack.Annotations",
+      "version": "2.5.307",
+      "projects": [
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Host"
+      ],
+      "reason": "Brought by the Visual Studio SDK or by StreamJsonRpc."
+    },
+    {
+      "name": "Microsoft.CodeAnalysis.Analyzers",
+      "version": "5.9.0",
+      "projects": [
+        "TalosStep.Ide.Engine",
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Host"
+      ],
+      "reason": "Brought by Microsoft.CodeAnalysis.CSharp."
+    },
+    {
+      "name": "Microsoft.CodeAnalysis.Common",
+      "version": "5.13.0",
+      "projects": [
+        "TalosStep.Ide.Engine",
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Host"
+      ],
+      "reason": "Brought by Microsoft.CodeAnalysis.CSharp."
+    },
+    {
+      "name": "Mono.Cecil",
+      "version": "0.11.6",
+      "projects": [
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.VisualStudio.Tests"
+      ],
+      "reason": "Brought by the Microsoft code coverage extension. Test projects only."
+    },
+    {
+      "name": "Nerdbank.MessagePack",
+      "version": "1.3.88",
+      "projects": [
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Host"
+      ],
+      "reason": "Brought by StreamJsonRpc 2.26.154. Not listed in prompt 01: see progress.md."
+    },
+    {
+      "name": "Nerdbank.Streams",
+      "version": "2.12.87",
+      "projects": [
+        "TalosStep.VisualStudio",
+        "TalosStep.VisualStudio.InProc"
+      ],
+      "reason": "Brought by the Visual Studio SDK or by StreamJsonRpc."
+    },
+    {
+      "name": "Nerdbank.Streams",
+      "version": "2.13.16",
+      "projects": [
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Host"
+      ],
+      "reason": "Brought by the Visual Studio SDK or by StreamJsonRpc."
+    },
+    {
+      "name": "Newtonsoft.Json",
+      "version": "13.0.3",
+      "projects": [
+        "TalosStep.VisualStudio",
+        "TalosStep.VisualStudio.InProc"
+      ],
+      "reason": "Brought by the Visual Studio SDK or by StreamJsonRpc."
+    },
+    {
+      "name": "Newtonsoft.Json",
+      "version": "13.0.4",
+      "projects": [
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Host"
+      ],
+      "reason": "Brought by the Visual Studio SDK or by StreamJsonRpc."
+    },
+    {
+      "name": "PolyType",
+      "version": "1.4.1",
+      "projects": [
+        "TalosStep.Ide.Engine.Tests",
+        "TalosStep.Ide.Host"
+      ],
+      "reason": "Brought by StreamJsonRpc 2.26.154. Not listed in prompt 01: see progress.md."
+    }
+  ],
+  "packaged": [
+    {
+      "folder": "",
+      "assemblies": [
+        "TalosStep.VisualStudio.InProc"
+      ]
+    },
+    {
+      "folder": "OutOfProc",
+      "assemblies": [
+        "TalosStep.Ide.Protocol",
+        "TalosStep.VisualStudio"
+      ]
+    },
+    {
+      "folder": "Host",
+      "assemblies": [
+        "MessagePack",
+        "MessagePack.Annotations",
+        "Microsoft.CodeAnalysis",
+        "Microsoft.CodeAnalysis.CSharp",
+        "Microsoft.NET.StringTools",
+        "Microsoft.VisualStudio.Threading",
+        "Microsoft.VisualStudio.Validation",
+        "Nerdbank.MessagePack",
+        "Nerdbank.Streams",
+        "Newtonsoft.Json",
+        "PolyType",
+        "StreamJsonRpc",
+        "TalosStep",
+        "TalosStep.Core",
+        "TalosStep.Gherkin",
+        "TalosStep.Ide.Engine",
+        "TalosStep.Ide.Host",
+        "TalosStep.Ide.Protocol",
+        "TalosStep.Lifecycle"
+      ]
+    },
+    {
+      "folder": "Inspector",
+      "assemblies": [
+        "MessagePack",
+        "MessagePack.Annotations",
+        "Microsoft.CodeAnalysis",
+        "Microsoft.CodeAnalysis.CSharp",
+        "Microsoft.NET.StringTools",
+        "Microsoft.VisualStudio.Threading",
+        "Microsoft.VisualStudio.Validation",
+        "Microsoft.Windows.SDK.NET",
+        "Nerdbank.MessagePack",
+        "Nerdbank.Streams",
+        "Newtonsoft.Json",
+        "PolyType",
+        "StreamJsonRpc",
+        "TalosStep",
+        "TalosStep.Core",
+        "TalosStep.Gherkin",
+        "TalosStep.Ide.Engine",
+        "TalosStep.Ide.Host",
+        "TalosStep.Ide.Inspector",
+        "TalosStep.Ide.Protocol",
+        "TalosStep.Lifecycle",
+        "TalosStep.Windows",
+        "WinRT.Runtime"
+      ]
+    }
+  ]
+}

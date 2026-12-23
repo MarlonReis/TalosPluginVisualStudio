@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ExtensionLabel" xml:space="preserve"><value>Extensão</value></data>
+  <data name="HelperLabel" xml:space="preserve"><value>Processo auxiliar</value></data>
+  <data name="VisualStudioLabel" xml:space="preserve"><value>Visual Studio</value></data>
+  <data name="SdkLabel" xml:space="preserve"><value>SDK do .NET</value></data>
+  <data name="Unknown" xml:space="preserve"><value>não disponível</value></data>
+  <data name="HelperNotNeeded" xml:space="preserve"><value>não iniciado, porque nenhum projeto desta solução referencia o TalosStep</value></data>
+  <data name="HelperRejected" xml:space="preserve"><value>recusou a solução. Veja o canal TalosStep na janela de Saída.</value></data>
+  <data name="RuntimeMissing" xml:space="preserve"><value>precisa do runtime do .NET 10. Instale-o de https://dotnet.microsoft.com/download/dotnet/10.0 e escolha Reiniciar o TalosStep.</value></data>
+  <data name="IncompatibleProtocol" xml:space="preserve"><value>tem uma versão que não corresponde à da extensão. Reinstale a extensão TalosStep.</value></data>
+  <data name="RestartLimitReached" xml:space="preserve"><value>parou depois de falhas demais. Escolha Reiniciar o TalosStep para tentar de novo.</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>O TalosStep não conseguiu concluir a operação. Veja o canal TalosStep na janela de Saída.</value></data>
+  <data name="EditorStopped" xml:space="preserve"><value>O editor do TalosStep parou. As cores continuam funcionando, mas as sugestões e a validação não. Veja o canal TalosStep na janela de Saída.</value></data>
+  <data name="RestartAction" xml:space="preserve"><value>Reiniciar o TalosStep</value></data>
+  <data name="CloseAction" xml:space="preserve"><value>Fechar</value></data>
+  <data name="UsedByOne" xml:space="preserve"><value>usado por 1 caso</value></data>
+  <data name="UsedByMany" xml:space="preserve"><value>usado por {0} casos</value></data>
+  <data name="Passed" xml:space="preserve"><value>passou</value></data>
+  <data name="Failed" xml:space="preserve"><value>falhou</value></data>
+  <data name="Skipped" xml:space="preserve"><value>ignorado</value></data>
+  <data name="NotRun" xml:space="preserve"><value>não executado</value></data>
+  <data name="ResultWithDuration" xml:space="preserve"><value>{0}, {1} s</value></data>
+  <data name="Ambiguous" xml:space="preserve"><value>ambíguo</value></data>
+  <data name="UnknownSentence" xml:space="preserve"><value>frase desconhecida</value></data>
+  <data name="UsagesTitle" xml:space="preserve"><value>Usos do TalosStep</value></data>
+  <data name="UsagesEmpty" xml:space="preserve"><value>Coloque o cursor em uma definição de passo e escolha Encontrar usos do TalosStep.</value></data>
+  <data name="UsagesPartial" xml:space="preserve"><value>Algumas features não puderam ser lidas, por isso a lista pode estar incompleta.</value></data>
+  <data name="NoDefinition" xml:space="preserve"><value>Não há definição de passo aqui. Coloque o cursor em uma chamada Define.</value></data>
+  <data name="NoTalosStep" xml:space="preserve"><value>Nenhum projeto desta solução referencia o TalosStep.</value></data>
+  <data name="NotUsed" xml:space="preserve"><value>Nenhum passo usa esta definição.</value></data>
+  <data name="OneDefinitionToRename" xml:space="preserve"><value>Coloque o cursor dentro de uma única chamada Define.</value></data>
+  <data name="RenamePrompt" xml:space="preserve"><value>Nova frase para "{0}":</value></data>
+  <data name="RenameTitle" xml:space="preserve"><value>Renomear frase do TalosStep</value></data>
+  <data name="ConfirmRename" xml:space="preserve"><value>A nova frase altera estes arquivos:</value></data>
+  <data name="RenameAction" xml:space="preserve"><value>Renomear</value></data>
+  <data name="CancelAction" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="FileChanged" xml:space="preserve"><value>Um arquivo mudou desde a análise, por isso nada foi editado. Tente novamente.</value></data>
+  <data name="NotEdited" xml:space="preserve"><value>O Visual Studio não aplicou a alteração.</value></data>
+  <data name="RefusalNotFound" xml:space="preserve"><value>Nenhuma definição de passo foi encontrada aqui, ou ela mudou desde a análise.</value></data>
+  <data name="RefusalPattern" xml:space="preserve"><value>Este passo usa uma expressão regular, que pode aceitar outras frases. Altere o padrão no arquivo C#.</value></data>
+  <data name="RefusalNotLiteral" xml:space="preserve"><value>A frase não é um texto literal na chamada, por isso pode ter outros usos. Altere-a no arquivo C#.</value></data>
+  <data name="RefusalUncertainAssociation" xml:space="preserve"><value>Não é certo qual definição executa em todos os passos, por isso a frase não foi renomeada.</value></data>
+  <data name="RefusalAmbiguous" xml:space="preserve"><value>Mais de uma definição aceita um passo que usa esta frase. Corrija isso primeiro.</value></data>
+  <data name="RefusalPlaceholder" xml:space="preserve"><value>Um esquema de cenário monta esta frase com um marcador, por isso ela não pode ser renomeada automaticamente.</value></data>
+  <data name="RefusalInvalidFeature" xml:space="preserve"><value>Uma feature deste projeto tem erros, por isso alguns usos podem estar ocultos. Corrija-os primeiro.</value></data>
+  <data name="RefusalInvalidText" xml:space="preserve"><value>A nova frase deve ter uma linha, sem espaços nas pontas e sem marcadores.</value></data>
+  <data name="RefusalAlreadyDefined" xml:space="preserve"><value>Outra definição já aceita a nova frase.</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Configurações do TalosStep</value></data>
+  <data name="SettingsNoFile" xml:space="preserve"><value>Nenhum projeto desta solução tem um arquivo talosstep.json. Crie um com Novo projeto de testes TalosStep ou adicione o arquivo ao projeto.</value></data>
+  <data name="SettingsPick" xml:space="preserve"><value>Quais configurações você quer abrir?</value></data>
+  <data name="SettingsVariablesNote" xml:space="preserve"><value>As variáveis de ambiente vêm do ambiente que o Visual Studio passa para os testes. Feche e abra o Visual Studio para ler uma variável nova.</value></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>Salvo.</value></data>
+  <data name="SettingsNothing" xml:space="preserve"><value>Nada mudou.</value></data>
+  <data name="SettingsMistake" xml:space="preserve"><value>O JSON tem um erro na linha {0}, coluna {1}. O TalosStep recusa o arquivo inteiro até a correção.</value></data>
+  <data name="SettingsUnknown" xml:space="preserve"><value>O TalosStep não conhece estas chaves e recusa o arquivo por causa delas: {0}.</value></data>
+  <data name="SettingsComments" xml:space="preserve"><value>O arquivo tem comentários. O TalosStep não aceita comentários em talosstep.json.</value></data>
+  <data name="SettingsCodePartial" xml:space="preserve"><value>O projeto não pôde ser lido por inteiro, então podem faltar aqui chamadas em C# que mudam um valor.</value></data>
+  <data name="SettingsChangedOutside" xml:space="preserve"><value>Outro programa alterou o arquivo. Quer aplicar suas mudanças na versão nova?</value></data>
+  <data name="SettingsApply" xml:space="preserve"><value>Aplicar minhas mudanças</value></data>
+  <data name="SettingsReload" xml:space="preserve"><value>Recarregar</value></data>
+  <data name="SettingsInvalid" xml:space="preserve"><value>{0}: o valor não é válido. Nada foi salvo.</value></data>
+  <data name="SettingsMalformed" xml:space="preserve"><value>O JSON tem um erro, então nada foi salvo. Corrija com Abrir como JSON.</value></data>
+  <data name="SettingsUnavailable" xml:space="preserve"><value>O arquivo não pôde ser lido ou gravado. Nada foi salvo.</value></data>
+  <data name="SaveAction" xml:space="preserve"><value>Salvar</value></data>
+  <data name="OpenAsJson" xml:space="preserve"><value>Abrir como JSON</value></data>
+  <data name="BrowseAction" xml:space="preserve"><value>Procurar...</value></data>
+  <data name="ShowPlace" xml:space="preserve"><value>Mostrar no código</value></data>
+  <data name="ColumnFile" xml:space="preserve"><value>Valor no arquivo</value></data>
+  <data name="ColumnInUse" xml:space="preserve"><value>Valor em uso</value></data>
+  <data name="ColumnOrigin" xml:space="preserve"><value>Origem</value></data>
+  <data name="NotInFile" xml:space="preserve"><value>(fora do arquivo)</value></data>
+  <data name="YesValue" xml:space="preserve"><value>Sim</value></data>
+  <data name="NoValue" xml:space="preserve"><value>Não</value></data>
+  <data name="SetInCode" xml:space="preserve"><value>Definido no código</value></data>
+  <data name="NoValueInUse" xml:space="preserve"><value>(nenhum)</value></data>
+  <data name="Origin_Default" xml:space="preserve"><value>Padrão</value></data>
+  <data name="Origin_File" xml:space="preserve"><value>Arquivo</value></data>
+  <data name="Origin_Variable" xml:space="preserve"><value>Variável {0}</value></data>
+  <data name="Origin_Code" xml:space="preserve"><value>Código: {0}, linha {1}</value></data>
+  <data name="Origin_SetInCode" xml:space="preserve"><value>Código: {0}, linha {1}</value></data>
+  <data name="Problem_WrongType" xml:space="preserve"><value>O valor no arquivo tem o tipo errado.</value></data>
+  <data name="Problem_UnreadableVariable" xml:space="preserve"><value>A variável de ambiente tem um valor que não pode ser lido.</value></data>
+  <data name="Problem_OutOfRange" xml:space="preserve"><value>O valor deve ser de {0} a {1}.</value></data>
+  <data name="Problem_NotAnExecutable" xml:space="preserve"><value>Use o caminho absoluto de um arquivo .exe existente.</value></data>
+  <data name="Problem_Missing" xml:space="preserve"><value>É preciso um valor para abrir e encontrar a janela.</value></data>
+  <data name="Problem_NotAbsolute" xml:space="preserve"><value>Use um caminho absoluto.</value></data>
+  <data name="Setting_application" xml:space="preserve"><value>Aplicação</value></data>
+  <data name="Setting_mainWindow" xml:space="preserve"><value>Janela principal</value></data>
+  <data name="Setting_readyControl" xml:space="preserve"><value>Controle de prontidão</value></data>
+  <data name="Setting_openTimeoutMs" xml:space="preserve"><value>Tempo para abrir a janela</value></data>
+  <data name="Setting_stepTimeoutMs" xml:space="preserve"><value>Tempo de um passo</value></data>
+  <data name="Setting_attemptTimeoutMs" xml:space="preserve"><value>Tempo da tentativa</value></data>
+  <data name="Setting_finalizationTimeoutMs" xml:space="preserve"><value>Tempo para finalizar as evidências</value></data>
+  <data name="Setting_pollMs" xml:space="preserve"><value>Pausa entre consultas</value></data>
+  <data name="Setting_framesPerSecond" xml:space="preserve"><value>Quadros por segundo</value></data>
+  <data name="Setting_queueCapacity" xml:space="preserve"><value>Quadros na fila</value></data>
+  <data name="Setting_screenshotOnFailure" xml:space="preserve"><value>Captura em falha</value></data>
+  <data name="Setting_evidenceRequired" xml:space="preserve"><value>Evidência obrigatória</value></data>
+  <data name="Setting_video" xml:space="preserve"><value>Vídeo</value></data>
+  <data name="Setting_evidenceDirectory" xml:space="preserve"><value>Pasta de evidências</value></data>
+  <data name="Help_Executable" xml:space="preserve"><value>Caminho absoluto de um arquivo .exe existente</value></data>
+  <data name="Help_mainWindow" xml:space="preserve"><value>Título exato da janela</value></data>
+  <data name="Help_readyControl" xml:space="preserve"><value>#automationId ou o nome acessível exato</value></data>
+  <data name="Help_Milliseconds" xml:space="preserve"><value>Milissegundos, de {0} a {1}. Padrão: {2}</value></data>
+  <data name="Help_Count" xml:space="preserve"><value>De {0} a {1}. Padrão: {2}</value></data>
+  <data name="Help_Flag" xml:space="preserve"><value>Padrão: {0}</value></data>
+  <data name="Help_Folder" xml:space="preserve"><value>Caminho absoluto. Padrão: {0}</value></data>
+  <data name="Video_Off" xml:space="preserve"><value>Desligado</value></data>
+  <data name="Video_OnFailure" xml:space="preserve"><value>Somente em falha</value></data>
+  <data name="Video_Always" xml:space="preserve"><value>Sempre</value></data>
+  <data name="NewProjectTitle" xml:space="preserve"><value>Novo projeto de testes TalosStep</value></data>
+  <data name="NewProjectName" xml:space="preserve"><value>Nome do projeto</value></data>
+  <data name="NewProjectFolder" xml:space="preserve"><value>Pasta</value></data>
+  <data name="NewProjectApplication" xml:space="preserve"><value>Aplicação (.exe)</value></data>
+  <data name="NewProjectWindow" xml:space="preserve"><value>Título da janela principal</value></data>
+  <data name="NewProjectWindows" xml:space="preserve"><value>Janelas abertas</value></data>
+  <data name="NewProjectRefresh" xml:space="preserve"><value>Atualizar lista</value></data>
+  <data name="NewProjectScreenshot" xml:space="preserve"><value>Capturar a tela em falha</value></data>
+  <data name="NewProjectVideo" xml:space="preserve"><value>Guardar vídeo em falha</value></data>
+  <data name="NewProjectSample" xml:space="preserve"><value>Adicionar uma feature de exemplo</value></data>
+  <data name="NewProjectLifecycle" xml:space="preserve"><value>Adicionar comandos antes e depois da aplicação</value></data>
+  <data name="CreateAction" xml:space="preserve"><value>Criar</value></data>
+  <data name="Creating" xml:space="preserve"><value>Criando o projeto...</value></data>
+  <data name="NewProjectNoSolution" xml:space="preserve"><value>O projeto foi criado, mas nenhuma solução está aberta. Abra este arquivo para usá-lo: {0}</value></data>
+  <data name="NewProjectNotAdded" xml:space="preserve"><value>O projeto não pôde ser adicionado à solução. Os arquivos novos foram removidos.</value></data>
+  <data name="New_Name" xml:space="preserve"><value>Use letras, números, pontos, hifens e sublinhados no nome. Cada parte começa com uma letra.</value></data>
+  <data name="New_Folder" xml:space="preserve"><value>Escolha uma pasta com caminho absoluto.</value></data>
+  <data name="New_FolderInUse" xml:space="preserve"><value>A pasta do projeto já existe e não está vazia.</value></data>
+  <data name="New_Application" xml:space="preserve"><value>Escolha um arquivo .exe existente.</value></data>
+  <data name="New_WindowTitle" xml:space="preserve"><value>Digite o título exato da janela principal.</value></data>
+  <data name="New_Template" xml:space="preserve"><value>O projeto não pôde ser criado. A saída do comando está abaixo.</value></data>
+  <data name="New_Disk" xml:space="preserve"><value>Os arquivos não puderam ser gravados.</value></data>
+  <data name="PickApplication" xml:space="preserve"><value>Escolha a aplicação para testar</value></data>
+  <data name="PickFolder" xml:space="preserve"><value>Escolha uma pasta</value></data>
+  <data name="Programs" xml:space="preserve"><value>Programas</value></data>
+  <data name="RunAction" xml:space="preserve"><value>Executar</value></data>
+  <data name="DebugAction" xml:space="preserve"><value>Depurar</value></data>
+  <data name="StopAction" xml:space="preserve"><value>Parar</value></data>
+  <data name="DoNotShowAgain" xml:space="preserve"><value>Continuar e não mostrar de novo</value></data>
+  <data name="RunWarning" xml:space="preserve"><value>Os testes vão usar seu teclado e seu mouse. Não mexa neles até a execução terminar.</value></data>
+  <data name="DebugExplanation" xml:space="preserve"><value>O TalosStep primeiro monta o plano do caso e só depois abre a aplicação. Um ponto de interrupção em uma definição para durante a montagem do plano, antes de a janela abrir.</value></data>
+  <data name="DebugFixedLimits" xml:space="preserve"><value>Os limites de tempo são maiores nesta depuração, mas um valor no C# vence esses limites. Uma etapa pode falhar enquanto você está parado em um ponto de interrupção por causa destas chamadas:
+{0}</value></data>
+  <data name="DebugFailed" xml:space="preserve"><value>O depurador não conseguiu se conectar, então a execução foi parada.</value></data>
+  <data name="RunNoCases" xml:space="preserve"><value>Não há um caso válido aqui. Corrija os erros da feature ou escolha outro lugar.</value></data>
+  <data name="RunBuildFailed" xml:space="preserve"><value>O projeto não compilou, então nenhum teste rodou. Os erros estão na saída do TalosStep.</value></data>
+  <data name="RunNoTests" xml:space="preserve"><value>O programa de testes não tem um teste para pelo menos um caso. Confira se o projeto gera as suítes a partir da feature.</value></data>
+  <data name="RunIncomplete" xml:space="preserve"><value>A execução terminou sem o resultado de pelo menos um caso. A saída do TalosStep tem os detalhes.</value></data>
+  <data name="RunUnsupported" xml:space="preserve"><value>O programa de testes não tem as opções de que o TalosStep precisa: --filter, --report-trx e --results-directory. O projeto precisa do Microsoft.Testing.Extensions.TrxReport.</value></data>
+  <data name="RunLeftProcesses" xml:space="preserve"><value>Estes processos podem ainda estar abertos:
+{0}</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>cancelado</value></data>
+  <data name="BuildFailed" xml:space="preserve"><value>não compilou</value></data>
+  <data name="NotFound" xml:space="preserve"><value>nenhum teste encontrado</value></data>
+  <data name="UnknownResult" xml:space="preserve"><value>sem resultado</value></data>
+  <data name="StateQueued" xml:space="preserve"><value>na fila</value></data>
+  <data name="StateBuilding" xml:space="preserve"><value>compilando</value></data>
+  <data name="StateRunning" xml:space="preserve"><value>executando</value></data>
+  <data name="StateWaitingForDebugger" xml:space="preserve"><value>esperando o depurador</value></data>
+  <data name="StateStopping" xml:space="preserve"><value>parando</value></data>
+  <data name="Outdated" xml:space="preserve"><value>{0} (desatualizado)</value></data>
+  <data name="CasesTitle" xml:space="preserve"><value>Casos do TalosStep</value></data>
+  <data name="CasesNone" xml:space="preserve"><value>Nenhum projeto desta solução tem casos TalosStep.</value></data>
+  <data name="CasesNoneFailed" xml:space="preserve"><value>Nenhum caso falhou na última execução.</value></data>
+  <data name="CasesTotals" xml:space="preserve"><value>{0} casos</value></data>
+  <data name="CasesShown" xml:space="preserve"><value>{0} de {1} casos</value></data>
+  <data name="CasesPartial" xml:space="preserve"><value>A lista de arquivos pode estar incompleta, porque o projeto não pôde ser avaliado. Para completar, acrescente a pasta dele em Pastas para avaliar com o MSBuild, em Ferramentas &gt; Opções &gt; TalosStep, se você confiar nela.</value></data>
+  <data name="CasesInvalidFile" xml:space="preserve"><value>tem erros</value></data>
+  <data name="CasesExamples" xml:space="preserve"><value>{0} ({1} exemplos)</value></data>
+  <data name="CasesSearch" xml:space="preserve"><value>Pesquisar por ID, título ou tag</value></data>
+  <data name="CasesTag" xml:space="preserve"><value>Categoria</value></data>
+  <data name="CasesResult" xml:space="preserve"><value>Resultado</value></data>
+  <data name="CasesAllTags" xml:space="preserve"><value>Todas as categorias</value></data>
+  <data name="CasesAllResults" xml:space="preserve"><value>Todos os resultados</value></data>
+  <data name="CasesOutdated" xml:space="preserve"><value>desatualizado</value></data>
+  <data name="CasesRunShown" xml:space="preserve"><value>Executar listados</value></data>
+  <data name="CasesRunFailed" xml:space="preserve"><value>Executar falhas</value></data>
+  <data name="CasesRunAll" xml:space="preserve"><value>Executar todos</value></data>
+  <data name="CasesRefresh" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="CasesOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="CasesExpand" xml:space="preserve"><value>Abrir ou fechar o grupo</value></data>
+  <data name="MarkRun" xml:space="preserve"><value>Executar {0}: {1}</value></data>
+  <data name="RunTitle" xml:space="preserve"><value>Execução do TalosStep</value></data>
+  <data name="LiveCase" xml:space="preserve"><value>Caso</value></data>
+  <data name="LiveNothing" xml:space="preserve"><value>Inicie um caso para ver os passos aqui.</value></data>
+  <data name="LiveLost" xml:space="preserve"><value>Visualização ao vivo perdida. O teste continua, e os passos que faltam aparecem quando ele terminar.</value></data>
+  <data name="LiveLostCompleted" xml:space="preserve"><value>Visualização ao vivo perdida. Os passos foram completados com os arquivos de evidência.</value></data>
+  <data name="LiveLostIncomplete" xml:space="preserve"><value>Visualização ao vivo perdida, e não há arquivos de evidência desta tentativa. O resultado está certo, mas alguns passos não são conhecidos.</value></data>
+  <data name="LiveUnavailableCompleted" xml:space="preserve"><value>Este teste não enviou dados ao vivo. Os passos vêm dos arquivos de evidência.</value></data>
+  <data name="LiveUnavailable" xml:space="preserve"><value>Este teste não enviou dados ao vivo e não tem arquivos de evidência. Atualize os pacotes TalosStep do projeto para ver os passos.</value></data>
+  <data name="LiveRunning" xml:space="preserve"><value>em execução</value></data>
+  <data name="LiveUnknown" xml:space="preserve"><value>fim desconhecido</value></data>
+  <data name="LiveOther" xml:space="preserve"><value>Comandos que não pertencem a nenhum passo da feature</value></data>
+  <data name="LiveAction" xml:space="preserve"><value>enviado uma vez</value></data>
+  <data name="LiveCheck" xml:space="preserve"><value>repete até passar</value></data>
+  <data name="LiveSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="LiveOfLimit" xml:space="preserve"><value>{0} s de {1} s</value></data>
+  <data name="LiveOpenEvidence" xml:space="preserve"><value>Abrir evidências</value></data>
+  <data name="LiveNoDefinition" xml:space="preserve"><value>Não há exatamente uma definição para este passo.</value></data>
+  <data name="LiveSteps" xml:space="preserve"><value>Passos</value></data>
+  <data name="LivePid" xml:space="preserve"><value>PID {0}</value></data>
+  <data name="LiveExitCode" xml:space="preserve"><value>código de saída {0}</value></data>
+  <data name="LiveFirstFailure" xml:space="preserve"><value>Causa</value></data>
+  <data name="LiveLaterFailure" xml:space="preserve"><value>Secundária</value></data>
+  <data name="LiveWait" xml:space="preserve"><value>Espera</value></data>
+  <data name="PhaseBefore" xml:space="preserve"><value>Antes</value></data>
+  <data name="PhaseApplication" xml:space="preserve"><value>Aplicação</value></data>
+  <data name="PhaseAfter" xml:space="preserve"><value>Depois</value></data>
+  <data name="PhaseCleanup" xml:space="preserve"><value>Limpeza</value></data>
+  <data name="PhaseBeforeEmpty" xml:space="preserve"><value>Nada foi executado antes da aplicação.</value></data>
+  <data name="PhaseApplicationEmpty" xml:space="preserve"><value>A aplicação não foi iniciada.</value></data>
+  <data name="PhaseApplicationBlocked" xml:space="preserve"><value>A aplicação não foi aberta, porque algo antes dela falhou.</value></data>
+  <data name="PhaseAfterEmpty" xml:space="preserve"><value>Nada foi executado depois da aplicação. Estes comandos só são executados após a saída confirmada.</value></data>
+  <data name="PhaseCleanupEmpty" xml:space="preserve"><value>Não havia dependência para fechar.</value></data>
+  <data name="ProcessPassed" xml:space="preserve"><value>terminou</value></data>
+  <data name="ProcessReady" xml:space="preserve"><value>pronto</value></data>
+  <data name="ProcessStarted" xml:space="preserve"><value>aberta</value></data>
+  <data name="ProcessExited" xml:space="preserve"><value>fechado</value></data>
+  <data name="ProcessForcedExit" xml:space="preserve"><value>fechado à força</value></data>
+  <data name="ProcessExitUnconfirmed" xml:space="preserve"><value>saída não confirmada</value></data>
+  <data name="ProcessFailed" xml:space="preserve"><value>falhou</value></data>
+  <data name="FailureTimeoutException" xml:space="preserve"><value>O limite de tempo acabou antes do fim do passo.</value></data>
+  <data name="FailureDispatchException" xml:space="preserve"><value>A entrada pode já ter sido enviada, por isso o passo não foi repetido.</value></data>
+  <data name="FailureInfrastructureException" xml:space="preserve"><value>O ambiente falhou, não a aplicação. Verifique se a área de trabalho está desbloqueada.</value></data>
+  <data name="FailureOperationCanceledException" xml:space="preserve"><value>A execução foi interrompida.</value></data>
+  <data name="FailureTaskCanceledException" xml:space="preserve"><value>A execução foi interrompida.</value></data>
+  <data name="FailureOther" xml:space="preserve"><value>O passo falhou.</value></data>
+  <data name="CauseCommandFailed" xml:space="preserve"><value>Um comando terminou com um código de saída diferente de 0. Execute-o sozinho e veja o que ele escreve.</value></data>
+  <data name="CauseCommandTimeout" xml:space="preserve"><value>Um comando não terminou no tempo dele. Verifique se ele não espera uma resposta, ou aumente o limite de comando em Timeouts.</value></data>
+  <data name="CauseDependencyExited" xml:space="preserve"><value>Um programa que deve ficar aberto fechou cedo demais. Inicie-o sozinho e veja o log dele.</value></data>
+  <data name="CauseDependencyTimeout" xml:space="preserve"><value>Um programa foi iniciado, mas não ficou pronto a tempo. Confira o título da janela ou a condição, ou aumente o limite dele.</value></data>
+  <data name="CauseApplicationFailed" xml:space="preserve"><value>A aplicação fechou com um código de saída diferente de 0. Abra-a sozinha e procure um erro.</value></data>
+  <data name="CauseApplicationForcedExit" xml:space="preserve"><value>A aplicação não fechou quando foi solicitada, por isso o framework a encerrou. Procure uma caixa de diálogo aberta, como uma pergunta sobre salvar.</value></data>
+  <data name="CauseProcessExitUnconfirmed" xml:space="preserve"><value>O framework não conseguiu confirmar o fim de um processo. Verifique-o no Gerenciador de Tarefas antes da próxima execução.</value></data>
+  <data name="CauseApplicationAlreadyRunning" xml:space="preserve"><value>Este processo de teste já está executando a mesma aplicação. Não execute ao mesmo tempo testes que a abrem.</value></data>
+  <data name="CauseAttemptTimeout" xml:space="preserve"><value>A tentativa inteira passou do limite. Veja qual passo usou o tempo, ou aumente attemptTimeoutMs.</value></data>
+  <data name="InspectorTitle" xml:space="preserve"><value>Inspetor do TalosStep</value></data>
+  <data name="RecorderTitle" xml:space="preserve"><value>Gravador do TalosStep</value></data>
+  <data name="ScreenChoose" xml:space="preserve"><value>Abra o aplicativo, atualize a lista e escolha a janela.</value></data>
+  <data name="ScreenWindow" xml:space="preserve"><value>Janela</value></data>
+  <data name="ScreenRefresh" xml:space="preserve"><value>Atualizar lista</value></data>
+  <data name="ScreenRestart" xml:space="preserve"><value>Reiniciar inspetor</value></data>
+  <data name="ScreenNoAccess" xml:space="preserve"><value>sem acesso</value></data>
+  <data name="ScreenNoWindows" xml:space="preserve"><value>Nenhuma janela visível foi encontrada.</value></data>
+  <data name="ScreenElevated" xml:space="preserve"><value>Este aplicativo é executado como administrador, então o Visual Studio não consegue lê-lo. Inicie o aplicativo sem direitos de administrador.</value></data>
+  <data name="ScreenMasksUnknown" xml:space="preserve"><value>Alguns controles ocultos do projeto de teste são definidos por código que não pode ser lido aqui. Confira a imagem antes de compartilhá-la.</value></data>
+  <data name="ScreenInserted" xml:space="preserve"><value>O código foi inserido. Desfazer o remove de uma vez.</value></data>
+  <data name="ScreenRuntimeMissing" xml:space="preserve"><value>O inspetor precisa do .NET 10 Desktop Runtime. Instale-o em https://dotnet.microsoft.com/download e atualize a lista.</value></data>
+  <data name="ScreenStopped" xml:space="preserve"><value>O inspetor falhou muitas vezes. Reinicie-o para tentar de novo.</value></data>
+  <data name="ScreenGone" xml:space="preserve"><value>A janela foi fechada. Atualize a lista.</value></data>
+  <data name="ScreenStalled" xml:space="preserve"><value>O aplicativo não responde. Espere ou feche-o e depois reinicie o inspetor.</value></data>
+  <data name="ControlGone" xml:space="preserve"><value>não existe mais</value></data>
+  <data name="ControlRemoved" xml:space="preserve"><value>O controle não existe mais. Leia os controles novamente.</value></data>
+  <data name="InspectorTree" xml:space="preserve"><value>Controles</value></data>
+  <data name="InspectorRead" xml:space="preserve"><value>Ler controles</value></data>
+  <data name="InspectorPick" xml:space="preserve"><value>Escolher na tela</value></data>
+  <data name="InspectorPicking" xml:space="preserve"><value>Clique em um controle da janela escolhida. O aplicativo não recebe o clique. Esc cancela.</value></data>
+  <data name="InspectorPicture" xml:space="preserve"><value>Mostrar imagem</value></data>
+  <data name="InspectorPartial" xml:space="preserve"><value>Este nível tem controles demais ou demora demais, então alguns não aparecem.</value></data>
+  <data name="InspectorSuggestions" xml:space="preserve"><value>Seletores que encontram só este controle</value></data>
+  <data name="InspectorNoSelector" xml:space="preserve"><value>Nenhum seletor é único. {0} precisa de um AutomationId no aplicativo.</value></data>
+  <data name="InspectorUse" xml:space="preserve"><value>Usar</value></data>
+  <data name="InspectorSelector" xml:space="preserve"><value>Seletor (#Id ou nome exato)</value></data>
+  <data name="InspectorPanels" xml:space="preserve"><value>Painéis, de fora para dentro, separados por &gt;</value></data>
+  <data name="InspectorDialog" xml:space="preserve"><value>Diálogo</value></data>
+  <data name="InspectorTest" xml:space="preserve"><value>Testar seletor</value></data>
+  <data name="InspectorCommand" xml:space="preserve"><value>Comando</value></data>
+  <data name="InspectorInsert" xml:space="preserve"><value>Inserir no teste</value></data>
+  <data name="InspectorChooseCommand" xml:space="preserve"><value>Escolha primeiro um controle, um comando e um seletor.</value></data>
+  <data name="InspectorNoCursor" xml:space="preserve"><value>Coloque primeiro o cursor em um teste C#. O código vai para esse lugar.</value></data>
+  <data name="InspectorNoPicture" xml:space="preserve"><value>Não há imagem. A janela está minimizada ou protegida, ou um controle oculto não pôde ser coberto.</value></data>
+  <data name="PictureHidden" xml:space="preserve"><value>Campos de senha e os controles ocultos do projeto de teste estão cobertos.</value></data>
+  <data name="PictureUnavailable" xml:space="preserve"><value>A janela de imagem não está disponível.</value></data>
+  <data name="SelectorFound" xml:space="preserve"><value>Um controle. O teste usa este.</value></data>
+  <data name="SelectorWaiting" xml:space="preserve"><value>Nenhum controle. O teste espera por ele até o limite do passo.</value></data>
+  <data name="SelectorAmbiguous" xml:space="preserve"><value>{0} controles correspondem. O teste para com AmbiguousElement e não envia nenhuma entrada. Escolha um deles para ver um escopo que os separa.</value></data>
+  <data name="SelectorScopeMissing" xml:space="preserve"><value>O painel ou diálogo não foi encontrado. O teste espera por ele até o limite do passo.</value></data>
+  <data name="SelectorScopeAmbiguous" xml:space="preserve"><value>Mais de um painel ou diálogo corresponde. O teste para e não envia nenhuma entrada.</value></data>
+  <data name="SelectorInvalid" xml:space="preserve"><value>Escreva #Id ou o nome exato.</value></data>
+  <data name="SelectorGeneratedId" xml:space="preserve"><value>Este ID parece gerado, então pode mudar.</value></data>
+  <data name="SelectorDependsOnLanguage" xml:space="preserve"><value>Este nome pode mudar com o idioma do aplicativo.</value></data>
+  <data name="SelectorHiddenInEvidence" xml:space="preserve"><value>A evidência oculta este seletor.</value></data>
+  <data name="DetailType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="DetailName" xml:space="preserve"><value>Nome</value></data>
+  <data name="DetailPanel" xml:space="preserve"><value>Dentro de</value></data>
+  <data name="DetailState" xml:space="preserve"><value>Estado</value></data>
+  <data name="DetailPatterns" xml:space="preserve"><value>Padrões</value></data>
+  <data name="DetailNone" xml:space="preserve"><value>(nenhum)</value></data>
+  <data name="StateEnabled" xml:space="preserve"><value>habilitado</value></data>
+  <data name="StateDisabled" xml:space="preserve"><value>desabilitado</value></data>
+  <data name="StateOffscreen" xml:space="preserve"><value>fora da área visível</value></data>
+  <data name="StateReadOnly" xml:space="preserve"><value>somente leitura</value></data>
+  <data name="StatePassword" xml:space="preserve"><value>campo de senha</value></data>
+  <data name="RecorderNotice" xml:space="preserve"><value>Gravando "{0}". Só esta janela e seus diálogos são observados.</value></data>
+  <data name="RecorderLost" xml:space="preserve"><value>A gravação foi perdida. Os passos já lidos continuam aqui.</value></data>
+  <data name="RecorderSecret" xml:space="preserve"><value>Senha. Nunca é gravada.</value></data>
+  <data name="RecorderValueHidden" xml:space="preserve"><value>Texto digitado não gravado. O código recebe uma constante.</value></data>
+  <data name="RecorderInclude" xml:space="preserve"><value>Incluir o texto</value></data>
+  <data name="RecorderStart" xml:space="preserve"><value>Gravar</value></data>
+  <data name="RecorderAddCheck" xml:space="preserve"><value>Adicionar verificação</value></data>
+  <data name="RecorderStartFirst" xml:space="preserve"><value>Inicie uma gravação primeiro.</value></data>
+  <data name="RecorderSteps" xml:space="preserve"><value>Passos gravados</value></data>
+  <data name="RecorderDoubts" xml:space="preserve"><value>Não gravados. Adicione à mão se o teste precisar.</value></data>
+  <data name="RecorderNoCheck" xml:space="preserve"><value>A gravação não tem nenhuma verificação, então o teste não provaria nada. Adicione uma.</value></data>
+  <data name="RecorderStyle" xml:space="preserve"><value>Código</value></data>
+  <data name="RecorderFluent" xml:space="preserve"><value>C# fluente</value></data>
+  <data name="RecorderCaseId" xml:space="preserve"><value>ID do caso, como REG-001</value></data>
+  <data name="RecorderTitleLabel" xml:space="preserve"><value>Título</value></data>
+  <data name="RecorderWrite" xml:space="preserve"><value>Gerar prévia</value></data>
+  <data name="RecorderCode" xml:space="preserve"><value>Teste, antes de inserir</value></data>
+  <data name="RecorderDefinitions" xml:space="preserve"><value>Novas definições de passo</value></data>
+  <data name="RecorderReused" xml:space="preserve"><value>Definições existentes que são reaproveitadas:
+{0}</value></data>
+  <data name="RecorderInsert" xml:space="preserve"><value>Inserir</value></data>
+  <data name="RecorderNoFeature" xml:space="preserve"><value>Coloque primeiro o cursor em um arquivo .feature. O cenário vai para esse arquivo.</value></data>
+  <data name="EditNoProject" xml:space="preserve"><value>O arquivo não pertence a um projeto de teste do TalosStep.</value></data>
+  <data name="EditNothingRecorded" xml:space="preserve"><value>Nada foi gravado.</value></data>
+  <data name="EditNotInClass" xml:space="preserve"><value>Coloque o cursor em uma classe do projeto de teste.</value></data>
+  <data name="EditNotInChain" xml:space="preserve"><value>Coloque o cursor em uma sequência de comandos, como Act(ui =&gt; ui.Click("Save")).</value></data>
+  <data name="EditWrongStep" xml:space="preserve"><value>Uma ação vai em Act e uma verificação vai em Check. Coloque o cursor no lugar certo.</value></data>
+  <data name="EditScopedCheck" xml:space="preserve"><value>Uma verificação não pode usar painel nem diálogo como escopo. O controle precisa de um AutomationId no aplicativo.</value></data>
+  <data name="EditNoRegistry" xml:space="preserve"><value>Nenhuma classe com definições de passo foi encontrada para esta feature.</value></data>
+  <data name="EditInvalidCode" xml:space="preserve"><value>O código C# não é válido. Nada foi alterado.</value></data>
+  <data name="EditInvalidFeature" xml:space="preserve"><value>O cenário não é válido. Nada foi alterado.</value></data>
+  <data name="DoubtNotByPerson" xml:space="preserve"><value>o aplicativo mudou, não uma pessoa.</value></data>
+  <data name="DoubtNoSelector" xml:space="preserve"><value>nenhum seletor encontra só este controle.</value></data>
+  <data name="DoubtGone" xml:space="preserve"><value>o controle sumiu antes de ser lido.</value></data>
+  <data name="DoubtCheckNeedsScope" xml:space="preserve"><value>uma verificação não tem escopo, e o controle precisa de um.</value></data>
+  <data name="EvidenceTitle" xml:space="preserve"><value>Evidências do TalosStep</value></data>
+  <data name="EvidenceNothing" xml:space="preserve"><value>Abra as evidências de um caso com falha pelo painel de execução ou escolha a pasta de uma tentativa.</value></data>
+  <data name="EvidenceValid" xml:space="preserve"><value>As evidências podem ser lidas.</value></data>
+  <data name="EvidenceMissing" xml:space="preserve"><value>A pasta não existe ou está vazia. As evidências foram apagadas ou movidas.</value></data>
+  <data name="EvidenceInterrupted" xml:space="preserve"><value>Esta pasta não tem manifesto. A tentativa foi interrompida antes do fim, ou esta não é a pasta de uma tentativa.</value></data>
+  <data name="EvidenceCorrupt" xml:space="preserve"><value>O manifesto não pode ser lido. Execute o caso de novo para gerar novas evidências.</value></data>
+  <data name="EvidenceNewer" xml:space="preserve"><value>Uma versão mais nova do TalosStep gravou estas evidências. Atualize a extensão para lê-las.</value></data>
+  <data name="EvidenceOtherCase" xml:space="preserve"><value>Esta pasta tem as evidências de outro caso.</value></data>
+  <data name="EvidenceNoSteps" xml:space="preserve"><value>O caso terminou antes do primeiro comando. Os arquivos abaixo são tudo o que foi registrado.</value></data>
+  <data name="EvidenceTimedOut" xml:space="preserve"><value>tempo esgotado</value></data>
+  <data name="EvidenceDurationOfLimit" xml:space="preserve"><value>{0}, com limite de {1} na configuração atual</value></data>
+  <data name="EvidenceExpected" xml:space="preserve"><value>Esperado no código: {0}</value></data>
+  <data name="EvidenceFoundInPicture" xml:space="preserve"><value>O TalosStep não registra o que a verificação encontrou. Veja a imagem do momento.</value></data>
+  <data name="EvidenceExample" xml:space="preserve"><value>Linha do exemplo: {0}</value></data>
+  <data name="EvidenceVersion" xml:space="preserve"><value>Versão do aplicativo: {0}</value></data>
+  <data name="EvidenceRevision" xml:space="preserve"><value>Revisão do código: {0}</value></data>
+  <data name="EvidenceFeatureChanged" xml:space="preserve"><value>O arquivo .feature mudou depois desta execução, então uma linha pode não ser a mesma.</value></data>
+  <data name="VideoDisabled" xml:space="preserve"><value>A gravação está desligada.</value></data>
+  <data name="VideoRetained" xml:space="preserve"><value>A gravação foi mantida.</value></data>
+  <data name="VideoDiscarded" xml:space="preserve"><value>A gravação foi descartada, porque o caso passou.</value></data>
+  <data name="VideoUnavailable" xml:space="preserve"><value>A gravação não pôde ser feita.</value></data>
+  <data name="EvidenceDropped" xml:space="preserve"><value>Quadros não gravados: {0}</value></data>
+  <data name="FaultRefused" xml:space="preserve"><value>{0} foi recusado, porque está fora da pasta ou é um link.</value></data>
+  <data name="FaultMissing" xml:space="preserve"><value>{0} não existe.</value></data>
+  <data name="FaultDamaged" xml:space="preserve"><value>{0} está danificado ou incompleto.</value></data>
+  <data name="EvidenceSummaryStep" xml:space="preserve"><value>Passo {0} ({1}): {2}, {3}</value></data>
+  <data name="EvidenceOnlyHere" xml:space="preserve"><value>só nesta execução</value></data>
+  <data name="EvidenceOnlyPassed" xml:space="preserve"><value>só na execução aprovada</value></data>
+  <data name="EvidenceOtherState" xml:space="preserve"><value>outro resultado</value></data>
+  <data name="EvidenceFirstDifference" xml:space="preserve"><value>Primeira diferença</value></data>
+  <data name="EvidenceNoPassed" xml:space="preserve"><value>Nenhuma execução anterior deste caso passou com evidências neste computador.</value></data>
+  <data name="EvidencePassedUnreadable" xml:space="preserve"><value>As evidências da última execução aprovada sumiram ou estão danificadas.</value></data>
+  <data name="EvidencePassedNoPicture" xml:space="preserve"><value>A última execução aprovada não tem imagem, porque as gravações só são mantidas nas falhas. Os passos e os tempos ainda são comparados.</value></data>
+  <data name="EvidenceFailurePicture" xml:space="preserve"><value>Falha</value></data>
+  <data name="EvidencePictureOfStep" xml:space="preserve"><value>{0}, passo {1}</value></data>
+  <data name="EvidenceVideoUnreadable" xml:space="preserve"><value>A gravação não pode ser exibida aqui. Abra-a no player.</value></data>
+  <data name="EvidenceNoPicture" xml:space="preserve"><value>Não há imagem deste momento.</value></data>
+  <data name="EvidenceNearest" xml:space="preserve"><value>Este não é o momento do passo. É a imagem mais próxima: {0}.</value></data>
+  <data name="EvidenceNoDifferencePicture" xml:space="preserve"><value>As duas execuções precisam de uma imagem deste passo para destacar as diferenças.</value></data>
+  <data name="EvidenceOtherSize" xml:space="preserve"><value>A janela tinha outro tamanho: {0} x {1} agora e {2} x {3} na execução aprovada. As diferenças não são destacadas.</value></data>
+  <data name="EvidenceOtherPictures" xml:space="preserve"><value>As duas imagens têm tamanhos diferentes, então as diferenças não são destacadas.</value></data>
+  <data name="EvidenceChangedShare" xml:space="preserve"><value>{0:P1} da imagem mudou. Isso ajuda a olhar e não muda o resultado do teste.</value></data>
+  <data name="EvidenceProject" xml:space="preserve"><value>Qual projeto tem este caso?</value></data>
+  <data name="EvidenceNoPlace" xml:space="preserve"><value>Este passo não tem um lugar conhecido no código. O .feature pode ter mudado, ou nenhum projeto foi escolhido.</value></data>
+  <data name="EvidenceNoProject" xml:space="preserve"><value>Abra primeiro uma solução com um projeto de teste do TalosStep.</value></data>
+  <data name="EvidenceKept" xml:space="preserve"><value>As próximas execuções iniciadas no Visual Studio mantêm a gravação. Você pode desligar isso em Ferramentas &gt; Opções &gt; TalosStep.</value></data>
+  <data name="RunFixedVideo" xml:space="preserve"><value>As gravações das execuções aprovadas não são mantidas, porque o código do projeto escolhe outro valor aqui:
+{0}</value></data>
+  <data name="EvidenceOpenFolder" xml:space="preserve"><value>Abrir pasta de evidências</value></data>
+  <data name="EvidenceGoToStep" xml:space="preserve"><value>Ir para o passo</value></data>
+  <data name="EvidenceGoToDefinition" xml:space="preserve"><value>Ir para a definição</value></data>
+  <data name="EvidenceRunAgain" xml:space="preserve"><value>Executar de novo</value></data>
+  <data name="EvidenceCopySummary" xml:space="preserve"><value>Copiar resumo</value></data>
+  <data name="EvidenceShowFolder" xml:space="preserve"><value>Mostrar no Explorer</value></data>
+  <data name="EvidenceOpenPlayer" xml:space="preserve"><value>Abrir no player</value></data>
+  <data name="EvidenceEnlarge" xml:space="preserve"><value>Ampliar</value></data>
+  <data name="EvidenceTimelineLabel" xml:space="preserve"><value>Linha do tempo da gravação</value></data>
+  <data name="EvidenceThisRun" xml:space="preserve"><value>Esta execução</value></data>
+  <data name="EvidencePassedRun" xml:space="preserve"><value>Última execução aprovada</value></data>
+  <data name="EvidencePictures" xml:space="preserve"><value>Capturas</value></data>
+  <data name="EvidenceMark" xml:space="preserve"><value>Destacar as diferenças</value></data>
+  <data name="EvidenceKeepVideos" xml:space="preserve"><value>Manter as evidências das execuções aprovadas</value></data>
+  <data name="EvidenceClean" xml:space="preserve"><value>Limpar</value></data>
+  <data name="EvidenceChooseAll" xml:space="preserve"><value>Escolher todas</value></data>
+  <data name="EvidenceDelete" xml:space="preserve"><value>Apagar</value></data>
+  <data name="EvidenceCleanTotal" xml:space="preserve"><value>{0} tentativas, {1}</value></data>
+  <data name="EvidenceCleanQuestion" xml:space="preserve"><value>Apagar as evidências de {0} tentativas ({1})? Isso não pode ser desfeito.</value></data>
+  <data name="EvidenceKeptFolders" xml:space="preserve"><value>{0} pastas não foram apagadas, porque mudaram ou estão em uso.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>A área de transferência está em uso por outro programa. Tente de novo.</value></data>
+</root>

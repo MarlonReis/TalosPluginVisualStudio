@@ -1,0 +1,52 @@
+<DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:vs="http://schemas.microsoft.com/visualstudio/extensibility/2022/xaml"
+              xmlns:styles="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
+              xmlns:colors="clr-namespace:Microsoft.VisualStudio.PlatformUI;assembly=Microsoft.VisualStudio.Shell.15.0">
+    <DataTemplate.Resources>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.TextBoxStyleKey}}" />
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.ButtonStyleKey}}" />
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.ComboBoxStyleKey}}" />
+        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.CheckBoxStyleKey}}">
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.TextBlockEnvironmentForegroundStyleKey}}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,8,0,2" />
+        </Style>
+    </DataTemplate.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Width="560" MaxHeight="640">
+        <StackPanel Margin="16">
+            <StackPanel IsEnabled="{Binding CanEdit}">
+                <TextBlock Text="{Binding NameText}" />
+                <TextBox Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding NameText}" />
+                <TextBlock Text="{Binding FolderText}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="{Binding BrowseText}" Command="{Binding BrowseFolder}" />
+                    <TextBox Text="{Binding Folder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding FolderText}" />
+                </DockPanel>
+                <TextBlock Text="{Binding ApplicationText}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="{Binding BrowseText}" Command="{Binding BrowseApplication}" />
+                    <TextBox Text="{Binding Application, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding ApplicationText}" />
+                </DockPanel>
+                <TextBlock Text="{Binding WindowText}" />
+                <TextBox Text="{Binding WindowTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding WindowText}" />
+                <TextBlock Text="{Binding WindowsText}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="{Binding RefreshText}" Command="{Binding RefreshWindows}" />
+                    <ComboBox ItemsSource="{Binding Windows}" SelectedItem="{Binding SelectedWindow, Mode=TwoWay}" AutomationProperties.Name="{Binding WindowsText}" />
+                </DockPanel>
+                <StackPanel Margin="0,10,0,0">
+                    <CheckBox Content="{Binding ScreenshotText}" IsChecked="{Binding ScreenshotOnFailure, Mode=TwoWay}" />
+                    <CheckBox Content="{Binding VideoText}" IsChecked="{Binding VideoOnFailure, Mode=TwoWay}" />
+                    <CheckBox Content="{Binding SampleText}" IsChecked="{Binding SampleFeature, Mode=TwoWay}" />
+                    <CheckBox Content="{Binding LifecycleText}" IsChecked="{Binding Lifecycle, Mode=TwoWay}" />
+                </StackPanel>
+                <Button Margin="0,10,0,0" HorizontalAlignment="Left" Content="{Binding CreateText}" Command="{Binding Create}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Message}" FontWeight="Bold" AutomationProperties.LiveSetting="Assertive" />
+            <TextBlock Text="{Binding Output}" />
+        </StackPanel>
+    </ScrollViewer>
+</DataTemplate>

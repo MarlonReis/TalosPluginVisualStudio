@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="[4.5.3]" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="[18.12.0]" />
+    <ProjectReference Include="../../src/TalosStep.Ide.Host/TalosStep.Ide.Host.csproj" />
+    <!-- The fidelity tests read the feature files and the C# files of the repository. They never build them. -->
+    <AssemblyMetadata Include="TalosStepRoot" Value="$(TalosStepRoot)" />
+    <AssemblyMetadata Include="InProcFolder" Value="$(IdeRoot)src/TalosStep.VisualStudio.InProc/" />
+  </ItemGroup>
+</Project>
