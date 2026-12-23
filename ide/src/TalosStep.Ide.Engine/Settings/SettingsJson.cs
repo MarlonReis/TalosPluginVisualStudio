@@ -92,7 +92,7 @@ internal sealed class SettingsJson
             return new SettingsJson(text, canEdit: false, hasComments, mistake, [.. entries], open);
         }
 
-        int Characters(long offset) => Encoding.UTF8.GetCharCount(bytes, 0, (int)offset);
+        int Characters(long offset) => Encoding.UTF8.GetCharCount(bytes.AsSpan(..(int)offset));
     }
 
     /// <summary>Returns the text with one key set to a JSON value. A new key goes after the last one, with the same indentation.</summary>

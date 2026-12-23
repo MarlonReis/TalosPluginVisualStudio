@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -29,6 +30,20 @@ internal sealed class TestFolder : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text);
         return path;
+    }
+
+    /// <summary>True when a process that a script started has ended, or ends in a moment.</summary>
+    public static bool HasEnded(int processId)
+    {
+        try
+        {
+            using Process process = Process.GetProcessById(processId);
+            return process.WaitForExit(5000);
+        }
+        catch (ArgumentException)
+        {
+            return true;
+        }
     }
 
     public void Dispose() => Directory.Delete(Root, recursive: true);

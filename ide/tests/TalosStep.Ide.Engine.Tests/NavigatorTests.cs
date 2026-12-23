@@ -67,6 +67,8 @@ public sealed class NavigatorTests
         await CountAsync(steps, 0);
         project.Write("A.feature", "Feature: A\nScenario: s\nGiven ready");
 
+        // A watched project is not read again without a reason.
+        Assert.AreEqual(0, (await navigator.ListUsagesAsync(steps, Token)).Definitions.Single().Cases.Count);
         lost();
 
         Assert.AreEqual(1, (await navigator.ListUsagesAsync(steps, Token)).Definitions.Single().Cases.Count);
@@ -92,7 +94,8 @@ public sealed class NavigatorTests
         string steps = project.Write("S.cs", Suite);
         string feature = project.Write("A.feature", "Feature: A\nScenario: s\nGiven ready");
 
-        Assert.AreEqual(0, (await navigator.ListUsagesAsync(steps, Token)).Definitions.Count);
+        UsageListResult none = await navigator.ListUsagesAsync(steps, Token);
+        Assert.AreEqual((0, false), (none.Definitions.Count, none.IsPartial));
         Assert.AreEqual(0, (await navigator.ListResultsAsync(feature, Token)).Cases.Count);
         Assert.AreEqual(RenameRefusal.NotFound, (await RenameAsync(new SourcePosition(steps, 1, 1), "ready", "x")).Refusal);
         EngineException failure = await Assert.ThrowsExactlyAsync<EngineException>(() => navigator.ListUsagesAsync("S.cs", Token));

@@ -147,6 +147,7 @@ public sealed class ProjectCreatorTests
         NewProjectResult result = await Creator(tools).CreateAsync(Request("New"), TestContext.CancellationToken);
 
         Assert.AreEqual(NewProjectProblem.Disk, result.Problems.Single());
+        Assert.IsFalse(Directory.Exists(tools.Commands[0].Folder));
         CollectionAssert.AreEqual(new[] { folder.PathOf("New/b/c.txt") }, Directory.GetFiles(folder.PathOf("New"), "*", SearchOption.AllDirectories));
         Assert.AreEqual("theirs", File.ReadAllText(folder.PathOf("New/b/c.txt")));
     }
@@ -246,6 +247,37 @@ public sealed class ProjectCreatorTests
 
         Assert.IsLessThan(30, clock.Elapsed.TotalSeconds);
     }
+
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public async Task CancelEndsWhatTheCommandStarted()
+    {
+        using CancellationTokenSource source = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+        TaskCompletionSource<string> child = new();
+        Task<int?> running = new ToolRunner().RunAsync(
+            new ToolCommand("/bin/sh", ["-c", "sleep 60 & echo $!; wait"], folder.Root), line => child.TrySetResult(line), source.Token);
+        int id = int.Parse(await child.Task, System.Globalization.CultureInfo.InvariantCulture);
+
+        await source.CancelAsync();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => running);
+        Assert.IsTrue(TestFolder.HasEnded(id));
+    }
+
+    /// <summary>The input of this process belongs to the editor. A command that reads must find an end and not wait.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public async Task ACommandHasNoInput() => Assert.AreEqual(
+        0,
+        await new ToolRunner().RunAsync(new ToolCommand("/bin/cat", [], folder.Root), _ => { }, TestContext.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken));
+
+    [TestMethod]
+    public async Task ACanceledCommandNeverStarts() => await Assert.ThrowsAsync<OperationCanceledException>(
+        () => new ToolRunner().RunAsync(new ToolCommand(folder.PathOf("missing"), [], folder.Root), _ => { }, new CancellationToken(true)));
+
+    [TestMethod]
+    public void CommandsShowNoWindow() => Assert.IsTrue(ToolRunner.CreateStartInfo(new ToolCommand("dotnet", [], folder.Root)).CreateNoWindow);
 
     [TestMethod]
     public void WindowTitlesAreOrderedAndUnique()

@@ -162,9 +162,9 @@ public sealed class ProjectLoader : IProjectLoader
         }
 
         string[] frameworks = Frameworks(evaluated);
-        if (frameworks.Length > 0)
+        if (frameworks is [var first, ..])
         {
-            string chosen = frameworks.FirstOrDefault(name => name.Equals(framework, StringComparison.OrdinalIgnoreCase), frameworks[0]);
+            string chosen = frameworks.FirstOrDefault(name => name.Equals(framework, StringComparison.OrdinalIgnoreCase), first);
             project = await evaluator.EvaluateAsync(projectFile, chosen, cancellationToken);
         }
 

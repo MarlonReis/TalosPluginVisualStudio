@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -44,6 +45,20 @@ public sealed class HostConnectionTests
         Assert.IsFalse(sessions[1].Disposed);
     }
 
+    /// <summary>Only a crash uses the limit of restarts, and a good start ends the repair.</summary>
+    [TestMethod]
+    public async Task ChangesOfTheFolderHaveNoLimit()
+    {
+        await using HostConnection connection = Create(Healthy());
+
+        for (int change = 0; change < RestartBudget.Limit + 3; change++)
+        {
+            await connection.ConnectAsync("/" + change, CancellationToken.None);
+        }
+
+        Assert.IsTrue(sessions[^1].IsAlive);
+    }
+
     [TestMethod]
     public async Task CrashIsRepairedThreeTimesAndThenStops()
     {
@@ -61,6 +76,52 @@ public sealed class HostConnectionTests
         await AssertUnavailableAsync(connection, HostFailure.RestartLimitReached);
         await AssertUnavailableAsync(connection, HostFailure.RestartLimitReached);
         Assert.AreEqual(1 + RestartBudget.Limit, launcher.Launches);
+    }
+
+    /// <summary>The start after a stop is a normal one, so it works also when no repair is left.</summary>
+    [TestMethod]
+    public async Task AStopEndsTheRepair()
+    {
+        using CancellationTokenSource source = new();
+        bool isBroken = false;
+        FakeLauncher healthy = Healthy();
+        FakeLauncher launcher = new((_, token) =>
+        {
+            if (!isBroken)
+            {
+                return healthy.LaunchAsync(token);
+            }
+
+            source.Cancel();
+            return Task.FromException<IHostSession>(new HostStartException("broken"));
+        });
+        await using HostConnection connection = Create(launcher);
+        await connection.ConnectAsync("/a", CancellationToken.None);
+        for (int restart = 1; restart < RestartBudget.Limit; restart++)
+        {
+            sessions[^1].IsAlive = false;
+            await connection.ConnectAsync("/a", CancellationToken.None);
+        }
+
+        // The last repair is used by a start that fails and that the user cancels.
+        (sessions[^1].IsAlive, isBroken) = (false, true);
+        await Assert.ThrowsAsync<OperationCanceledException>(() => connection.ConnectAsync("/a", source.Token));
+        isBroken = false;
+        await connection.StopAsync();
+
+        Assert.AreEqual("1.0.0", (await connection.ConnectAsync("/a", CancellationToken.None)).HostVersion);
+    }
+
+    [TestMethod]
+    public void ARestartIsForgottenAtTheEndOfTheWindow()
+    {
+        RestartBudget budget = new(clock);
+        Assert.IsTrue(Enumerable.Range(0, RestartBudget.Limit).All(_ => budget.TryTake()));
+        Assert.IsFalse(budget.TryTake());
+
+        clock.Now += RestartBudget.Window;
+
+        Assert.IsTrue(budget.TryTake());
     }
 
     [TestMethod]
@@ -113,6 +174,28 @@ public sealed class HostConnectionTests
         InitializeResult result = await connection.RestartAsync("/a", CancellationToken.None);
 
         Assert.AreEqual("1.0.0", result.HostVersion);
+    }
+
+    [TestMethod]
+    public async Task ARestartByHandDoesNotUseTheLimit()
+    {
+        FakeLauncher healthy = Healthy();
+        await using HostConnection connection = Create(new FakeLauncher((_, token) => healthy.LaunchAsync(token)));
+        await connection.ConnectAsync("/a", CancellationToken.None);
+        for (int restart = 0; restart < RestartBudget.Limit; restart++)
+        {
+            sessions[^1].IsAlive = false;
+            await connection.ConnectAsync("/a", CancellationToken.None);
+        }
+
+        sessions[^1].IsAlive = false;
+        await AssertUnavailableAsync(connection, HostFailure.RestartLimitReached);
+        await connection.RestartAsync("/a", CancellationToken.None);
+        for (int restart = 0; restart < RestartBudget.Limit; restart++)
+        {
+            sessions[^1].IsAlive = false;
+            await connection.ConnectAsync("/a", CancellationToken.None);
+        }
     }
 
     [TestMethod]

@@ -20,7 +20,7 @@ internal static class ProjectPaths
     {
         string relative = Path.GetRelativePath(Path.GetDirectoryName(projectFile)!, path);
         string[] parts = relative.Split(Path.DirectorySeparatorChar);
-        return !Path.IsPathRooted(relative) && parts[0] != ".." && !parts.Any(part => IsOutputFolder(part));
+        return !Path.IsPathRooted(relative) && parts is not ["..", ..] && !parts.Any(part => IsOutputFolder(part));
     }
 
     /// <summary>True for files under <c>bin</c> or <c>obj</c> of the project. Linked files outside its folder are kept.</summary>

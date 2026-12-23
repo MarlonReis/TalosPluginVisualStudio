@@ -43,9 +43,50 @@ public sealed class HostProcessTests
         Process slow = StartIdleHost();
         using Process watched = Process.GetProcessById(slow.Id);
 
+        Assert.IsFalse(await ProcessHostSession.WaitAsync(watched, TimeSpan.Zero));
         await ProcessHostSession.EndAsync(slow, TimeSpan.Zero);
 
         Assert.IsTrue(watched.HasExited);
+        Assert.IsTrue(await ProcessHostSession.WaitAsync(watched, TimeSpan.FromSeconds(10)));
+    }
+
+    /// <summary>A helper that never had a run has nothing to clean up, so nothing stays after the session.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public async Task AHelperWithoutRunsEndsWithTheSession()
+    {
+        System.IO.Pipelines.Pipe pipe = new();
+        Process stuck = Process.Start("/bin/sleep", "30");
+        using Process watched = Process.GetProcessById(stuck.Id);
+
+        await new ProcessHostSession(stuck, new Duplex(pipe.Reader.AsStream())).DisposeAsync();
+
+        Assert.IsTrue(watched.HasExited);
+    }
+
+    /// <summary>A helper that is saving or cleaning up needs a moment after its pipe closed.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public async Task TheHelperHasTimeToEndByItself()
+    {
+        string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        ProcessStartInfo start = new("/bin/sh");
+        foreach (string argument in new[] { "-c", "sleep 0.3; : > \"$0\"", file })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        try
+        {
+            System.IO.Pipelines.Pipe pipe = new();
+            await new ProcessHostSession(Process.Start(start)!, new Duplex(pipe.Reader.AsStream())).DisposeAsync();
+
+            Assert.IsTrue(File.Exists(file));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
     }
 
     /// <summary>The connection can stay open for a moment after the process ended.</summary>
@@ -231,6 +272,12 @@ public sealed class HostProcessTests
         await source.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(() => Launcher(HostAssembly).LaunchAsync(source.Token));
+
+        // The runtime is known at once, so the process already starts. It needs more time than this to open its pipe.
+        FakeDotnet dotnet = new(DotnetCommand.Installed().Path, "Microsoft.NETCore.App 10.0.0 [/x]");
+        ProcessHostLauncher launcher = new(new HostProgram(dotnet, HostAssembly, log), TimeSpan.FromSeconds(20));
+        using CancellationTokenSource later = new(TimeSpan.FromMilliseconds(20));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => launcher.LaunchAsync(later.Token));
     }
 
     /// <summary>A connection that says nothing.</summary>

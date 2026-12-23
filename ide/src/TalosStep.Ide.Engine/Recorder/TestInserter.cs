@@ -60,7 +60,7 @@ public sealed class TestInserter(IFeatureAnalyzer analyzer)
         }
 
         string source = lines.ToString();
-        MemberDeclarationSyntax? before = type.Members.LastOrDefault(member => member.SpanStart <= line.End);
+        MemberDeclarationSyntax? before = type.Members.LastOrDefault(member => lines.Lines.IndexOf(member.SpanStart) < request.Line);
         SyntaxToken last = before?.GetLastToken() ?? type.OpenBraceToken;
         string newLine = CodeStyle.NewLineOf(source);
         string text = lines.Lines.GetLineFromPosition(type.SpanStart).ToString();
@@ -87,7 +87,7 @@ public sealed class TestInserter(IFeatureAnalyzer analyzer)
         string code = string.Concat(LinesOf(request.Code).Select(item => (item.Length == 0 ? string.Empty : indent + item) + newLine));
         int end = source.TrimEnd().Length;
         string added = newLine + newLine + code;
-        FeatureDocument after = analyzer.Analyze(document.Path, source[..end] + added, 0, null, cancellationToken);
+        FeatureDocument after = analyzer.Analyze(document.Path, source[..end] + added, document.Version, null, cancellationToken);
         if (!after.IsValid || after.Cases.Length <= document.Cases.Length)
         {
             return InsertedCode.Refuse(EditRefusal.InvalidFeature);

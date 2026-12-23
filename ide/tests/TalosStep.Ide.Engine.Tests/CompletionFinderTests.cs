@@ -131,6 +131,7 @@ public sealed class CompletionFinderTests
     [DataRow(@"[A-Z]{3}-[0-9]+ [a-z]+?\s\\", "{AAA}-{1} {a} \\", @"${1:AAA}-${2:1} ${3:a} \\")]
     [DataRow(@"a*b+c{2}[\d]\D", "bcc{1}{x}", "bcc${1:1}${2:x}")]
     [DataRow(@"\d+", "{1}", "${1:1}")]
+    [DataRow(@"a*?b??c", "c", "c")]
     [DataRow(@"[^]a]x", "{x}x", "${1:x}x")]
     [DataRow(@".{3}", "{xxx}", "${1:xxx}")]
     [DataRow(@"x([]\]a]|\)|(b))", "x{a}", "x${1:a}")]
@@ -237,6 +238,21 @@ public sealed class CompletionFinderTests
     [DataRow("Feature: F\nScenario Outline: s\nGiven <\u2588\nExamples:\n| v", "")]
     public async Task ColumnsBelongToTheirOutline(string marked, string expected) =>
         Assert.AreEqual(expected, string.Join(',', (await FindAsync(marked)).Select(item => item.Label)));
+
+    [TestMethod]
+    public async Task TheSearchCanBeCanceled()
+    {
+        string path = project.Write("Login.feature", "Fea");
+        ProjectSnapshot snapshot = await project.ReadAsync(Token);
+
+        Assert.ThrowsExactly<OperationCanceledException>(
+            () => CompletionFinder.Find(snapshot, snapshot.Find(path)!, new TextPosition(0, 3), true, new CancellationToken(canceled: true)));
+    }
+
+    [TestMethod]
+    [DataRow("I open", "I open")]
+    [DataRow("^I open$", "I open")]
+    public void APatternWithoutValuesIsItsOwnStart(string pattern, string start) => Assert.AreEqual(start, StepSnippet.LiteralStart(pattern));
 
     private static string Apply(string marked, Completion item)
     {

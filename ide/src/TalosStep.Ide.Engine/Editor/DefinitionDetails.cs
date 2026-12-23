@@ -66,7 +66,7 @@ public sealed record DefinitionDetails(DefinitionInfo Info, string ContextType)
     {
         string[] lines = (Info.Command ?? string.Empty).ReplaceLineEndings("\n").Split('\n');
         int indent = lines.Skip(1).Where(line => line.Trim().Length > 0)
-            .Select(line => line.Length - line.TrimStart().Length).DefaultIfEmpty(0).Min();
+            .Select(line => line.Length - line.TrimStart().Length).DefaultIfEmpty().Min();
         string text = string.Join('\n', lines.Select((line, index) => index == 0 ? line : line[Math.Min(indent, line.Length)..]));
         return text.Length > MaxCommand ? text[..MaxCommand] + "\u2026" : text;
     }

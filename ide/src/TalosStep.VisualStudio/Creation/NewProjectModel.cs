@@ -188,7 +188,7 @@ internal sealed class NewProjectModel : NotifyPropertyChangedObject
     private async Task CreateAsync(CancellationToken cancellationToken)
     {
         (CanEdit, Message, Output) = (false, Strings.Creating, string.Empty);
-        bool isDone = false;
+        bool isDone;
         try
         {
             isDone = await TryCreateAsync(cancellationToken);

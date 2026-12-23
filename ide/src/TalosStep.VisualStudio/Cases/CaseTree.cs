@@ -92,8 +92,7 @@ internal static class CaseTree
             ResultFilter.Failed => item.Result?.Outcome == CaseOutcome.Failed,
             _ => item.Result?.Outcome == CaseOutcome.Skipped,
         }
-        && (query.Text.Length == 0
-            || Has(item.Case.Id, query.Text)
+        && (Has(item.Case.Id, query.Text)
             || Has(item.Case.Title, query.Text)
             || item.Case.Tags.Any(tag => Has(tag, query.Text)));
 

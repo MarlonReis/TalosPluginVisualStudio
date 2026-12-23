@@ -73,6 +73,7 @@ public sealed class ScreenTests
 
         await ExecuteAsync(model.Rows[2].ShowPlace);
         await ExecuteAsync(model.Rows[0].ShowPlace);
+        Assert.AreEqual((true, false), (model.Rows[2].HasPlace, model.Rows[0].HasPlace));
         await ExecuteAsync(model.OpenAsJson);
         CollectionAssert.AreEqual(new[] { "/p/Suite.cs:7:9", "/p/talosstep.json:1:1" }, shell.Opened);
     }

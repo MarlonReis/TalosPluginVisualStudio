@@ -54,6 +54,7 @@ public sealed class AboutServiceTests
     [TestMethod]
     [DataRow("""{ "sdk": { "version": "10.0.100" } }""", "10.0.404")]
     [DataRow("""{ /* note */ "sdk": { "paths": ["mine"], } }""", null)]
+    [DataRow("""{ /* note */ "sdk": { "version": "10.0.100" }, }""", "10.0.404")]
     [DataRow("{ broken", null)]
     [DataRow("[]", null)]
     [DataRow("{}", "10.0.404")]

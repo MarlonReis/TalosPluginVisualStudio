@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -91,22 +92,13 @@ public sealed class StepMatcher : IStepMatcher
 
     private sealed class TargetMatcher(string framework, ImmutableArray<Registry> registries, bool isCertain)
     {
-        private readonly Dictionary<string, Outcome> known = [];
+        private readonly ConcurrentDictionary<string, Outcome> known = [];
 
         public string Framework => framework;
 
         public bool IsCertain => isCertain;
 
-        public Outcome Match(string text)
-        {
-            if (!known.TryGetValue(text, out Outcome? outcome))
-            {
-                outcome = Compare(text);
-                known.Add(text, outcome);
-            }
-
-            return outcome;
-        }
+        public Outcome Match(string text) => known.GetOrAdd(text, Compare);
 
         private Outcome Compare(string text)
         {

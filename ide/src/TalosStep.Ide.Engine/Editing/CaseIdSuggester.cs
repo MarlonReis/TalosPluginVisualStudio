@@ -23,9 +23,9 @@ public static class CaseIdSuggester
         string current = text.Slice(problem.Range);
 
         // A blank cell follows the ID that is written last above it.
-        string written = current.Length > 0 ? current : text.Slice(new TextRange(default, problem.Range.Start));
+        string written = current is "" ? text.Slice(new TextRange(default, problem.Range.Start)) : current;
         if (_id.Matches(written).LastOrDefault() is not { } model
-            || (current.Length > 0 && model.Length != current.TrimStart('@').Length))
+            || (current is not "" && model.Length != current.TrimStart('@').Length))
         {
             return null;
         }
@@ -38,7 +38,9 @@ public static class CaseIdSuggester
                 .Where(match => match.Groups[1].Value.Equals(prefix, StringComparison.OrdinalIgnoreCase))
                 .Select(match => Number(match)),
         ];
-        long next = Number(model) + 1;
+
+        // The model is one of them, so the first free number is a later one.
+        long next = Number(model);
         while (used.Contains(next))
         {
             next++;

@@ -16,7 +16,7 @@ internal sealed class FolderWatcher : IDisposable
         watcher = new FileSystemWatcher(folder)
         {
             IncludeSubdirectories = true,
-            InternalBufferSize = 64 * 1024,
+            InternalBufferSize = 65_536,
             NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
         };
         watcher.Changed += (_, change) => changed(change.FullPath, false);

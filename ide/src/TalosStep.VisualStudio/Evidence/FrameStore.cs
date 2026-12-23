@@ -82,7 +82,7 @@ internal sealed class FrameStore : IDisposable
             files.Clear();
             owner?.Dispose();
             owner = null;
-            if (folder.Length > 0)
+            if (folder is not "")
             {
                 TryDeleteFolder(folder);
                 folder = string.Empty;

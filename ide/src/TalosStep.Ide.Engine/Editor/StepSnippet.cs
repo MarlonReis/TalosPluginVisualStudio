@@ -105,17 +105,15 @@ internal sealed class StepSnippet
             }
 
             // An alternative at the top level makes even the first words optional.
-            return SplitAlternatives(pattern).Count > 1
+            return FirstAlternative(pattern) != pattern
                 ? string.Empty
                 : string.Concat(reader.parts.TakeWhile(part => !part.IsField).Select(part => part.Sample));
         }
 
-        /// <summary>Splits at each <c>|</c> outside groups and classes.</summary>
-        private static List<string> SplitAlternatives(string text)
+        /// <summary>The text before the first <c>|</c> outside groups and classes, or the whole text.</summary>
+        private static string FirstAlternative(string text)
         {
-            List<string> result = [];
             int depth = 0;
-            int start = 0;
             for (int position = 0; position < text.Length; position++)
             {
                 switch (text[position])
@@ -133,14 +131,11 @@ internal sealed class StepSnippet
                         depth--;
                         break;
                     case '|' when depth == 0:
-                        result.Add(text[start..position]);
-                        start = position + 1;
-                        break;
+                        return text[..position];
                 }
             }
 
-            result.Add(text[start..]);
-            return result;
+            return text;
         }
 
         /// <summary>The index of the closing bracket. The caller only sends patterns that .NET accepts, so there is one.</summary>
@@ -235,7 +230,7 @@ internal sealed class StepSnippet
             }
 
             int end = EndOfGroup(pattern, index);
-            string inside = SplitAlternatives(pattern[(index + opening.Length)..end])[0];
+            string inside = FirstAlternative(pattern[(index + opening.Length)..end]);
             if (Read(inside) is not { } inner)
             {
                 return false;

@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -94,7 +93,7 @@ public sealed partial class PlatformProcessesTests
         // No process has this handle, so it cannot join the job.
         Assert.AreEqual(0, WindowsProcesses.Guard(0));
         WindowsProcesses.Check(true);
-        Assert.ThrowsExactly<Win32Exception>(() => WindowsProcesses.Check(false));
+        Assert.ThrowsExactly<InvalidOperationException>(() => WindowsProcesses.Check(false));
     }
 
     /// <summary>Windows gives the console to a program a moment after it starts.</summary>

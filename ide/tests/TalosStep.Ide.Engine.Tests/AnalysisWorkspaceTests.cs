@@ -81,7 +81,7 @@ public sealed class AnalysisWorkspaceTests
 
         CollectionAssert.AreEqual(
             new[] { "Login.feature", "Other.feature" }, features.Features.Select(item => Path.GetFileName(item.Path)).ToArray());
-        Assert.AreEqual("F", features.Features[0].Name);
+        Assert.AreEqual(("F", 0), (features.Features[0].Name, features.Features[0].Version));
         Assert.IsTrue(features.Features[0].IsValid);
         Assert.AreEqual("A-1", features.Features[0].Cases.Single().Id);
         Assert.AreEqual(DiagnosticCode.DuplicateCaseId, features.Diagnostics.Single().Code);
@@ -251,13 +251,18 @@ public sealed class AnalysisWorkspaceTests
         int files = Directory.GetFiles(folder.PathOf("P"), "*.cs").Length;
         Assert.IsFalse((await Create(new WorkspaceLimits { SourceFiles = files }).ListBindingsAsync(project, Token)).IsPartial);
 
+        int length = (int)Directory.GetFiles(folder.PathOf("P")).Max(path => new FileInfo(path).Length);
+        Assert.IsFalse((await Create(new WorkspaceLimits { FileSize = length }).ListBindingsAsync(project, Token)).IsPartial);
         AnalysisWorkspace small = Create(new WorkspaceLimits { FileSize = 60 });
         Assert.IsTrue((await small.ListBindingsAsync(project, Token)).IsPartial);
         Change(small, folder.PathOf("P/Steps.cs"), 1, "class S { }");
         Assert.IsFalse((await small.ListBindingsAsync(project, Token)).IsPartial);
-        FeatureResult typed = await small.AnalyzeAsync(Request(feature, Feature + new string('x', 60), 1), Token);
+        FeatureResult whole = await small.AnalyzeAsync(Request(feature, "Feature: " + new string('x', 51), 1), Token);
+        Assert.DoesNotContain(DiagnosticCode.TooLarge, whole.Diagnostics.Select(item => item.Code));
+        FeatureResult typed = await small.AnalyzeAsync(Request(feature, Feature + new string('x', 60), 2), Token);
         Assert.AreEqual(DiagnosticCode.TooLarge, typed.Diagnostics.Single().Code);
         Assert.AreEqual("The file is too large to analyze.", typed.Diagnostics.Single().Message);
+        Assert.AreEqual((1, 1, 1), (typed.Diagnostics.Single().Position.Line, typed.Diagnostics.Single().Position.Column, typed.Diagnostics.Single().EndColumn));
         Assert.AreEqual((1, 1), (typed.Diagnostics.Single().Position.Line, typed.Diagnostics.Single().Position.Column));
     }
 

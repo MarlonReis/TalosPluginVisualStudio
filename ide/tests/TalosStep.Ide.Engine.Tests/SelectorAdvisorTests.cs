@@ -78,6 +78,7 @@ public sealed class SelectorAdvisorTests
         FakeScreen screen = new((_save, []));
 
         Assert.HasCount(0, Advise(screen, new ControlDetail { Control = label }));
+        Assert.HasCount(0, Advise(screen, new ControlDetail { Control = label, Ancestors = [_address] }));
         SelectorSuggestion[] inside = Advise(screen, new ControlDetail { Control = label, Ancestors = [_address, _save] });
         Assert.AreEqual("Save", inside[0].Selector);
     }

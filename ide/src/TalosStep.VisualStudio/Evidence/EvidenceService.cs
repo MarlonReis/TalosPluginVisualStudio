@@ -59,9 +59,7 @@ internal sealed class EvidenceService(InspectorService helpers, FrameStore store
     {
         DifferenceResult result = await helpers.InvokeAsync<DifferenceResult>(
             ProtocolInfo.DifferenceMethod, new DifferenceRequest(current.Png, passed.Png), cancellationToken);
-        return result.Png is { } png
-            ? (await AddAsync($"{current.Path}|{passed.Path}", png, cancellationToken), result.ChangedShare)
-            : (null, 0);
+        return (result.Png is { } png ? await AddAsync($"{current.Path}|{passed.Path}", png, cancellationToken) : null, result.ChangedShare);
     }
 
     /// <summary>Deletes the copies.</summary>

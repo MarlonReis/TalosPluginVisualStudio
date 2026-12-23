@@ -18,7 +18,7 @@ internal static class Program
     [MTAThread]
     internal static int Main(string[] args)
     {
-        if (!HostOptions.TryParse(args, out HostOptions? options) || options.Mode != ProtocolInfo.ApiMode)
+        if (HostOptions.Parse(args) is not { Mode: ProtocolInfo.ApiMode } options)
         {
             Console.Error.WriteLine("Usage: dotnet TalosStep.Ide.Inspector.dll api --pipe <name> --parent-pid <id>");
             return ExitCodes.InvalidArguments;

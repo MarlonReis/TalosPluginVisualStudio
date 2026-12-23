@@ -103,13 +103,13 @@ public sealed class SettingsTests
     }
 
     [TestMethod]
-    [DataRow("a.StepTimeout(limit)", DisplayName = "A parameter")]
-    [DataRow("a.StepTimeout(TimeSpan.FromSeconds(limit.TotalSeconds))", DisplayName = "An amount that is not constant")]
-    [DataRow("a.StepTimeout(new TimeSpan(5))", DisplayName = "Another way to create a time")]
-    [DataRow("a.StepTimeout(Mine.FromSeconds(5))", DisplayName = "A method with a known name in another type")]
-    [DataRow("a.StepTimeout(Nothing.FromSeconds(5))", DisplayName = "A type that does not exist")]
-    [DataRow("a.StepTimeout(Mine.Other(5))", DisplayName = "Another method")]
-    [DataRow("a.StepTimeout(TimeSpan.FromSeconds(5)).StepTimeout(TimeSpan.FromSeconds(6))", DisplayName = "Two values")]
+    [DataRow("a.StepTimeout(limit)")] // A parameter.
+    [DataRow("a.StepTimeout(TimeSpan.FromSeconds(limit.TotalSeconds))")] // An amount that is not constant.
+    [DataRow("a.StepTimeout(new TimeSpan(5))")] // Another way to create a time.
+    [DataRow("a.StepTimeout(Mine.FromSeconds(5))")] // A method with a known name in another type.
+    [DataRow("a.StepTimeout(Nothing.FromSeconds(5))")] // A type that does not exist.
+    [DataRow("a.StepTimeout(Mine.Other(5))")] // Another method.
+    [DataRow("a.StepTimeout(TimeSpan.FromSeconds(5)).StepTimeout(TimeSpan.FromSeconds(6))")] // Two values.
     public async Task AValueThatDependsOnTheRunIsNotInvented(string call)
     {
         project.Write("Suite.cs", $$"""
@@ -317,6 +317,16 @@ public sealed class SettingsTests
     }
 
     [TestMethod]
+    public async Task ANewFileHasNoMarkAtTheStart()
+    {
+        File.Delete(FilePath);
+
+        await SaveAsync(true, new SettingChange("pollMs", "7"));
+
+        Assert.AreEqual((byte)'{', File.ReadAllBytes(FilePath)[0]);
+    }
+
+    [TestMethod]
     public async Task TheMarkAtTheStartStays()
     {
         File.WriteAllText(FilePath, "{}", new UTF8Encoding(true));
@@ -380,6 +390,25 @@ public sealed class SettingsTests
         }
 
         Assert.AreEqual(schema, File.ReadAllText(shipped).ReplaceLineEndings("\n"));
+    }
+
+    [TestMethod]
+    public async Task ReadingTheCodeCanBeCanceled()
+    {
+        using EditorProject project = new();
+        project.Write("A.cs", "class A { void B() { B(); } }");
+        ProjectSnapshot snapshot = await project.ReadAsync(TestContext.CancellationToken);
+
+        Assert.ThrowsExactly<OperationCanceledException>(() => CodeSettings.Read(snapshot.Sources, new CancellationToken(canceled: true)));
+    }
+
+    [TestMethod]
+    public void OnlyAnObjectHasEntries()
+    {
+        SettingsJson list = SettingsJson.Parse("[1, {\"video\": \"Off\"}]");
+
+        Assert.IsFalse(list.CanEdit);
+        Assert.IsEmpty(list.Entries);
     }
 
     private static SettingInfo Find(SettingsResult result, string name) => result.Settings.Single(setting => setting.Name == name);

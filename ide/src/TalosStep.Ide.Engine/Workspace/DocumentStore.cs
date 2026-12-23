@@ -15,18 +15,15 @@ internal sealed class DocumentStore(int fileSizeLimit)
     private readonly Lock gate = new();
     private readonly Dictionary<string, DocumentChange> changes = new(ProjectPaths.Comparer);
 
-    /// <summary>Returns false for a change that is not newer than the known one.</summary>
-    public bool TryApply(DocumentChange change)
+    /// <summary>Keeps the change, unless a newer one is known.</summary>
+    public void Apply(DocumentChange change)
     {
         lock (gate)
         {
-            if (changes.TryGetValue(change.Path, out DocumentChange? known) && change.Version <= known.Version)
+            if (!changes.TryGetValue(change.Path, out DocumentChange? known) || change.Version > known.Version)
             {
-                return false;
+                changes[change.Path] = change;
             }
-
-            changes[change.Path] = change;
-            return true;
         }
     }
 

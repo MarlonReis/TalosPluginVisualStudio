@@ -77,6 +77,8 @@ jobs:
         if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
         shell: pwsh
         working-directory: ide
+        env:
+          EnableWindowsTargeting: 'true'
         run: |
           dotnet build tests/TalosStep.VisualStudio.Tests -c Release -p:RestoreLockedMode=true -p:CreateVsixContainer=false | Tee-Object studio.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -262,7 +264,7 @@ jobs:
           if (-not $package) { Write-Output '::error::There is no package.'; exit 1 }
           New-Item -ItemType Directory -Force TestResults/package | Out-Null
           Copy-Item $package.FullName TestResults/package/TalosStep.VisualStudio.vsix
-          dotnet ../framework/tools/TalosStep.Quality/bin/Release/net10.0/TalosStep.Quality.dll vsix TestResults/package/TalosStep.VisualStudio.vsix --root .
+          dotnet ../framework/tools/TalosStep.Quality/bin/Release/net10.0/TalosStep.Quality.dll vsix TestResults/package/TalosStep.VisualStudio.vsix --root . 2>&1 | Tee-Object check.out
           exit $LASTEXITCODE
 
       - name: Upload the package
@@ -278,6 +280,7 @@ jobs:
         shell: bash
         run: |
           for log in ide/*.log; do $(command -v python3 || command -v python) .github/scripts/annotate.py build "$log"; done
+          if [ -f ide/check.out ]; then $(command -v python3 || command -v python) .github/scripts/annotate.py end ide/check.out; fi
           $(command -v python3 || command -v python) .github/scripts/annotate.py tests ide/TestResults/run
 
       - name: Upload reports

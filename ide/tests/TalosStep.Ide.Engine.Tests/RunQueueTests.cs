@@ -107,7 +107,7 @@ public sealed class RunQueueTests : IAsyncDisposable
         await FinishedAsync(first);
         RunInfo stopped = await FinishedAsync(second);
 
-        Assert.AreEqual((RunOutcome.Cancelled, CaseOutcome.Cancelled), (stopped.Outcome, stopped.Cases.Single().Outcome));
+        Assert.AreEqual((RunOutcome.Cancelled, CaseOutcome.Cancelled, 0), (stopped.Outcome, stopped.Cases.Single().Outcome, stopped.Cases.Single().DurationMs));
         Assert.AreEqual(1, runner.Orders.Count);
         Assert.AreEqual(0, history.List(project.ProjectFile, "A-2").Count);
     }
@@ -264,6 +264,7 @@ public sealed class RunQueueTests : IAsyncDisposable
         RunChangesResult second = await small.WaitAsync(first.Number, Token);
 
         CollectionAssert.AreEqual(new[] { "3", "4" }, second.Output.ToArray());
+        CollectionAssert.AreEqual(new[] { "4" }, (await small.WaitAsync(first.Number + 2, Token)).Output.ToArray());
         CollectionAssert.AreEqual(new[] { "a", "c" }, second.Runs.Select(run => run.Id).ToArray());
         Assert.AreEqual("a", second.OpenRuns.Single());
         small.Write("5");

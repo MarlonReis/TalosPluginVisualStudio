@@ -148,6 +148,16 @@ public sealed class LspEditingTests
         StringAssert.Contains(changes[1]!["edits"]![0]!["newText"]!.GetValue<string>(), ".Define(\"1 item\"");
     }
 
+    [TestMethod]
+    public async Task AClientThatCannotApplyEditsGetsNoActions()
+    {
+        client = LspClient.StartInside();
+        JsonNode result = await client.RequestAsync("initialize", new { capabilities = new { workspace = new { }, textDocument = new { rename = new { } } } });
+
+        Assert.IsNull(result["result"]!["capabilities"]!["codeActionProvider"]);
+        Assert.IsFalse(result["result"]!["capabilities"]!["renameProvider"]!["prepareProvider"]!.GetValue<bool>());
+    }
+
     /// <summary>A client that cannot create files, and that only knows commands.</summary>
     [TestMethod]
     [DataRow("""{"workspace":{"applyEdit":true}}""")]
@@ -184,6 +194,17 @@ public sealed class LspEditingTests
         Assert.AreEqual(0, (await ActionsAsync(path, 6)).Count);
         Assert.AreEqual(7, change["textDocument"]!["version"]!.GetValue<int>());
         Assert.AreEqual("""[{"range":{"start":{"line":4,"character":0},"end":{"line":4,"character":5}},"newText":"@T-02"}]""", change["edits"]!.ToJsonString());
+    }
+
+    [TestMethod]
+    public async Task EachRepeatedIdIsCorrectedInItsOwnLine()
+    {
+        await StartAsync(false);
+        string path = await OpenAsync("Audit.feature", "Feature: A\n@T-01\nScenario: a\nGiven x\n@T-01\nScenario: b\nGiven x\n@T-01\nScenario: c\nGiven x", 7);
+
+        JsonNode change = (await AcceptAsync((await ActionsAsync(path, 7)).Single()!))["params"]!["edit"]!["documentChanges"]![0]!;
+
+        Assert.AreEqual(7, change["edits"]![0]!["range"]!["start"]!["line"]!.GetValue<int>());
     }
 
     [TestMethod]
@@ -272,7 +293,7 @@ public sealed class LspEditingTests
         File.SetLastWriteTimeUtc(suite, DateTime.UtcNow);
         Assert.AreEqual(1, (await ActionsAsync(path, 4)).Count(action => !TitleOf(action).Contains("values", StringComparison.Ordinal)));
         await SendAsync(path, "ignored");
-        await SendAsync(suite, null);
+        Assert.IsTrue(await SendAsync(suite, null));
         await client.DiagnosticsAsync(path, items => items.Count == 2);
 
         StringAssert.Contains(Apply(edit, unsaved), ".Define(\"done\", (w, s) => { })\n    .Define(\"2 items\"");

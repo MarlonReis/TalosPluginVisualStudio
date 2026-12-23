@@ -151,8 +151,9 @@ public static class TestWriter
         return new WriteTestResult(EditRefusal.None, string.Join('\n', lines), string.Join('\n', definitions), reused);
     }
 
+    /// <summary>A step without its value is never the same. The other one then has an argument that differs.</summary>
     private static bool IsSame(RecordedStep step, RecordedStep other) =>
-        !step.NeedsValue && !other.NeedsValue && step.Command == other.Command && step.Selector == other.Selector
+        !step.NeedsValue && step.Command == other.Command && step.Selector == other.Selector
         && step.Argument == other.Argument && step.Scopes.SequenceEqual(other.Scopes);
 
     /// <summary>How a definition gives commands to its context.</summary>
@@ -168,7 +169,7 @@ public static class TestWriter
                 _ => null,
             })
             .FirstOrDefault(item => item is not null)
-            ?? new ContextCode(null, false);
+            ?? new ContextCode(null, IsPlan: default);
 
         public IEnumerable<string> Define(RecordedStep step, string text, InsertionPoint place)
         {

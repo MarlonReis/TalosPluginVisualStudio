@@ -222,11 +222,16 @@ public sealed class LspServerTests
     [DataRow("""{"capabilities":{"textDocument":{"completion":{"completionItem":{"documentationFormat":["plaintext"]}},"hover":{"contentFormat":["plaintext"]},"documentSymbol":{"hierarchicalDocumentSymbolSupport":false}}}}""")]
     public async Task EveryCapabilityIsOptional(string parameters)
     {
+        project.WriteSuite("Login", ".Define(\"a\", (w, s) => { })");
+        string path = project.Write("Login.feature", "Feature: F\nScenario: s\nGiven a");
         client = LspClient.StartInside();
 
         JsonNode answer = await client.RequestAsync("initialize", JsonNode.Parse(parameters));
 
         Assert.IsNotNull(answer["result"]!["capabilities"]);
+        await client.OpenAsync(path, "Feature: F\nScenario: s\nGiven a");
+        JsonNode hover = await client.RequestAsync("textDocument/hover", path, 2, 7);
+        Assert.AreEqual("plaintext", hover["result"]!["contents"]!["kind"]!.GetValue<string>());
     }
 
     /// <summary>Paths come from the client, so an odd one can fail anywhere. The text of the failure stays in the process.</summary>
@@ -276,6 +281,7 @@ public sealed class LspServerTests
         JsonNode wrongShape = await client.OrphanAsync();
         JsonNode parameters = await client.RequestAsync("textDocument/hover", new { position = "text" });
         JsonNode missing = await client.RequestAsync("textDocument/hover", new { });
+        JsonNode empty = await client.RequestAsync("textDocument/hover", new { textDocument = new { uri = (string?)null }, position = new { line = 0, character = 0 } });
         JsonNode unknown = await client.RequestAsync("textDocument/unknown", new { });
         await client.NotifyAsync("textDocument/didOpen", new { textDocument = 5 });
         await client.OpenAsync(path, Start + "Given a");
@@ -285,6 +291,7 @@ public sealed class LspServerTests
         Assert.AreEqual(-32700, CodeOf(wrongShape));
         Assert.AreEqual(-32602, CodeOf(parameters));
         Assert.AreEqual(-32602, CodeOf(missing));
+        Assert.AreEqual(-32602, CodeOf(empty));
         Assert.AreEqual(-32601, CodeOf(unknown));
         Assert.HasCount(1, symbols["result"]!.AsArray());
         Assert.AreEqual(ExitCodes.Success, await client.EndAsync());

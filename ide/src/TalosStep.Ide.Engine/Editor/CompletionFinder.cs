@@ -194,7 +194,7 @@ public static class CompletionFinder
         FeatureLines lines = cursor.Editor.Lines;
         List<string> columns = [];
         bool isHeader = false;
-        for (int line = outline + 1; line < lines.EndOfScenario(outline); line++)
+        for (int line = outline; line < lines.EndOfScenario(outline); line++)
         {
             if (lines.Kind(line) == TokenKind.Examples)
             {

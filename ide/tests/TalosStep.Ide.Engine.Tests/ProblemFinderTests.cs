@@ -237,7 +237,9 @@ public sealed class ProblemFinderTests
         project.WriteSuite("Login", Any);
         project.Write("Login.feature", Start + "Given a");
 
-        Assert.IsTrue(new UnusedDefinitions().Find(await project.ReadAsync(Token), Token)!.IsEmpty);
+        ProjectSnapshot snapshot = await project.ReadAsync(Token);
+        Assert.IsTrue(new UnusedDefinitions().Find(snapshot, Token)!.IsEmpty);
+        Assert.Throws<OperationCanceledException>(() => new UnusedDefinitions().Find(snapshot, new System.Threading.CancellationToken(true)));
     }
 
     private static ProblemFinder Finder() => new(new StepMatcher(), new CaseCatalog());

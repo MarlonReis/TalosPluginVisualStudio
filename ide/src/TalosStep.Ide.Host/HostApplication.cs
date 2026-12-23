@@ -22,7 +22,7 @@ internal sealed class HostApplication(Stream input, Stream output, TextWriter lo
 
     public async Task<int> RunAsync(string[] args, CancellationToken cancellationToken)
     {
-        if (!HostOptions.TryParse(args, out HostOptions? options))
+        if (HostOptions.Parse(args) is not { } options)
         {
             await log.WriteLineAsync(HostOptions.Usage);
             return ExitCodes.InvalidArguments;

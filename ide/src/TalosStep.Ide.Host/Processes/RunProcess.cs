@@ -96,7 +96,11 @@ internal sealed class RunProcess : IRunProcess
         HashSet<int> ended = [];
 
         // A process can start another one while the tree is ending, so the second look finds what is new.
-        for (int look = 0; look < 2; look++)
+        EndNew();
+        EndNew();
+        return left;
+
+        void EndNew()
         {
             foreach (ProcessIdentity item in Refresh().Where(item => ended.Add(item.Id)))
             {
@@ -106,8 +110,6 @@ internal sealed class RunProcess : IRunProcess
                 }
             }
         }
-
-        return left;
     }
 
     public ProcessIdentity? FindChild(int processId) => Refresh().FirstOrDefault(item => item.Id == processId);

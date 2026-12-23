@@ -29,7 +29,7 @@ internal sealed class FeatureLines
             if (kinds[index] == TokenKind.DocString)
             {
                 int end = Array.FindIndex(original, index + 1, other => other.Trim() == line[..3]);
-                Array.Fill(isInDocString, true, index, (end < 0 ? original.Length : end + 1) - index);
+                Array.Fill(isInDocString, true, index, (end == -1 ? original.Length : end + 1) - index);
                 while (index < end)
                 {
                     kinds[++index] = TokenKind.DocString;
@@ -69,7 +69,7 @@ internal sealed class FeatureLines
         // An incomplete document is reported at the last line. Only tags without a declaration can be dropped there.
         if (current[index].Trim().Length == 0)
         {
-            index = Array.FindLastIndex(current, index, line => line.Trim().Length > 0);
+            index = Array.FindLastIndex(current, index, line => !string.IsNullOrWhiteSpace(line));
             if (index < 0 || kinds[index] != TokenKind.Tags)
             {
                 return null;
@@ -104,7 +104,7 @@ internal sealed class FeatureLines
     public int EndOfScenario(int index)
     {
         int end = NextDeclaration(index + 1);
-        while (end > index + 1 && (kinds[end - 1] == TokenKind.Tags || original[end - 1].Trim().Length == 0))
+        while (end > index && (kinds[end - 1] == TokenKind.Tags || original[end - 1].Trim().Length == 0))
         {
             end--;
         }
@@ -130,14 +130,14 @@ internal sealed class FeatureLines
     {
         string fence = original[index].Trim()[..3];
         int close = Array.FindIndex(original, index + 1, line => line.Trim() == fence);
-        return close < 0 ? EndOfBlock(index) : close + 1;
+        return close == -1 ? EndOfBlock(index) : close + 1;
     }
 
     private int NextDeclaration(int start) => FindFrom(start, IsDeclaration);
 
     private int FindFrom(int start, Predicate<TokenKind> condition)
     {
-        int found = start >= kinds.Length ? -1 : Array.FindIndex(kinds, start, condition);
-        return found < 0 ? kinds.Length : found;
+        int found = Array.FindIndex(kinds, Math.Min(start, kinds.Length), condition);
+        return found == -1 ? kinds.Length : found;
     }
 }

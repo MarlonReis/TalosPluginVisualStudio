@@ -58,6 +58,7 @@ public sealed class EditorFeaturesTests
         Assert.AreEqual("a\nS.cs, line 3\nContext: App", Details("a", null).Describe(useMarkdown: false));
         Assert.AreEqual("```text\na\nS.cs, line 3\nContext: App\n```", Details("a", null).Describe(useMarkdown: true));
         StringAssert.EndsWith(Details("a", new string('x', 700)).Describe(useMarkdown: false), "x\u2026");
+        StringAssert.EndsWith(Details("a", new string('x', 600)).Describe(useMarkdown: false), " " + new string('x', 600));
     }
 
     [TestMethod]
@@ -86,6 +87,9 @@ public sealed class EditorFeaturesTests
         // The end of a group is the start of the next one, also when the first one is short.
         Symbol two = SymbolFinder.Find(Analyze("Feature: F\nScenario Outline: o\nGiven a\nExamples: a\nExamples: b\n| v |\n| 1 |")).Single().Children.Single();
         CollectionAssert.AreEqual(new[] { 3, 6 }, two.Children.Select(symbol => symbol.Range.End.Line).ToArray());
+
+        Symbol feature = SymbolFinder.Find(Analyze("Feature: F\nScenario: a\nScenario: b\nGiven a")).Single();
+        CollectionAssert.AreEqual(new[] { 1, 3 }, feature.Children.Select(symbol => symbol.Range.End.Line).ToArray());
 
         static IEnumerable<string> Describe(Symbol symbol, int depth) => symbol.Children
             .SelectMany(child => Describe(child, depth + 1))

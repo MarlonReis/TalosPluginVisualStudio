@@ -84,6 +84,7 @@ public sealed class NavigationTests
         CollectionAssert.AreEqual(new[] { "A-1: Title (passed)", "A-2: Title (failed)" }, feature.Children.Select(item => item.Text).ToArray());
         Assert.AreEqual("4: a", feature.Children[0].Children.Single().Text);
         Assert.AreEqual(4, feature.Children[0].Children.Single().Target!.Line);
+        Assert.IsTrue(feature.Children.All(item => item.Target!.Column == 1));
         CaseUsage ambiguous = new()
         {
             FeaturePath = "/A.feature", FeatureName = "A", CaseId = "X", Title = "T", Line = 1, Steps = [new StepUsage(new SourcePosition("/A.feature", 2, 1), "s", true)],
@@ -116,6 +117,14 @@ public sealed class NavigationTests
         Assert.IsNull(closed.Text);
         Assert.IsTrue(closed.Version > version);
         Assert.AreEqual(3, changes);
+
+        documents.Open("/a.cs", "1");
+        Assert.IsTrue(documents.Close("/a.cs"));
+
+        // A text without a notice about its view still has one.
+        documents.Open("/b.FEATURE", "2");
+        Assert.IsFalse(documents.Close("/b.FEATURE"));
+        Assert.IsTrue(documents.Close("/b.FEATURE"));
     }
 
     [TestMethod]

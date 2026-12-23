@@ -13,7 +13,7 @@ public static class CaseFilter
     /// The longest command that Windows accepts has 32,767 characters. <c>dotnet run</c> starts a second command with the path of the test
     /// program and the same options, so this leaves room for the longest path that Windows accepts without a special setting.
     /// </summary>
-    public const int LongestCommand = 32_767 - 1024;
+    public static int LongestCommand => 32_767 - 1024;
 
     private const string Prefix = "TestCategory=";
     private const string Special = @"\()&|=!~";
@@ -26,7 +26,7 @@ public static class CaseFilter
     /// <param name="usedLength">The length of the rest of the command.</param>
     /// <param name="longestCommand">See <see cref="LongestCommand"/>.</param>
     public static ImmutableArray<(string Filter, ImmutableArray<string> CaseIds)> Split(
-        IEnumerable<string> caseIds, int usedLength, int longestCommand = LongestCommand)
+        IEnumerable<string> caseIds, int usedLength, int longestCommand)
     {
         List<(string, ImmutableArray<string>)> result = [];
         StringBuilder filter = new();

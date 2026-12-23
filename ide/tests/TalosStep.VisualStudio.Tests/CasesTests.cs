@@ -85,6 +85,9 @@ public sealed class CasesTests
                 "16 Bad.feature [has errors] !",
             },
             model.Rows.Select(row => $"{row.Margin.Split(',')[0]} {row.Text} [{row.Result}] {row.Mark}").ToArray());
+        CollectionAssert.AreEqual(
+            new[] { null, "1:1", "3:1", "6:1", "6:1", "9:1", "13:1", "14:1", "1:1" },
+            model.Rows.Select(row => row.Node.Place is { } place ? $"{place.Line}:{place.Column}" : null).ToArray());
         Assert.AreEqual("4 cases: 1 passed, 1 failed", model.Totals);
         Assert.AreEqual("@smoke", model.Rows[2].Tags);
         CollectionAssert.AreEqual(new[] { "", "smoke", "xml" }, model.Tags.Select(item => item.Value).ToArray());
@@ -95,6 +98,14 @@ public sealed class CasesTests
     {
         list = new CaseListResult
         {
+            IsPartial = false, Features = [new CaseFeature { Path = "/s/App.Tests/Empty.feature", Name = "E", IsValid = true, Cases = [] }],
+        };
+        await model.LoadAsync(Token);
+        Assert.IsEmpty(model.Rows);
+        Assert.AreEqual("0 cases", model.Totals);
+
+        list = new CaseListResult
+        {
             IsPartial = false, Features = [.. Sample().Features, new CaseFeature { Path = "/s/App.Tests/Empty.feature", Name = "E", IsValid = true, Cases = [] }],
         };
         await model.LoadAsync(Token);
@@ -102,6 +113,16 @@ public sealed class CasesTests
 
         model.Search = "first";
         CollectionAssert.AreEqual(new[] { "App.Tests", "A.feature", "A-1  first" }, model.Rows.Select(row => row.Text).ToArray());
+    }
+
+    [TestMethod]
+    public void AGroupPassedOnlyWhenEveryCasePassed()
+    {
+        CaseResult passed = new(CaseOutcome.Passed, 5);
+        CaseNode group = new("g", 0, "g", string.Empty, Project, ["A-1", "A-2"], [passed, null]) { IsGroup = true };
+
+        Assert.AreEqual(string.Empty, new CaseRow(group, null).Mark);
+        Assert.AreEqual("\u2713", new CaseRow(group with { Results = [passed, passed] }, null).Mark);
     }
 
     [TestMethod]
@@ -266,11 +287,16 @@ public sealed class CasesTests
         model.SetVisible(true);
         await UntilAsync(() => model.Rows.Count > 0);
         await ExecuteAsync(model.Run, model.Rows.First(row => row.Text.StartsWith("A-1", StringComparison.Ordinal)).Key);
+
+        // Only the end of a run changes the results. This is longer than the pause before a new reading.
+        await Task.Delay(700, Token);
+        Assert.AreEqual(1, Volatile.Read(ref reads));
         end.SetResult(new RunChangesResult
         {
             Number = 1, Runs = [new RunInfo { Id = "r", ProjectFile = Project, CaseIds = ["A-1"], State = RunState.Finished }], OpenRuns = [], Output = [], Live = [],
         });
         await UntilAsync(() => Volatile.Read(ref reads) > 1);
+        Assert.IsFalse(host.Requests.Select(item => item.Request).OfType<RunRequest>().Single().IsDebug);
 
         Task<object> Count()
         {
@@ -335,6 +361,7 @@ public sealed class CasesTests
         Sync(rows, [nodes[5], nodes[0]]);
         Assert.AreEqual("fa", string.Concat(rows.Select(row => row.Key)));
         Sync(rows, [nodes[0]]);
+        Assert.AreEqual("a", string.Concat(rows.Select(row => row.Key)));
         Sync(rows, []);
         Assert.IsEmpty(rows);
     }

@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TalosStep.Ide.Host.Processes;
+using TalosStep.Ide.Engine.Running;
 using TalosStep.Ide.Host.Running;
 using TalosStep.Ide.Protocol;
 
@@ -96,7 +97,7 @@ public sealed class CaseRunnerTests : IDisposable
         RunReport report = await RunAsync(false, "X-3");
 
         Assert.AreEqual(RunOutcome.BuildFailed, report.Outcome);
-        Assert.AreEqual(CaseOutcome.BuildFailed, report.Cases.Single().Outcome);
+        Assert.AreEqual((CaseOutcome.BuildFailed, 0), (report.Cases.Single().Outcome, report.Cases.Single().DurationMs));
         Assert.AreEqual(1, starter.Commands.Count);
         Assert.AreEqual("A.cs(1,2): error CS1002: ; expected", observer.Lines.Single());
     }
@@ -186,6 +187,7 @@ public sealed class CaseRunnerTests : IDisposable
         CollectionAssert.AreEqual(ids, report.Cases.Select(item => item.CaseId).ToArray());
         ToolCommand[] runs = [.. starter.Commands.Where(command => command.Arguments.Contains("--filter"))];
         Assert.IsGreaterThan(1, runs.Length);
+        Assert.IsTrue(runs.All(command => command.Arguments.Prepend("/dotnet").Sum(CaseFilter.LengthOf) <= 700 + folder.Root.Length * 2));
         Assert.AreEqual(runs.Length, runs.Select(command => command.Arguments[^1]).Distinct().Count());
         Assert.AreEqual(1, starter.Commands.Count(command => command.Arguments[0] == "build"));
     }
@@ -208,6 +210,19 @@ public sealed class CaseRunnerTests : IDisposable
         Assert.AreEqual("Payroll (77)", report.LeftProcesses.Single());
         CollectionAssert.AreEqual(new[] { "interrupt", "end", "dispose" }, starter.Last!.Calls);
         Assert.AreEqual(RunState.Stopping, observer.States[^1]);
+    }
+
+    /// <summary>Only a failure after the stop comes from the stop.</summary>
+    [TestMethod]
+    public async Task AFailureAtTheMomentOfTheStopIsAFailure()
+    {
+        starter.OnRun = command => WriteTrx(command, ("X-1", "Failed", "2030-01-01T00:00:00Z"), ("X-2", "Failed", "2030-01-01T00:00:01Z")) with { EndsAfterInterrupt = true };
+        starter.OnStarted = StopWhenRunning;
+        CaseRunner runner = new(starter, "/dotnet", TimeSpan.FromMilliseconds(100)) { Clock = new FixedClock() };
+
+        RunReport report = await runner.RunAsync(Order(false, "X-1", "X-2"), observer, stop.Token);
+
+        CollectionAssert.AreEqual(new[] { CaseOutcome.Failed, CaseOutcome.Cancelled }, report.Cases.Select(item => item.Outcome).ToArray());
     }
 
     [TestMethod]
@@ -312,6 +327,11 @@ public sealed class CaseRunnerTests : IDisposable
     private CaseRunner NewRunner(int longestCommand = 30_000) => new(starter, "/dotnet", TimeSpan.FromMilliseconds(100), longestCommand);
 
     private Task<RunReport> RunAsync(bool isDebug, params string[] ids) => NewRunner().RunAsync(Order(isDebug, ids), observer, stop.Token);
+
+    private sealed class FixedClock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    }
 
     private sealed class Observer : IRunObserver
     {

@@ -114,7 +114,11 @@ public sealed class EditorSessionTests
 
         session.OnDiskChange(project.ProjectFile, Path.Combine(project.Folder.PathOf("P"), "Removed"), isListChange: true);
         await WaitAsync(path, "TSG003");
+        string other = Path.GetDirectoryName(project.Write("New/Other.feature", Start + "Given a"))!;
         lost();
+        await WaitAsync(path, "TSG003", "TSG005");
+        Directory.Delete(other, recursive: true);
+        session.OnDiskChange(project.ProjectFile, other, isListChange: true);
         await WaitAsync(path, "TSG003");
         session.OnDiskChange(project.ProjectFile, project.Folder.PathOf("P/image.png"), isListChange: true);
         session.OnDiskChange("/other/O.csproj", "/other/a.cs", isListChange: true);
@@ -122,6 +126,20 @@ public sealed class EditorSessionTests
         await Task.Delay(200, TestContext.CancellationToken);
 
         Assert.IsFalse(session.Outbox.TryRead(out _));
+    }
+
+    [TestMethod]
+    public async Task ANewFileOnDiskJoinsTheProject()
+    {
+        session.Dispose();
+        session = Create(new StepMatcher(), (_, _, _) => Stream.Null);
+        string path = project.Write("Login.feature", Start + "Given a");
+        session.Open(UriOf(path), 1, Start + "Given a");
+        await WaitAsync(path, "TSG003");
+
+        session.OnDiskChange(project.ProjectFile, project.WriteSuite("Login", ".Define(\"a\", (w, s) => { })"), isListChange: true);
+
+        await WaitAsync(path);
     }
 
     [TestMethod]
@@ -169,7 +187,31 @@ public sealed class EditorSessionTests
         typeof(FileSystemWatcher).GetMethod("OnRenamed", BindingFlags.NonPublic | BindingFlags.Instance)!
             .Invoke(inner, [new RenamedEventArgs(WatcherChangeTypes.Renamed, root, "b.feature", "a.feature")]);
 
-        CollectionAssert.AreEqual(new[] { (Path.Combine(root, "a.feature"), true), (Path.Combine(root, "b.feature"), true) }, changes);
+        typeof(FileSystemWatcher).GetMethod("OnChanged", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(inner, [new FileSystemEventArgs(WatcherChangeTypes.Changed, root, "c.feature")]);
+
+        CollectionAssert.AreEqual(
+            new[] { (Path.Combine(root, "a.feature"), true), (Path.Combine(root, "b.feature"), true), (Path.Combine(root, "c.feature"), false) }, changes);
+    }
+
+    /// <summary>Each system reports a new file in its own way, so the test raises the event itself.</summary>
+    [TestMethod]
+    [DataRow("OnCreated", WatcherChangeTypes.Created)]
+    [DataRow("OnDeleted", WatcherChangeTypes.Deleted)]
+    public void ANewOrLostFileChangesTheListOfFiles(string method, WatcherChangeTypes type)
+    {
+        List<(string, bool)> changes = [];
+        string root = project.Folder.PathOf("P");
+        using FolderWatcher folder = new(root, (path, isNew) => changes.Add((path, isNew)), () => { });
+        FileSystemWatcher inner = (FileSystemWatcher)typeof(FolderWatcher)
+            .GetField("watcher", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(folder)!;
+        inner.EnableRaisingEvents = false;
+        changes.Clear();
+
+        typeof(FileSystemWatcher).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(inner, [new FileSystemEventArgs(type, root, "a.feature")]);
+
+        Assert.AreEqual((Path.Combine(root, "a.feature"), true), changes.Single());
     }
 
     /// <summary>The system raises this when its buffer is full, which a test cannot cause reliably.</summary>
@@ -202,6 +244,25 @@ public sealed class EditorSessionTests
         await WaitAsync(path, "TSG001");
 
         StringAssert.Contains(log.ToString(), "IOException");
+    }
+
+    /// <summary>Nobody watches the folder of a project without an open file, so the next file reads everything again.</summary>
+    [TestMethod]
+    public async Task AProjectWithoutOpenFilesIsReadAgain()
+    {
+        session.Dispose();
+        session = Create(new StepMatcher(), (_, _, _) => Stream.Null);
+        string path = project.Write("Login.feature", Start + "Given a");
+        session.Open(UriOf(path), 1, Start + "Given a");
+        await WaitAsync(path, "TSG003");
+        session.Close(UriOf(path));
+        await WaitAsync(path);
+
+        project.WriteSuite("Login", ".Define(\"a\", (w, s) => { })", ".Define(\"unused\", (w, s) => { })");
+        session.Open(UriOf(path), 1, Start + "Given a");
+
+        PublishDiagnosticsParams message = await session.Outbox.ReadAsync(TestContext.CancellationToken);
+        Assert.IsFalse(message.Diagnostics.Any(item => item.Code == "TSG003"));
     }
 
     /// <summary>The text changes while the old one is analyzed, first between two files and then after the last one.</summary>

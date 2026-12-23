@@ -46,7 +46,7 @@ internal static class SettingsAnalyzer
         };
         // A path or a title can be right on another machine, so only what no machine accepts is refused.
         bool isPortable = field.Kind is SettingKind.Executable or SettingKind.Text or SettingKind.Folder;
-        return json.Length > 0 && Read(field, json) is { } settings && (isPortable || field.Accepts(settings)) ? json : null;
+        return Read(field, json) is { } settings && (isPortable || field.Accepts(settings)) ? json : null;
     }
 
     /// <summary>The value of a setting as the user writes it.</summary>

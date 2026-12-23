@@ -73,16 +73,8 @@ public sealed class BindingIndex : IBindingIndex
         patterns = used;
         return snapshot;
 
-        StepPattern? Compile(string text)
-        {
-            if (!used.TryGetValue(text, out StepPattern? pattern))
-            {
-                pattern = patterns.TryGetValue(text, out StepPattern? known) ? known : StepPattern.TryCreate(text);
-                used.Add(text, pattern);
-            }
-
-            return pattern;
-        }
+        StepPattern? Compile(string text) => used.TryGetValue(text, out StepPattern? pattern) ? pattern
+            : used[text] = patterns.TryGetValue(text, out StepPattern? known) ? known : StepPattern.TryCreate(text);
     }
 
     /// <param name="Framework">The name of the target framework.</param>
@@ -117,7 +109,7 @@ public sealed class BindingIndex : IBindingIndex
                 "Analysis",
                 [.. files.Values.Select(file => file.Tree), CSharpSyntaxTree.ParseText(usings, options, cancellationToken: cancellationToken)],
                 [.. _baseReferences, .. PackageReferences(project.References)],
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true, concurrentBuild: true));
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             return new Target(project.Framework, options, compilation, project.AreUsingsCertain, files, _noFacts);
         }
 

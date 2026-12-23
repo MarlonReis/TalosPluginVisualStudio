@@ -127,7 +127,7 @@ internal sealed class LiveRow : NotifyPropertyChangedObject
         { State: LiveState.NotRun } => Strings.NotRun,
         { Command: { } command } => LiveTexts.Time(command with { State = Node.State }, utcNow),
         { State: LiveState.Running, Step.Commands: [.., var last] commands } =>
-            LiveTexts.Seconds(commands.SkipLast(1).Sum(item => item.DurationMs) + Math.Max(0, (utcNow - last.StartedUtc).TotalMilliseconds)),
+            LiveTexts.Seconds(commands.SkipLast(1).Sum(item => item.DurationMs) + LiveTexts.Since(last.StartedUtc, utcNow)),
         _ => LiveTexts.Seconds(Node.Step.DurationMs),
     };
 }

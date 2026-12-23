@@ -138,6 +138,13 @@ public sealed class EvidenceModelTests
 
         // The number in the picture is the frame of the position. One frame of difference is allowed.
         Assert.IsLessThanOrEqualTo(1, Math.Abs(File.ReadAllBytes(model.Image!).Single() - (int)(position / FrameMs)));
+
+        // A restart shows the same moment again, not the start of the step.
+        screen.Connect = _ => new InitializeResult { ProtocolVersion = "1", HostVersion = "1", RuntimeVersion = "10" };
+        await RunAsync(model.Restart);
+        await model.Showing;
+        Assert.IsEmpty(shell.Reported);
+        Assert.AreEqual((expected, (double)position), (model.Selected, model.Position));
     }
 
     [TestMethod]
@@ -155,6 +162,18 @@ public sealed class EvidenceModelTests
         await old;
 
         Assert.AreEqual((0d, (byte)0), (model.Position, File.ReadAllBytes(model.Image!).Single()));
+
+        // An old answer without a picture changes nothing either.
+        slow = new();
+        screen.Answer = (_, _, _) => slow.Task;
+        model.Selected = "1";
+        old = model.Showing;
+        screen.Answer = (method, request, _) => Task.FromResult(answers[method](request));
+        model.Selected = "0";
+        await model.Showing;
+        slow.SetResult(new FrameResult(null, 0));
+        await old;
+        Assert.AreEqual((string.Empty, (byte)0), (model.Notice, File.ReadAllBytes(model.Image!).Single()));
 
         // The pictures of the passed run are read after the ones of this run, so an old answer can also be late there.
         screen.Answer = (method, request, _) => ((FrameRequest)request).VideoPath == "/e/recording.mp4" ? Task.FromResult(answers[method](request)) : Never.Task;
@@ -241,6 +260,7 @@ public sealed class EvidenceModelTests
         await OpenAsync();
 
         Assert.AreEqual((false, "", 0, null), (model.HasAttempt, model.Title, model.Rows.Count, model.Image));
+        Assert.AreEqual((false, false), (model.HasPassed, model.CanKeep));
         Assert.AreEqual(EvidenceTexts.Explain(status), model.Message);
         await RunAsync(model.CopySummary);
         await RunAsync(model.ShowFolder);
@@ -269,6 +289,62 @@ public sealed class EvidenceModelTests
         await model.Showing;
         Assert.HasCount(read, frames);
     }
+
+    [TestMethod]
+    [DataRow("/e/recording.mp4")]
+    [DataRow("/old/recording.mp4")]
+    public async Task AnOldAnswerWithoutAPictureChangesNothing(string late)
+    {
+        await OpenAsync();
+        TaskCompletionSource<object> slow = new();
+        TaskCompletionSource asked = new();
+        screen.Answer = (method, request, _) =>
+        {
+            if (((FrameRequest)request).VideoPath != late)
+            {
+                return Task.FromResult(answers[method](request));
+            }
+
+            asked.SetResult();
+            return slow.Task;
+        };
+        model.Selected = "0";
+        Task old = model.Showing;
+        await asked.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
+        screen.Answer = (method, request, _) => Task.FromResult(answers[method](request));
+        model.Selected = "2";
+        await model.Showing;
+        slow.SetResult(new FrameResult(null, 0));
+        await old;
+
+        Assert.AreEqual((string.Empty, string.Empty), (model.Notice, model.PassedNotice));
+        Assert.IsNotNull(model.Image);
+        Assert.IsNotNull(model.PassedImage);
+    }
+
+    [TestMethod]
+    public async Task TheTimelineChoosesTheStepAndStaysAfterARestart()
+    {
+        await OpenAsync();
+        await RunAsync(model.Select, "2");
+        await model.Showing;
+        string last = model.Details;
+        await RunAsync(model.Select, "0");
+        await model.Showing;
+        Assert.AreNotEqual(last, model.Details);
+
+        model.Position = 1400;
+        await model.Showing;
+        Assert.AreEqual(("2", last), (model.Selected, model.Details));
+        await RunAsync(model.Restart);
+        Assert.AreEqual(1400, model.Position);
+        model.IsMarking = true;
+        await model.Showing;
+        Assert.AreEqual(1400, model.Position);
+    }
+
+    [TestMethod]
+    public void TheLastStepEndsTheTimeline() => Assert.AreEqual(850, EvidenceTimeline.LengthOf([Step(1, 700), Step(2, null)]));
 
     [TestMethod]
     public async Task AnOldComparisonDoesNotReplaceANewOne()
@@ -312,7 +388,7 @@ public sealed class EvidenceModelTests
         screen.Answer = (method, request, _) => Task.FromResult(answers[method](request));
         model.Selected = "2";
         await model.Showing;
-        Assert.AreEqual(Strings.EvidenceVideoUnreadable, model.Notice);
+        Assert.AreEqual((Strings.EvidenceVideoUnreadable, false), (model.Notice, model.CanRestart));
         Assert.IsEmpty(shell.Reported);
         await RunAsync(model.Restart);
         Assert.AreEqual((1, Strings.EvidenceVideoUnreadable), (restarts, model.Notice));
@@ -350,6 +426,12 @@ public sealed class EvidenceModelTests
         passed = passed with { Pictures = [Picture("shot-a.png", 1, 640)] };
         await OpenAsync();
         Assert.StartsWith("The window had another size: 800 x 600 now and 640 x 600", model.DifferenceNotice);
+
+        // Two pictures are necessary, and here only one run has them.
+        passed = passed with { VideoPath = null, Pictures = [] };
+        await OpenAsync();
+        Assert.IsNotNull(model.Image);
+        Assert.AreEqual(Strings.EvidenceNoDifferencePicture, model.DifferenceNotice);
         model.IsMarking = false;
         await model.Showing;
         Assert.AreEqual("", model.DifferenceNotice);
@@ -400,6 +482,7 @@ public sealed class EvidenceModelTests
         await RunAsync(model.OpenFolder);
         Assert.AreEqual(new EvidenceRequest("/download/attempt-01", null, "/p/P.csproj"), code.Requests.First().Request);
         Assert.IsTrue(model.HasAttempt);
+        Assert.IsEmpty(shell.Asked);
 
         shell.Projects = ["/p/P.csproj", "/q/Q.csproj"];
         shell.Choice = 1;
@@ -437,6 +520,13 @@ public sealed class EvidenceModelTests
         Assert.StartsWith("1 folders were not deleted", shell.Told.Single());
         await RunAsync(model.CloseClean);
         Assert.AreEqual((false, 0), (model.IsCleaning, model.CleanRows.Count));
+
+        // Nothing is told when every folder was deleted.
+        answers[ProtocolInfo.DeleteEvidenceMethod] = _ => new DeleteEvidenceResult(2, 0);
+        await RunAsync(model.ListClean);
+        await RunAsync(model.ChooseAll);
+        await RunAsync(model.DeleteChosen);
+        Assert.HasCount(1, shell.Told);
 
         static EvidenceItem Item(string name, long bytes) => new("/e/" + name, "r", name, 1, "Cancelled", DateTime.UtcNow, bytes);
     }
@@ -547,11 +637,24 @@ public sealed class EvidenceModelTests
         }
 
         Assert.AreEqual("", EvidenceTexts.Facts(passed with { VideoState = "Unknown" }));
+        Assert.Contains("1", EvidenceTexts.Facts(passed with { VideoState = "Unknown", DroppedFrames = 1 }));
+        CollectionAssert.AreEqual(new[] { "2 KB", "1 MB", "3 MB" }, new long[] { 2048, 1 << 20, 3 << 20 }.Select(EvidenceTexts.Size).ToArray());
         Assert.AreEqual("A-1: passed", EvidenceTexts.Summary(passed, null));
         CollectionAssert.AreEqual(
             new[] { "passed", "cancelled", "failed" }, new[] { "Passed", "Cancelled", "Failed" }.Select(EvidenceTexts.Outcome).ToArray());
         Assert.AreEqual(Strings.EvidencePassedUnreadable, EvidenceTexts.Passed(new EvidenceComparison { PassedStatus = EvidenceStatus.Corrupt }));
     }
+
+    [TestMethod]
+    [DataRow(-150, "-0.2 s")]
+    [DataRow(0, "+0.0 s")]
+    [DataRow(150, "+0.2 s")]
+    public void TheDifferenceHasASign(double milliseconds, string expected) =>
+        Assert.AreEqual(expected, EvidenceTexts.Difference(new EvidencePair(PairKind.Same, 0, 0) { DifferenceMs = milliseconds }));
+
+    [TestMethod]
+    public void TheNameOfARowHasNoEmptyParts() => Assert.AreEqual(
+        "Click #Save, passed, 0.2 s", new EvidenceRow(Step(1, null), new EvidencePair(PairKind.Same, 0, 0), isFirstDifference: false, hasComparison: false).Name);
 
     private static EvidenceStep Step(int order, double? offset) => new()
     {

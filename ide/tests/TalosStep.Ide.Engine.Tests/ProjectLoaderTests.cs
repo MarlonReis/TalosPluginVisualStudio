@@ -87,6 +87,7 @@ public sealed class ProjectLoaderTests
 
         Assert.IsFalse(sources.IsPartial);
         ProjectTarget target = sources.Targets.Single();
+        Assert.IsTrue(target.AreUsingsCertain);
         CollectionAssert.AreEqual(new[] { folder.PathOf("A.cs"), Path.GetFullPath(linked) }, target.SourceFiles.ToArray());
         CollectionAssert.AreEqual(new[] { folder.PathOf("a.feature") }, sources.FeatureFiles.ToArray());
         CollectionAssert.AreEqual(new[] { "System", "static System.Math", "I = System.IO" }, target.GlobalUsings.ToArray());
@@ -249,6 +250,46 @@ public sealed class ProjectLoaderTests
         Assert.IsNull(await slow.EvaluateAsync(folder.Write("P.csproj", "<Project />"), null, TestContext.CancellationToken));
     }
 
+    /// <summary>The program starts others, such as the nodes of a build.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    public async Task AnAbandonedEvaluationLeavesNoProcess()
+    {
+        string program = folder.Write("tree.sh", "#!/bin/sh\nsleep 60 &\necho $! > \"$0.id\"\nwait\n");
+        File.SetUnixFileMode(program, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        using CancellationTokenSource source = new();
+        Task<JsonElement?> evaluation = Evaluator(program).EvaluateAsync(folder.Write("P.csproj", ""), null, source.Token);
+        string id = string.Empty;
+        while (!id.EndsWith('\n'))
+        {
+            await Task.Delay(20, TestContext.CancellationToken);
+            id = File.Exists(program + ".id") ? File.ReadAllText(program + ".id") : string.Empty;
+        }
+
+        await source.CancelAsync();
+        await Assert.ThrowsAsync<OperationCanceledException>(() => evaluation);
+
+        Assert.IsTrue(TestFolder.HasEnded(int.Parse(id, System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    [TestMethod]
+    public void AnEvaluationShowsNoWindowAndReadsNothing()
+    {
+        System.Diagnostics.ProcessStartInfo start = Evaluator("dotnet").CreateStartInfo(folder.PathOf("P.csproj"), null);
+
+        Assert.IsTrue(start.CreateNoWindow);
+        Assert.IsTrue(start.RedirectStandardInput);
+    }
+
+    [TestMethod]
+    public void AReadOfTheFolderCanBeCanceled()
+    {
+        folder.Write("A.cs", "class A { }");
+
+        Assert.Throws<OperationCanceledException>(() => FolderProjectReader.Read(folder.Write("P.csproj", ""), new CancellationToken(true)));
+    }
+
     [TestMethod]
     public async Task CancellationEndsTheEvaluation()
     {
@@ -272,6 +313,27 @@ public sealed class ProjectLoaderTests
 
     private Task<ProjectSources> LoadAsync(string project, bool isTrusted) =>
         new ProjectLoader(evaluator).LoadAsync(project, isTrusted, TestContext.CancellationToken);
+
+    /// <summary>One folder without permission does not hide the rest of the project.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    public void AClosedFolderIsSkipped()
+    {
+        string source = folder.Write("A.cs", "class A { }");
+        string closed = Path.GetDirectoryName(folder.Write("closed/B.cs", "class B { }"))!;
+        UnixFileMode mode = File.GetUnixFileMode(closed);
+        File.SetUnixFileMode(closed, UnixFileMode.None);
+        try
+        {
+            CollectionAssert.AreEqual(
+                new[] { source }, FolderProjectReader.Read(folder.Write("P.csproj", ""), TestContext.CancellationToken).Targets.Single().SourceFiles.ToArray());
+        }
+        finally
+        {
+            File.SetUnixFileMode(closed, mode);
+        }
+    }
 
     private sealed class FakeEvaluator : IMsBuildEvaluator
     {

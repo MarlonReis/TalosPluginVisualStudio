@@ -54,6 +54,14 @@ public sealed class DotnetTests
     }
 
     [TestMethod]
+    public void TheCommandShowsNoWindowAndReadsNothing()
+    {
+        System.Diagnostics.ProcessStartInfo start = DotnetCommand.CreateStartInfo("dotnet", ["a b"], null);
+
+        Assert.AreEqual((true, true, "a b"), (start.CreateNoWindow, start.RedirectStandardInput, start.ArgumentList[0]));
+    }
+
+    [TestMethod]
     public async Task ReadReturnsNullOnFailure()
     {
         Assert.IsNull(await DotnetCommand.Installed().ReadAsync(["missing.dll"], Root, CancellationToken.None));

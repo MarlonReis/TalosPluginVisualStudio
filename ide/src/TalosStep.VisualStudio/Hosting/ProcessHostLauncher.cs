@@ -45,9 +45,9 @@ internal sealed class ProcessHostLauncher(HostProgram program, TimeSpan startTim
         attempt.CancelAfter(startTimeout);
         Task connection = pipe.ConnectAsync(attempt.Token);
         Task exit = process.WaitForExitAsync(attempt.Token);
-        Task first = await Task.WhenAny(connection, exit);
+        await Task.WhenAny(connection, exit);
         cancellationToken.ThrowIfCancellationRequested();
-        if (first == connection && connection.IsCompletedSuccessfully)
+        if (connection.IsCompletedSuccessfully)
         {
             return;
         }

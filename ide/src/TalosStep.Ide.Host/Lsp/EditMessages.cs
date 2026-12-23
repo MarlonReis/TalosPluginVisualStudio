@@ -8,16 +8,16 @@ namespace TalosStep.Ide.Host.Lsp;
 
 // The messages of navigation and edits. See LspMessages.cs.
 
-internal sealed record WorkspaceCapabilities(WorkspaceEditCapabilities? WorkspaceEdit = null, bool ApplyEdit = false);
+internal sealed record WorkspaceCapabilities(WorkspaceEditCapabilities? WorkspaceEdit = null, bool? ApplyEdit = null);
 
-internal sealed record WorkspaceEditCapabilities(bool DocumentChanges = false, IReadOnlyList<string>? ResourceOperations = null);
+internal sealed record WorkspaceEditCapabilities(bool? DocumentChanges = null, IReadOnlyList<string>? ResourceOperations = null);
 
 /// <summary>Only its presence matters: the client then accepts code actions and not only commands.</summary>
 internal sealed record CodeActionCapabilities(JsonElement? CodeActionLiteralSupport = null);
 
-internal sealed record RenameCapabilities(bool PrepareSupport = false);
+internal sealed record RenameCapabilities(bool? PrepareSupport = null);
 
-internal sealed record ReferenceContext(bool IncludeDeclaration = false);
+internal sealed record ReferenceContext(bool? IncludeDeclaration = null);
 
 internal sealed record ReferenceParams(TextDocumentIdentifier TextDocument, TextPosition Position, ReferenceContext? Context = null);
 

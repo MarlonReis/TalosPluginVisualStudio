@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -81,7 +80,7 @@ internal static partial class WindowsProcesses
     public static List<(int Id, int Parent)> Read()
     {
         List<(int, int)> result = [];
-        nint snapshot = CreateToolhelp32Snapshot(SnapshotProcesses, 0);
+        nint snapshot = CreateToolhelp32Snapshot(SnapshotProcesses, processId: default);
         Check(snapshot != -1);
         try
         {
@@ -99,12 +98,12 @@ internal static partial class WindowsProcesses
         }
     }
 
-    /// <exception cref="Win32Exception">Windows refused the call before this one. The exception has its reason.</exception>
+    /// <exception cref="InvalidOperationException">Windows refused the list of processes.</exception>
     public static void Check(bool isDone)
     {
         if (!isDone)
         {
-            throw new Win32Exception();
+            throw new InvalidOperationException("Windows refused the list of processes.");
         }
     }
 
@@ -135,11 +134,11 @@ internal static partial class WindowsProcesses
     public static nint Guard(nint process)
     {
         // Without a job the other calls are refused too, so one check is enough.
-        nint job = CreateJobObject(0, null);
+        nint job = CreateJobObject(security: default, null);
         if (!SetLimit(job, EndOnClose) || !AssignProcessToJobObject(job, process))
         {
             CloseHandle(job);
-            return 0;
+            return default;
         }
 
         return job;
@@ -158,41 +157,41 @@ internal static partial class WindowsProcesses
         return SetInformationJobObject(job, ExtendedLimits, ref limits, (uint)Marshal.SizeOf<JobLimits>());
     }
 
-    [DllImport("kernel32.dll", SetLastError = true)]
+    [DllImport("kernel32.dll")]
     private static extern nint CreateToolhelp32Snapshot(uint flags, uint processId);
 
-    [DllImport("kernel32.dll", EntryPoint = "Process32FirstW", CharSet = CharSet.Unicode, SetLastError = true)]
+    [DllImport("kernel32.dll", EntryPoint = "Process32FirstW", CharSet = CharSet.Unicode)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool Process32First(nint snapshot, ref ProcessEntry entry);
 
-    [DllImport("kernel32.dll", EntryPoint = "Process32NextW", CharSet = CharSet.Unicode, SetLastError = true)]
+    [DllImport("kernel32.dll", EntryPoint = "Process32NextW", CharSet = CharSet.Unicode)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool Process32Next(nint snapshot, ref ProcessEntry entry);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
+    [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CloseHandle(nint handle);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
+    [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool FreeConsole();
 
-    [DllImport("kernel32.dll", SetLastError = true)]
+    [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool AttachConsole(uint processId);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
+    [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GenerateConsoleCtrlEvent(uint controlEvent, uint group);
 
-    [DllImport("kernel32.dll", EntryPoint = "CreateJobObjectW", CharSet = CharSet.Unicode, SetLastError = true)]
+    [DllImport("kernel32.dll", EntryPoint = "CreateJobObjectW", CharSet = CharSet.Unicode)]
     private static extern nint CreateJobObject(nint security, string? name);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
+    [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetInformationJobObject(nint job, int kind, ref JobLimits limits, uint length);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
+    [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool AssignProcessToJobObject(nint job, nint process);
 

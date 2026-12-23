@@ -13,8 +13,21 @@ Measured on 2026-12-23 on a Mac with an Apple M2 Pro (10 cores) and 16 GB, with 
 | **Cases** with 2,000 cases: list, filter and groups, without drawing | 200 ms | 40 ms | Verified |
 | Drawing of the windows | No visible delay | None | Pending |
 | Start of a step until the helper process knows it | 300 ms until the screen | Median 0.4 ms, 26.2 ms at most. The screen is not in it | Pending |
-| Memory of the helper processes after one hour of use | It stops growing | 22 minutes only: `lsp` from 222 to 262 MB and `api` from 222 to 256 MB, both without growth after the first 9 minutes | Pending |
+| Memory of the helper processes after one hour of use | It stops growing | One hour on two systems of GitHub: about 370 and 297 MB on one, 170 and 105 MB on the other, both stable | Verified outside Visual Studio |
 | Memory and time of the inspector and of the picture of a recording | 1 s for a picture | None | Pending |
+
+## One hour of use
+
+`ide-long.yml` ran it on 2026-12-23 on the machines of GitHub, which are slower than the Mac above.
+
+| Subject | First system | Second system |
+|---|---|---|
+| Rounds of open, edit, completion and cases | 2,139 | 2,093 |
+| Start of the two processes | 155 and 149 ms | 269 and 251 ms |
+| Completion: median, p95, highest | 1.4, 1.8 and 80 ms | 2.3, 2.8 and 54 ms |
+| Diagnostics of a file that opens: median, p95, highest | 381.9, 403.7 and 1,452.7 ms | 405.3, 443.5 and 2,506.9 ms |
+
+The highest opening is above the goal of 500 ms on both systems. The median and the p95 are below it. The summary of the run does not name the systems. The first is most likely Linux and the second Windows, which was not checked.
 
 ## Method
 

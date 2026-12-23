@@ -11,7 +11,7 @@ namespace TalosStep.VisualStudio.Hosting;
 /// <summary>Session over JSON-RPC with a process that this extension started.</summary>
 internal sealed class ProcessHostSession : IHostSession
 {
-    private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(2);
+    internal static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(2);
 
     /// <summary>More than the helper process gives to a run that it stops.</summary>
     private static readonly TimeSpan RunExitTimeout = TimeSpan.FromSeconds(60);
@@ -101,7 +101,7 @@ internal sealed class ProcessHostSession : IHostSession
         }
     }
 
-    private static async Task<bool> WaitAsync(Process process, TimeSpan timeout)
+    internal static async Task<bool> WaitAsync(Process process, TimeSpan timeout)
     {
         using CancellationTokenSource limit = new(timeout);
         await process.WaitForExitAsync(limit.Token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);

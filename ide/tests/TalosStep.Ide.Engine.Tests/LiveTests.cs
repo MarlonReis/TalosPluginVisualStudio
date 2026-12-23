@@ -191,6 +191,7 @@ public sealed class LiveTests : IDisposable
         both.Set(new LiveCase { RunId = "r", CaseId = "2", Title = "" });
         both.Set(new LiveCase { RunId = "s", CaseId = "2", Title = "" });
         Assert.HasCount(3, (await both.WaitAsync(0, Token)).Live);
+        Assert.AreEqual("s", (await both.WaitAsync(2, Token)).Live.Single().RunId);
         RunBoard small = new(liveCases: 1);
         small.Set(new LiveCase { RunId = "r", CaseId = "1", Title = "" });
         small.Set(new LiveCase { RunId = "r", CaseId = "2", Title = "" });

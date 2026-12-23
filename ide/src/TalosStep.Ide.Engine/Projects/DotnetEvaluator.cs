@@ -59,7 +59,7 @@ internal sealed class DotnetEvaluator(string dotnetPath, TimeSpan timeout) : IMs
         }
     }
 
-    private ProcessStartInfo CreateStartInfo(string projectFile, string? framework)
+    internal ProcessStartInfo CreateStartInfo(string projectFile, string? framework)
     {
         ProcessStartInfo info = new(dotnetPath)
         {

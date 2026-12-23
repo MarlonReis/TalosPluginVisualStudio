@@ -20,7 +20,7 @@ public static class EvidenceComparer
         int right = 0;
         while (left < current.Count || right < passed.Count)
         {
-            if (left < current.Count && right < passed.Count && IsSame(current[left], passed[right]) && longest[left, right] == longest[left + 1, right + 1] + 1)
+            if (left < current.Count && right < passed.Count && IsSame(current[left], passed[right]))
             {
                 pairs.Add(new EvidencePair(current[left].State == passed[right].State ? PairKind.Same : PairKind.OtherState, left, right)
                 {
@@ -29,7 +29,7 @@ public static class EvidenceComparer
                 left++;
                 right++;
             }
-            else if (left < current.Count && (right == passed.Count || longest[left + 1, right] >= longest[left, right + 1]))
+            else if (left < current.Count && (right == passed.Count || longest[left + 1, right] == longest[left, right]))
             {
                 pairs.Add(new EvidencePair(PairKind.Added, left++, null));
             }

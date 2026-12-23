@@ -28,8 +28,6 @@ internal sealed record EditorOptions(bool IsEnabled, string TrustedFolders)
 /// </summary>
 internal sealed class EditorServer(HostProgram program, OpenDocuments documents, IExtensionLog log) : IAsyncDisposable
 {
-    private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(2);
-
     private readonly object gate = new();
     private Connection? current;
     private bool isReported;
@@ -110,7 +108,7 @@ internal sealed class EditorServer(HostProgram program, OpenDocuments documents,
 
             // The server ends by itself when its input closes.
             await connection.Output.CompleteAsync();
-            await ProcessHostSession.EndAsync(connection.Process, ExitTimeout);
+            await ProcessHostSession.EndAsync(connection.Process, ProcessHostSession.ExitTimeout);
         }
     }
 

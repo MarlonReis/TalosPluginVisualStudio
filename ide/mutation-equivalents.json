@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "file": "src/TalosStep.VisualStudio/Shell/SolutionReader.cs",
+    "code": "if (events.IsValueCreated)",
+    "change": "events.IsValueCreated -> !(events.IsValueCreated)",
+    "reason": "The end of a ProjectQueryableSpace only marks the object as ended while no query went through it. The extension uses it only for its event and sends its queries another way, so nothing outside the object changes. The call stays because the contract of the class asks for it."
+  }
+]

@@ -18,6 +18,8 @@ extension host of Visual Studio
 
 `TalosStep.Ide.Protocol` (`net8.0`) holds the messages shared by the extension and the helper process.
 
+`TalosStep.Ide.Platform` (`net10.0`) has the calls that are different on each system: the list of processes, the request to stop one, and the group of processes of a run. Each system runs only its own side, so its coverage and its mutation score need the results of more than one system.
+
 ## Process limits
 
 | Limit | Rule |

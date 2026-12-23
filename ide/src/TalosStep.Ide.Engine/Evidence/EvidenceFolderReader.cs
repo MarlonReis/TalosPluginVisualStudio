@@ -20,7 +20,7 @@ public sealed class EvidenceFolderReader : IEvidenceReader
     private const string VideoName = "recording.mp4";
     private const long LargestText = 16 * 1024 * 1024;
     private const long LargestPicture = 64 * 1024 * 1024;
-    private const long LargestVideo = 2L * 1024 * 1024 * 1024;
+    private const long LargestVideo = 2_147_483_648;
     private const int MostSteps = 3000;
     private const int MostPictures = 500;
     private const int HeaderLength = 24;

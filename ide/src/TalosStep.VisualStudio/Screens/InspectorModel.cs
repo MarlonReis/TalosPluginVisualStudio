@@ -14,7 +14,7 @@ using TalosStep.VisualStudio.Shell;
 namespace TalosStep.VisualStudio.Screens;
 
 /// <summary>One visible line of the tree.</summary>
-internal sealed record ControlNode(ScreenControl Control, int Level, bool IsExpanded, bool IsGone, bool IsSelected);
+internal sealed record ControlNode(ScreenControl Control, int Level, bool? IsExpanded, bool IsGone, bool IsSelected);
 
 /// <summary>One line of the tree. The same object stays while its control exists.</summary>
 [DataContract]
@@ -73,7 +73,7 @@ internal sealed class ControlRow : NotifyPropertyChangedObject
     public void Update(ControlNode node)
     {
         Text = ScreenTexts.Name(node.Control) + (node.IsGone ? $" ({Strings.ControlGone})" : string.Empty);
-        Expander = !node.Control.HasChildren || node.IsGone ? string.Empty : node.IsExpanded ? "\u25BE" : "\u25B8";
+        Expander = node.IsExpanded is { } isExpanded ? (isExpanded ? "\u25BE" : "\u25B8") : string.Empty;
         Margin = $"{node.Level * 16},0,0,0";
         IsGone = node.IsGone;
         IsSelected = node.IsSelected;
@@ -360,7 +360,7 @@ internal sealed class InspectorModel : ScreenModel
         Details = ScreenTexts.Details(detail);
         Suggestions.AddRange(found.Suggestions.Select((item, index) => new SuggestionRow(index, item)));
         Commands.AddRange(found.Commands.Select(name => new FilterChoice(name, name)));
-        Command = found.Commands.Count > 0 ? found.Commands[0] : string.Empty;
+        Command = found.Commands.FirstOrDefault(string.Empty);
         NoSelector = found.Suggestions.Count == 0 ? UsageText.Format(Strings.InspectorNoSelector, ScreenTexts.Name(detail.Control)) : string.Empty;
         if (Suggestions.Count != 0)
         {
@@ -510,7 +510,7 @@ internal sealed class InspectorModel : ScreenModel
             && !IsHidden(control.Id))
         {
             int index = Math.Min(Rows.IndexOf(old), nodes.Count);
-            nodes.Insert(index, new ControlNode(control, index == 0 ? 0 : nodes[index - 1].Level, IsExpanded: false, IsGone: true, IsSelected: true));
+            nodes.Insert(index, new ControlNode(control, index == 0 ? 0 : nodes[index - 1].Level, IsExpanded: null, IsGone: true, IsSelected: true));
         }
 
         RowSync.Apply(Rows, nodes, row => row.Id, node => node.Control.Id, node => new ControlRow(node), (row, node) => row.Update(node));
@@ -520,7 +520,7 @@ internal sealed class InspectorModel : ScreenModel
             foreach (ScreenControl item in children.GetValueOrDefault(parent, []).DistinctBy(item => item.Id))
             {
                 bool isExpanded = expanded.Contains(item.Id);
-                nodes.Add(new ControlNode(item, level, isExpanded, IsGone: false, item.Id == selected?.Id));
+                nodes.Add(new ControlNode(item, level, item.HasChildren ? isExpanded : null, IsGone: false, item.Id == selected?.Id));
                 if (isExpanded)
                 {
                     Add(item.Id, level + 1);

@@ -48,22 +48,7 @@ internal sealed class DotnetCommand(string? path) : IDotnetCommand
             return null;
         }
 
-        ProcessStartInfo start = new(Path)
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            // The command must never read the input of the process that hosts the extension.
-            RedirectStandardInput = true,
-            WorkingDirectory = folder ?? string.Empty,
-        };
-        foreach (string argument in arguments)
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        using Process process = new() { StartInfo = start };
+        using Process process = new() { StartInfo = CreateStartInfo(Path, arguments, folder) };
         process.Start();
         try
         {
@@ -78,5 +63,25 @@ internal sealed class DotnetCommand(string? path) : IDotnetCommand
             process.Kill(entireProcessTree: true);
             throw;
         }
+    }
+
+    internal static ProcessStartInfo CreateStartInfo(string program, IReadOnlyList<string> arguments, string? folder)
+    {
+        ProcessStartInfo start = new(program)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            // The command must never read the input of the process that hosts the extension.
+            RedirectStandardInput = true,
+            WorkingDirectory = folder ?? string.Empty,
+        };
+        foreach (string argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        return start;
     }
 }

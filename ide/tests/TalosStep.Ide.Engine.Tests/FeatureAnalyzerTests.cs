@@ -96,6 +96,23 @@ public sealed class FeatureAnalyzerTests
     }
 
     [TestMethod]
+    public void AMistakeRightAfterABrokenScenarioIsReported()
+    {
+        FeatureDocument document = Analyze("Feature: F\nScenario: a\nGiven a\nstray text\n@\nScenario: b\nGiven b");
+
+        AssertDiagnostics(document, "4:Syntax", "5:Syntax");
+    }
+
+    /// <summary>A mistake belongs to one scenario, also when the scenario before it has no step.</summary>
+    [TestMethod]
+    public void AMistakeDoesNotReachTheScenarioBefore()
+    {
+        FeatureDocument document = Analyze("Feature: F\n@A-1\nScenario: a\nScenario: b\nGiven b\nstray text");
+
+        AssertDiagnostics(document, "3:Structure", "6:Syntax");
+    }
+
+    [TestMethod]
     public void MissingColumnIsReportedOnceForAllRows()
     {
         FeatureDocument document = Analyze(
@@ -193,6 +210,14 @@ public sealed class FeatureAnalyzerTests
         Assert.AreEqual("A-1", document.Cases.Single().Id);
     }
 
+    /// <summary>Without the wrong line, the tags have no scenario. The parser says so at the same line.</summary>
+    [TestMethod]
+    public void OneLineIsReportedOnce() => AssertDiagnostics(Analyze("Feature: F\n@a\nnonsense"), "3:Syntax");
+
+    [TestMethod]
+    public void TheLineAfterADamagedScenarioIsReportedToo() =>
+        AssertDiagnostics(Analyze("Feature: F\n@x y\nScenario: a\nGiven a\n@x y\nScenario: b\nGiven b"), "2:Syntax", "5:Syntax");
+
     [TestMethod]
     public void UselessTextStopsAtTheLimit()
     {
@@ -254,11 +279,16 @@ public sealed class FeatureAnalyzerTests
             () => new FeatureAnalyzer().Analyze("/a.feature", Valid, 1, null, canceled));
         Assert.ThrowsExactly<OperationCanceledException>(
             () => new FeatureRecovery("/a.feature", new("a.feature", Valid), canceled).Run(1, null));
+        Assert.ThrowsExactly<OperationCanceledException>(
+            () => new FeatureRecovery("/a.feature", new("a.feature", "nothing"), canceled).Run(1, null));
+        FeatureDocument whole = new FeatureAnalyzer().Analyze("/a.feature", Valid, 1, null, TestContext.CancellationToken);
+        Assert.ThrowsExactly<OperationCanceledException>(
+            () => new FeatureRecovery("/a.feature", new("a.feature", Valid), canceled).CheckScenarios(whole.Tree!));
     }
 
-    private static void AssertDiagnostics(FeatureDocument document, params string[] expected) => CollectionAssert.AreEqual(
-        expected,
-        document.Diagnostics.Select(item => $"{item.Position.Line}:{item.Code}").ToArray());
+    private static void AssertDiagnostics(FeatureDocument document, params string[] expected) => Assert.AreEqual(
+        string.Join(' ', expected),
+        string.Join(' ', document.Diagnostics.Select(item => $"{item.Position.Line}:{item.Code}")));
 
     private FeatureDocument Analyze(string text, FeatureDocument? previous = null) =>
         new FeatureAnalyzer().Analyze("/work/a (1).feature", text, 1, previous, TestContext.CancellationToken);

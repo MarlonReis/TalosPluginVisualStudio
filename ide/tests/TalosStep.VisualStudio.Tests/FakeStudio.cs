@@ -131,8 +131,8 @@ internal sealed class FakeStudio : IServiceBroker, System.IAsyncDisposable
     /// <summary>The windows that opened, by the name of the class.</summary>
     public string[] Windows => [.. Calls.Where(call => call.Name == "IToolWindowManager.ShowAsync").Select(call => ((string)call.Arguments[0]!).Split('.')[^1])];
 
-    /// <summary>True when the last window that opened also took the keyboard.</summary>
-    public bool HasFocus => (bool)Calls.Last(call => call.Name == "IToolWindowManager.ShowAsync").Arguments[1]!;
+    /// <summary>True when every window that opened also took the keyboard.</summary>
+    public bool HasFocus => Calls.Where(call => call.Name == "IToolWindowManager.ShowAsync").All(call => (bool)call.Arguments[1]!);
 
     /// <summary>A path that is absolute on this system.</summary>
     public static string PathOf(string name) => System.IO.Path.Combine(OperatingSystem.IsWindows() ? @"C:\p" : "/p", name);

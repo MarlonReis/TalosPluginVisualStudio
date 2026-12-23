@@ -1,5 +1,5 @@
 diff --git a/tools/TalosStep.Mutation/AssemblyCampaign.cs b/tools/TalosStep.Mutation/AssemblyCampaign.cs
-index 68344ec..4112e23 100644
+index 68344ec..573812f 100644
 --- a/tools/TalosStep.Mutation/AssemblyCampaign.cs
 +++ b/tools/TalosStep.Mutation/AssemblyCampaign.cs
 @@ -1,6 +1,8 @@
@@ -40,7 +40,17 @@ index 68344ec..4112e23 100644
          HashSet<string> done = [.. results.Select(result => result.MutantId)];
          var queue = new ConcurrentQueue<Change>(catalog.Where(change => !done.Contains(change.Id)));
          var clock = Stopwatch.StartNew();
-@@ -131,8 +138,12 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+@@ -82,7 +89,8 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+         {
+             while ((options.Minutes == 0 || clock.Elapsed.TotalMinutes < options.Minutes) && queue.TryDequeue(out Change? change))
+             {
+-                var module = modules.Single(item => item.Name == change.Module);
++                // A project can also compile a file of another one, so the folder of the file is not always the module.
++                var module = modules.SingleOrDefault(item => item.Name == change.Module) ?? modules.First(item => item.Model.SyntaxTrees.Any(tree => Path.GetRelativePath(options.Root, tree.FilePath).Replace('\\', '/') == change.File));
+                 var result = await TryAsync(space, module, change, originals[module.Name]).ConfigureAwait(false);
+                 lock (results)
+                 {
+@@ -131,8 +139,12 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
          {
              while (classes.TryDequeue(out string? name))
              {
@@ -55,7 +65,7 @@ index 68344ec..4112e23 100644
              }
  
              space.Restore();
-@@ -143,7 +154,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+@@ -143,7 +155,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
      private async Task<MutantResult> TryAsync(Workspace space, Unit module, Change change, byte[] original)
      {
          long start = Stopwatch.GetTimestamp();
@@ -64,7 +74,7 @@ index 68344ec..4112e23 100644
          var (outcome, killer) = await ClassifyAsync().ConfigureAwait(false);
          return new(change.Id, change.File, change.Line, change.Operator, outcome, killer, (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds, change.Alteration, "", null, classes.Length > 0, "");
  
-@@ -151,7 +162,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+@@ -151,7 +163,7 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
          {
              if (classes.Length == 0) return (Outcomes.NoCoverage, null);
              var tree = module.Model.SyntaxTrees.Single(item => Path.GetRelativePath(options.Root, item.FilePath).Replace('\\', '/') == change.File);
@@ -73,7 +83,7 @@ index 68344ec..4112e23 100644
              if (binary == null) return (Outcomes.Invalid, null);
              if (binary.AsSpan().SequenceEqual(original)) return (Outcomes.EquivalentSuspected, null);
              try
-@@ -188,10 +199,33 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
+@@ -188,10 +200,35 @@ internal sealed class AssemblyCampaign(AssemblyOptions options, string report)
          }
      }
  
@@ -90,6 +100,8 @@ index 68344ec..4112e23 100644
 +
 +    private byte[]? Emit(string name, Compilation model)
      {
++        // A program can read at run time which references may be null, so the assembly must say it, as in the real build.
++        model = model.WithOptions(((CSharpCompilationOptions)model.Options).WithNullableContextOptions(NullableContextOptions.Enable));
          using var stream = new MemoryStream();
 -        return model.Emit(stream).Success ? stream.ToArray() : null;
 +        return model.Emit(stream, manifestResources: _resources[name].Select(item => new ResourceDescription(item.Name, () => new MemoryStream(item.Data), item.IsPublic))).Success ? stream.ToArray() : null;
@@ -109,7 +121,7 @@ index 68344ec..4112e23 100644
      }
  }
  
-@@ -233,16 +267,17 @@ internal sealed class Workspace : IDisposable
+@@ -233,16 +270,17 @@ internal sealed class Workspace : IDisposable
          return (File.Exists(file) ? Read(XDocument.Load(file)) : [], ended);
      }
  

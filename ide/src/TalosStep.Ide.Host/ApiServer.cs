@@ -19,9 +19,6 @@ namespace TalosStep.Ide.Host;
 /// <summary>Serves one client over a named pipe and ends with it or with the parent process.</summary>
 internal sealed class ApiServer(Handshake handshake, IParentProcess parent, TimeSpan connectTimeout, TextWriter log)
 {
-    /// <summary>The lifecycle of an application can run commands after the test, so a stopped run gets time for them.</summary>
-    private static readonly TimeSpan StopTime = TimeSpan.FromSeconds(30);
-
     public Task<int> RunAsync(string pipeName, CancellationToken cancellationToken) =>
         new PipeServer(parent, connectTimeout, log).RunAsync(pipeName, ServeAsync, cancellationToken);
 
@@ -32,7 +29,7 @@ internal sealed class ApiServer(Handshake handshake, IParentProcess parent, Time
         StepMatcher matcher = new();
         Navigator? reader = null;
         await using RunService runs = new(
-            new CaseRunner(new RunProcessStarter(ProcessTable.Current), DotnetProgram.Current, StopTime),
+            CaseRunner.CreateDefault(),
             matcher,
             (project, token) => reader!.ReadProjectAsync(project, token),
             path => ProjectLocator.Find(path));

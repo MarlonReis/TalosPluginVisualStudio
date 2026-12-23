@@ -101,6 +101,7 @@ public sealed class ShellEditorTests
         await ExecuteAsync<OpenRecorderCommand>();
 
         CollectionAssert.AreEqual(new[] { "CasesWindow", "RunWindow", "EvidenceWindow", "InspectorWindow", "RecorderWindow" }, studio.Windows);
+        Assert.IsTrue(studio.HasFocus);
         Assert.AreEqual(2, studio.Host.Requests.Count(item => item.Method == ProtocolInfo.ScreenWindowsMethod));
         Assert.IsEmpty(studio.Prompts);
     }
@@ -347,6 +348,7 @@ public sealed class ShellEditorTests
         Assert.HasCount(1, await TagsAsync(1));
         TaggedTrackingTextRange<CodeLensTag> tag = (await CreateTagsAsync(tagger, view.Document)).Single();
         Assert.AreEqual((Code.IndexOf("Define", StringComparison.Ordinal), "Define(\"ready\", a => b);".Length), (tag.Start, tag.Length));
+        Assert.IsTrue(tag.Tag.DisplayBeforeCreatingCodeLenses);
         answers[ProtocolInfo.ListUsagesMethod] = Usages(true, Definition("ready", 5, Usage("A-1", 3)), Definition("last", lines), Definition("removed", lines + 1));
         Assert.HasCount(2, await CreateTagsAsync(tagger, view.Document));
 
@@ -401,6 +403,7 @@ public sealed class ShellEditorTests
         Assert.HasCount(2, created);
         TaggedTrackingTextRange<CodeLensTag> tag = created[0];
         Assert.AreEqual((Text.IndexOf("Scenario", StringComparison.Ordinal), "Scenario: save"), (tag.Start, tag.Tag.Description));
+        Assert.IsTrue(tag.Tag.DisplayBeforeCreatingCodeLenses);
 
         CodeElement scenario = Element(ScenarioTagger.Kind, "A-1");
         CodeElement other = Element(CodeElementKind.KnownValues.Method, "m");
@@ -502,6 +505,40 @@ public sealed class ShellEditorTests
         await server.OnServerInitializationResultAsync(ServerInitializationResult.Failed, null, Token);
         await UntilAsync(() => studio.Prompts.Length == 2);
         Assert.AreEqual(Strings.EditorStopped, studio.Prompts[1]);
+        Assert.IsFalse(server.Enabled);
+    }
+
+    /// <summary>Visual Studio only starts another server after it was told that the first one is off.</summary>
+    [TestMethod]
+    public async Task ARestartTurnsTheLanguageServerOffAndOn()
+    {
+        using GherkinLanguageServer server = studio.Create<GherkinLanguageServer>();
+        await CallAsync("InitializeAsync", studio.Fake<ILanguageServerProviderClient>(), Token);
+        await CallAsync("TryEnableProviderAsync", Token);
+
+        studio.Get<EditorServer>().RequestRestart();
+        await UntilAsync(() => States().Length >= 3);
+
+        CollectionAssert.AreEqual(new[] { true, false, true }, States());
+
+        Task CallAsync(string name, params object[] values) => (Task)typeof(GherkinLanguageServer)
+            .GetMethod(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, [.. values.Select(TypeOf)])!
+            .Invoke(server, values)!;
+
+        static Type TypeOf(object value) => value is CancellationToken ? typeof(CancellationToken) : typeof(ILanguageServerProviderClient);
+
+        bool[] States() => [.. studio.Calls.Where(call => call.Name == "ILanguageServerProviderClient.SetEnabledStateAsync").Select(call => (bool)call.Arguments[0]!)];
+    }
+
+    [TestMethod]
+    public async Task AfterAFailureTheUserCanLeaveTheLanguageServerOff()
+    {
+        using GherkinLanguageServer server = studio.Create<GherkinLanguageServer>();
+        studio.Choices.Enqueue(Strings.CloseAction);
+        studio.Get<EditorServer>().ReportFailure();
+        await UntilAsync(() => studio.Prompts.Length == 1);
+        await Task.Delay(50, Token);
+
         Assert.IsFalse(server.Enabled);
     }
 

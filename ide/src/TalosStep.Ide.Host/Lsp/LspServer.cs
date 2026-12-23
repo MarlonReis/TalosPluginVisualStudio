@@ -128,8 +128,8 @@ internal sealed class LspServer
         };
     }
 
-    [JsonRpcMethod("initialized", UseSingleObjectParameterDeserialization = true)]
-    public void Initialized(JsonElement parameters)
+    [JsonRpcMethod("initialized")]
+    public void Initialized()
     {
         // The notification carries nothing that this version needs.
     }
@@ -164,9 +164,9 @@ internal sealed class LspServer
     [JsonRpcMethod("textDocument/didChange", UseSingleObjectParameterDeserialization = true)]
     public void DidChange(DidChangeParams parameters)
     {
-        if (state == State.Running && parameters.ContentChanges is [.., var last])
+        if (state == State.Running && parameters is { TextDocument.Version: { } version, ContentChanges: [.., var last] })
         {
-            session.Change(parameters.TextDocument.Uri, parameters.TextDocument.Version ?? 0, last.Text);
+            session.Change(parameters.TextDocument.Uri, version, last.Text);
         }
     }
 
@@ -257,7 +257,7 @@ internal sealed class LspServer
         SortText = index.ToString("D4", System.Globalization.CultureInfo.InvariantCulture),
 
         // The search accepts any part of the sentence. Clients only compare the start, so they must see the typed text there.
-        FilterText = item.Typed.Length > 0 ? item.Typed : item.Label,
+        FilterText = item.Typed is "" ? item.Label : item.Typed,
         InsertTextFormat = item.IsSnippet ? 2 : 1,
         TextEdit = new TextEdit(item.Range, item.NewText),
         Data = item.Definition is { Info.Position: var position }

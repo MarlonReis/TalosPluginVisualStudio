@@ -30,13 +30,14 @@ public sealed class RunHistoryTests : IDisposable
 
     [TestMethod]
     public void FilterEscapesTheOperators() =>
-        Assert.AreEqual(@"TestCategory=a\(b\)\&c\|d\=e\!f\~g\\h", CaseFilter.Split([@"a(b)&c|d=e!f~g\h"], 0).Single().Filter);
+        Assert.AreEqual(@"TestCategory=a\(b\)\&c\|d\=e\!f\~g\\h", CaseFilter.Split([@"a(b)&c|d=e!f~g\h"], 0, CaseFilter.LongestCommand).Single().Filter);
 
     [TestMethod]
     public void FilterFillsTheCommandToItsLimit()
     {
+        Assert.AreEqual(31_743, CaseFilter.LongestCommand);
         Assert.AreEqual(8, CaseFilter.LengthOf("a\"\\"));
-        string both = CaseFilter.Split(["A-1", "A-2"], 0).Single().Filter;
+        string both = CaseFilter.Split(["A-1", "A-2"], 0, CaseFilter.LongestCommand).Single().Filter;
         Assert.AreEqual("TestCategory=A-1|TestCategory=A-2", both);
 
         // The limit counts the quotation marks of each term, so it is reached a little early and never late.
@@ -47,7 +48,7 @@ public sealed class RunHistoryTests : IDisposable
         ImmutableArray<(string Filter, ImmutableArray<string> CaseIds)> split = CaseFilter.Split(["A-1", "A-2"], 10, room + 9);
         CollectionAssert.AreEqual(new[] { "TestCategory=A-1", "TestCategory=A-2" }, split.Select(item => item.Filter).ToArray());
         Assert.AreEqual("A-2", split[1].CaseIds.Single());
-        Assert.IsTrue(CaseFilter.Split(Enumerable.Range(1, 5000).Select(number => $"XML-{number}"), 500)
+        Assert.IsTrue(CaseFilter.Split(Enumerable.Range(1, 5000).Select(number => $"XML-{number}"), 500, CaseFilter.LongestCommand)
             .All(item => CaseFilter.LengthOf(item.Filter) + 500 <= CaseFilter.LongestCommand));
     }
 
@@ -157,6 +158,14 @@ public sealed class RunHistoryTests : IDisposable
 
         Assert.IsNull(history.Open(snapshot)(snapshot.Find(feature)!, "A-2"));
         Assert.IsFalse(IsOutdated(feature, "A-1"));
+        DateTime end = history.Open(snapshot)(snapshot.Find(feature)!, "A-1")!.DateUtc;
+        foreach (string file in new[] { feature, code })
+        {
+            File.SetLastWriteTimeUtc(file, end);
+            Assert.IsFalse(IsOutdated(feature, "A-1"), file);
+        }
+
+        File.SetLastWriteTimeUtc(code, Start);
         File.SetLastWriteTimeUtc(feature, Start.AddMinutes(6));
         Assert.IsTrue(IsOutdated(feature, "A-1"));
         Assert.IsFalse(IsOutdated(other, "B-1"));

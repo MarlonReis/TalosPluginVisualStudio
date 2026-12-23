@@ -94,6 +94,18 @@ public sealed class TestWriterTests
 
         StringAssert.Contains(written.Code, "RecordedTest()\n{\n    await global::TalosStep.Talos.Configure().MainWindow(\"Registration\").Build().Direct()\n");
         StringAssert.Contains(written.Code, ".RunAsync();");
+        StringAssert.StartsWith(written.Code, "[global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]\n");
+    }
+
+    /// <summary>Only a test of the class shows that the short name of the attribute works.</summary>
+    [TestMethod]
+    public async Task AnotherAttributeDoesNotShowTheNameOfATest()
+    {
+        string path = project.Write("Tests.cs", "[System.Serializable]\nclass Tests\n{\n}\n");
+
+        WriteTestResult written = await WriteAsync(path, TestStyle.Fluent, [Step(TestCommand.Click, "Save")]);
+
+        StringAssert.StartsWith(written.Code, "[global::Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]\n");
     }
 
     [TestMethod]
@@ -263,6 +275,11 @@ public sealed class TestWriterTests
         Assert.AreEqual(EditRefusal.NotInClass, (await InsertAsync(path, 2, TestStyle.Fluent, "void M() { }")).Refusal);
         StringAssert.Contains(
             CodeProject.Edit((await InsertAsync(path, 1, TestStyle.Fluent, "void M() { }")).Files.Single()), "M() { }\n }\n\nclass B { }");
+        path = project.Write("Tests.cs", "class A\n{\n}\nclass B\n{\n}\n");
+        StringAssert.Contains(
+            CodeProject.Edit((await InsertAsync(path, 3, TestStyle.Fluent, "void M() { }")).Files.Single()), "M() { }\n}\nclass B");
+        path = project.Write("Tests.cs", "class A { }");
+        Assert.AreEqual(EditRefusal.None, (await InsertAsync(path, 99, TestStyle.Fluent, "void M() { }")).Refusal);
         Assert.AreEqual(EditRefusal.NoProject, (await InsertAsync("/other.cs", 2, TestStyle.Fluent, "void M() { }")).Refusal);
         Assert.AreEqual(EditRefusal.NoProject, inserter.Insert(null, new InsertTestRequest(path, 1, TestStyle.Fluent, "", ""), Token).Refusal);
     }
@@ -381,6 +398,8 @@ public sealed class TestWriterTests
         MaskList unknown = MaskReader.Read(await project.ReadAsync(Token), Token);
 
         CollectionAssert.AreEqual(new[] { "A", "Account", "B", "C", "Salary" }, known.Ids.ToArray());
+        var last = await project.ReadAsync(Token);
+        Assert.ThrowsExactly<OperationCanceledException>(() => MaskReader.Read(last, new CancellationToken(canceled: true)));
         Assert.IsTrue(known.IsCertain);
         Assert.IsFalse(unknown.IsCertain);
     }

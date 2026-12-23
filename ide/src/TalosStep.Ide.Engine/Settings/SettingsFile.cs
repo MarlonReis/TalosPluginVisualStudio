@@ -12,7 +12,8 @@ namespace TalosStep.Ide.Engine.Settings;
 /// <summary>Reads and writes <c>talosstep.json</c>.</summary>
 internal static class SettingsFile
 {
-    private static readonly UTF8Encoding _encoding = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+    private static readonly Encoding _encoding =
+        Encoding.GetEncoding("utf-8", EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
 
     /// <summary>Returns the text without its byte order mark, or null when there is no file.</summary>
     /// <exception cref="EngineException">The file cannot be read as UTF-8.</exception>

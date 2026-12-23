@@ -55,13 +55,8 @@ public sealed class AnalysisWorkspace(
         foreach (DocumentChange change in changes)
         {
             string path = RequirePath(change.Path, ProtocolErrorCodes.InvalidDocument, "The document");
-            if (store.TryApply(new DocumentChange { Path = path, Version = change.Version, Text = change.Text }))
-            {
-                lock (gate)
-                {
-                    entries.ForEach(entry => entry.Note(path));
-                }
-            }
+            store.Apply(new DocumentChange { Path = path, Version = change.Version, Text = change.Text });
+            Refresh(path);
         }
     }
 

@@ -92,10 +92,12 @@ public static class LiveCaseBuilder
                 ? index
                 : outline.Steps.Length,
             item => item.Command);
-        int reached = owners.Select(group => group.Key).Where(index => index < outline.Steps.Length).DefaultIfEmpty(-1).Max();
+
+        // A step without commands passed when a later one started.
+        bool IsReached(int index) => outline.Steps.Index().Skip(index).Any(item => owners.Contains(item.Index));
         List<LiveStep> steps =
         [
-            .. outline.Steps.Select((step, index) => Sum(owners[index], index < reached || hasPassed) with
+            .. outline.Steps.Select((step, index) => Sum(owners[index], hasPassed || IsReached(index)) with
             {
                 Keyword = step.Keyword,
                 Text = step.Text,
@@ -113,7 +115,7 @@ public static class LiveCaseBuilder
         return steps;
     }
 
-    private static LiveStep Sum(IEnumerable<LiveCommand> commands, bool isBehind)
+    private static LiveStep Sum(IEnumerable<LiveCommand> commands, bool isReached)
     {
         LiveCommand[] all = [.. commands];
         return new LiveStep
@@ -123,7 +125,7 @@ public static class LiveCaseBuilder
             Commands = all,
             DurationMs = all.Sum(item => item.DurationMs),
             State = _worstFirst.Where(state => all.Any(item => item.State == state))
-                .FirstOrDefault(all.Length > 0 || isBehind ? LiveState.Passed : LiveState.NotRun),
+                .FirstOrDefault(isReached ? LiveState.Passed : LiveState.NotRun),
         };
     }
 

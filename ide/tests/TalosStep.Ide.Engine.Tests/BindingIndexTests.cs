@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TalosStep.Ide.Engine.Definitions;
 using TalosStep.Ide.Engine.Projects;
@@ -137,6 +139,15 @@ public sealed class BindingIndexTests
     }
 
     [TestMethod]
+    public void AnUnchangedResultOfAMethodIsTheRegistryOfTheMethod()
+    {
+        RegistryInfo registry = Registries(
+            "class S { static Bindings<int> Create() => new Bindings<int>().Define(\"a\", (w, s) => { });\nobject b = Create(); }").Single();
+
+        Assert.AreEqual(1, registry.Position.Line);
+    }
+
+    [TestMethod]
     public void AMethodThatReturnsASharedRegistryAddsNoOther()
     {
         RegistryInfo registry = Registries(
@@ -148,6 +159,8 @@ public sealed class BindingIndexTests
                 static S() { Same().Define("b", (w, s) => { }); }
             }
             """).Single();
+
+        Assert.AreEqual(3, registry.Position.Line);
 
         CollectionAssert.AreEquivalent(new[] { "a", "b" }, registry.Definitions.Select(item => item.Text).ToArray());
     }
@@ -213,6 +226,35 @@ public sealed class BindingIndexTests
         Assert.IsFalse(registry.IsComplete);
         Assert.AreEqual(context, registry.ContextType);
     }
+
+    [TestMethod]
+    public void AParameterThatReceivesNoDefinitionIsNoRegistry() => Assert.IsEmpty(
+        Registries("class S { void First(Bindings<int> one) => Second(one); void Second(Bindings<int> two) { } }"));
+
+    /// <summary>A property with code gives another registry each time, as a method does.</summary>
+    [TestMethod]
+    [DataRow("{ get { return new Bindings<int>().Define(\"a\", (w, s) => { }); } }")]
+    [DataRow("{ get => new Bindings<int>().Define(\"a\", (w, s) => { }); }")]
+    [DataRow("=> new Bindings<int>().Define(\"a\", (w, s) => { });")]
+    public void EachReadingOfAPropertyWithCodeIsARegistry(string code)
+    {
+        IReadOnlyList<RegistryInfo> registries = Registries(
+            $$"""
+            class S
+            {
+                static Bindings<int> Make {{code}}
+                object one = Make.Define("b", (w, s) => { });
+                object two = Make.Define("c", (w, s) => { });
+            }
+            """);
+
+        CollectionAssert.AreEquivalent(new[] { "a b", "a c" }, registries.Select(item => string.Join(' ', item.Definitions.Select(definition => definition.Text).Order())).ToArray());
+    }
+
+    /// <summary>Code that only receives the interface cannot add definitions, so the registry is complete.</summary>
+    [TestMethod]
+    public void TheInterfaceOfARegistryIsOnlyRead() => Assert.IsTrue(Registries(
+        "class S { void Run(System.Action<IStepBinder<int>> read) => read(new Bindings<int>().Define(\"a\", (w, s) => { })); }").Single().IsComplete);
 
     [TestMethod]
     public void RegistryPassedToCodeWithoutSourceIsIncomplete()
@@ -304,6 +346,7 @@ public sealed class BindingIndexTests
 
     [TestMethod]
     [DataRow("object x() => Steps().Bind(null!);", "one")]
+    [DataRow("object x() => Steps().Bind(null!); object y() => Steps().Bind(null!);", "one")]
     [DataRow("object x() { var r = Steps(); return r.Resolve(null!); }", "one")]
     [DataRow("object x() { var r = Steps(); return Run(r); } object Run(IStepBinder<int> b) => b.Bind(null!);", "one")]
     [DataRow("Bindings<int> own = Other(); object x() => Steps().Bind(null!);", "one")]
@@ -375,6 +418,22 @@ public sealed class BindingIndexTests
         Assert.IsTrue(index.Contains("/p/More.cs"));
     }
 
+    /// <summary>Most changes are inside a method. Reading every file again for them would make a large project slow.</summary>
+    [TestMethod]
+    public void AChangeInsideAMethodReadsNoOtherFileAgain()
+    {
+        files["/p/Other.cs"] = "class Other { int x() { return 1; } }";
+        BindingIndex index = Index("class S { object a = new Bindings<int>().Define(\"a\", (w, s) => { }); }");
+        DefinitionInfo Read() => index.Current.Targets.Single().Registries.Single().Info.Definitions.Single();
+        DefinitionInfo first = Read();
+
+        index.Update([new("/p/Other.cs", "class Other { int x() { return 2; } }")], TestContext.CancellationToken);
+        Assert.AreSame(first, Read());
+
+        index.Update([new("/p/Other.cs", "class Other { int y() { return 2; } }")], TestContext.CancellationToken);
+        Assert.AreNotSame(first, Read());
+    }
+
     [TestMethod]
     public void ChangeInsideAMethodReachesTheFilesThatUseIt()
     {
@@ -388,6 +447,24 @@ public sealed class BindingIndexTests
             TestContext.CancellationToken);
 
         Assert.AreEqual("3b,4a", Texts());
+    }
+
+    [TestMethod]
+    public void APlaceIsTheSyntaxThatStartsThere()
+    {
+        SourceCode sources = Index("class S\n{\n    int x;\n}").Sources;
+
+        Assert.AreEqual("x", sources.Locate(new SourcePosition("/p/A.cs", 3, 9)).Node.ToString());
+    }
+
+    /// <summary>A large file without registries has nothing else that notices the end.</summary>
+    [TestMethod]
+    public void ReadingAFileCanBeCanceled()
+    {
+        SyntaxTree tree = CSharpSyntaxTree.ParseText("class A { }", cancellationToken: TestContext.CancellationToken);
+        SourceFactReader reader = new(CSharpCompilation.Create("a", [tree]).GetSemanticModel(tree), new SourceFacts(), new CancellationToken(canceled: true));
+
+        Assert.ThrowsExactly<OperationCanceledException>(reader.Read);
     }
 
     [TestMethod]

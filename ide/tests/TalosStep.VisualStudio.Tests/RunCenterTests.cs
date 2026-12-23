@@ -229,6 +229,47 @@ public sealed class RunCenterTests
         Assert.AreEqual((RunState.Finished, RunOutcome.Incomplete), (changes.Last().State, changes.Last().Outcome));
     }
 
+    /// <summary>A short run can end before the answer to its start arrives.</summary>
+    [TestMethod]
+    public async Task TheEndCanArriveBeforeTheStart()
+    {
+        await center.StartAsync(new RunRequest { CaseIds = ["A-1"] }, Token);
+        Func<string, object, CancellationToken, Task<object>> usual = host.Answer;
+        host.Answer = async (method, request, token) =>
+        {
+            if (method == ProtocolInfo.StartRunMethod)
+            {
+                Send([], Run("r2", RunState.Finished) with { Outcome = RunOutcome.Passed });
+                await StateAsync(RunState.Finished);
+            }
+
+            return await usual(method, request, token);
+        };
+
+        await center.StartAsync(new RunRequest { CaseIds = ["A-1"] }, Token);
+
+        Assert.AreEqual("r1", center.Open.Single().Id);
+        Send([], Run("r1", RunState.Finished));
+    }
+
+    [TestMethod]
+    public async Task AFailureWithoutARunIsOnlyLogged()
+    {
+        center.Changed += run =>
+        {
+            if (run.State == RunState.Finished)
+            {
+                throw new InvalidOperationException();
+            }
+        };
+        await center.StartAsync(new RunRequest { CaseIds = ["A-1"] }, Token);
+        Send([], Run("r1", RunState.Finished) with { Outcome = RunOutcome.Passed });
+        await UntilAsync(() => log.Messages.Any(message => message.StartsWith("The run cannot be followed", StringComparison.Ordinal)));
+        await Task.Delay(50, Token);
+
+        Assert.IsEmpty(shell.Reported);
+    }
+
     [TestMethod]
     public async Task ARunAfterACrashIsFollowed()
     {

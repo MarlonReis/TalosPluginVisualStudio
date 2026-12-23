@@ -33,7 +33,7 @@ internal static class SourceChannelClient
 
         // Many changes while one is on its way become one message.
         Channel<bool> signal = Channel.CreateBounded<bool>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite });
-        void OnChanged() => signal.Writer.TryWrite(true);
+        void OnChanged() => signal.Writer.TryWrite(default);
         documents.Changed += OnChanged;
         try
         {

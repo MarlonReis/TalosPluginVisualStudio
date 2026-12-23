@@ -92,6 +92,7 @@ public sealed class ShellTests
                 if (part is ITextViewExtension editor)
                 {
                     Assert.IsNotEmpty(editor.TextViewExtensionConfiguration.AppliesTo!, type.Name);
+                    Assert.IsFalse(editor.TextViewExtensionConfiguration.AppliesTo!.Any(filter => filter.RelativePath), type.Name);
                 }
 
                 if (part is ICodeLensProvider lens)
@@ -217,6 +218,7 @@ public sealed class ShellTests
         Assert.AreEqual(new Microsoft.VisualStudio.RpcContracts.Utilities.Range(2, 4, 2, 4), options.Selection);
         Assert.AreEqual((true, false), (options.Activate, options.IsPreview));
         Assert.AreEqual("EvidenceWindow", studio.Windows.Single());
+        Assert.IsTrue(studio.HasFocus);
     }
 
     [TestMethod]
@@ -269,6 +271,10 @@ public sealed class ShellTests
         Assert.IsTrue(connections.Single());
         Assert.HasCount(3, studio.Prompts);
         StringAssert.Contains(studio.Prompts[2], "2.0 (.NET 10.0)");
+
+        studio.Choices.Enqueue(Strings.CloseAction);
+        await studio.Create<AboutCommand>().ExecuteCommandAsync(studio.Context(), Token);
+        Assert.HasCount(4, studio.Prompts);
     }
 
     [TestMethod]
@@ -288,12 +294,22 @@ public sealed class ShellTests
         CollectionAssert.AreEqual(new[] { false, true, true }, connections);
         StringAssert.Contains(studio.Prompts[0], Strings.RuntimeMissing);
         Assert.AreEqual(Strings.UnexpectedError, studio.Prompts[1]);
-        UserPromptConfiguration.OptionPrompt prompt = (UserPromptConfiguration.OptionPrompt)studio.Calls
-            .First(call => call.Name == "IUserPromptService.ShowUserPromptWithConfigurationAsync").Arguments[1]!;
-        CollectionAssert.AreEqual(new[] { Strings.RestartAction, Strings.CloseAction }, prompt.Options.Select(option => option.Text).ToArray());
+        foreach ((_, object?[] arguments) in studio.Calls.Where(call => call.Name == "IUserPromptService.ShowUserPromptWithConfigurationAsync"))
+        {
+            UserPromptConfiguration.OptionPrompt prompt = (UserPromptConfiguration.OptionPrompt)arguments[1]!;
+            CollectionAssert.AreEqual(new[] { Strings.RestartAction, Strings.CloseAction }, prompt.Options.Select(option => option.Text).ToArray());
+        }
+
         studio.Host.Connect = _ => throw new OperationCanceledException();
         await Assert.ThrowsAsync<OperationCanceledException>(() => studio.Create<AboutCommand>().ExecuteCommandAsync(studio.Context(), Token));
     }
+
+    /// <summary>Both processes of the extension find the services with these names and versions.</summary>
+    [TestMethod]
+    public void TheServicesHaveAFixedIdentity() => CollectionAssert.AreEqual(
+        new[] { "TalosStep.RunBridge (1.0)", "TalosStep.VisualStudioInfoService (1.0)", "TalosStep.PictureBridge (1.0)" },
+        new[] { IRunBridge.Configuration.ServiceDescriptor, IVisualStudioInfoService.Configuration.ServiceDescriptor, IPictureBridge.Configuration.ServiceDescriptor }
+            .Select(service => service.Moniker.ToString()).ToArray());
 
     [TestMethod]
     public async Task EditsReachTheEditorOnlyWhenTheTextIsTheSame()
@@ -305,6 +321,7 @@ public sealed class ShellTests
         object?[] change = studio.Calls.Single(call => call.Name == "ITextDocumentEditor.Replace").Arguments;
         Assert.AreEqual("wo\nth", ((TextRange)change[0]!).CopyToString());
         Assert.AreEqual("X", change[1]);
+        Assert.IsEmpty(studio.Prompts);
 
         studio.CanEdit = false;
         Assert.IsFalse(await Shell.ApplyAsync([edit], Token));
@@ -317,6 +334,7 @@ public sealed class ShellTests
     {
         await Assert.ThrowsExactlyAsync<ArgumentException>(() => Shell.OpenExternalAsync(FakeStudio.PathOf("program.exe"), Token));
 
+        Assert.IsTrue(ShellActions.OpenerOf("x").UseShellExecute);
         await Shell.OpenExternalAsync(FakeStudio.PathOf("missing/Recording.mp4"), Token);
 
         // Each system reports the missing file in its own way: an exception on Windows, a message of the opener on the others.

@@ -71,7 +71,7 @@ internal sealed class LiveSession : IAsyncDisposable
 
                 if (!LiveCaseBuilder.IsComplete([.. item.Events.Values]))
                 {
-                    item.View = item.Events.Count == 0 && item.View == LiveView.Waiting ? LiveView.Unavailable : LiveView.Lost;
+                    item.View = item.View == LiveView.Waiting ? LiveView.Unavailable : LiveView.Lost;
                     item.Evidence = result.EvidenceFolder is { } folder ? EvidenceReader.Read(folder, result.CaseId, item.Attempt) : null;
                 }
 
@@ -152,7 +152,7 @@ internal sealed class LiveSession : IAsyncDisposable
     {
         byte[] buffer = new byte[LongestLine];
         int used = 0;
-        while (used < buffer.Length && await pipe.ReadAsync(buffer.AsMemory(used), stop.Token) is > 0 and int count)
+        while (buffer.AsMemory(used) is { IsEmpty: false } free && await pipe.ReadAsync(free, stop.Token) is > 0 and int count)
         {
             used += count;
             int start = 0;
@@ -164,7 +164,7 @@ internal sealed class LiveSession : IAsyncDisposable
                 }
             }
 
-            buffer.AsSpan(start, used - start).CopyTo(buffer);
+            buffer.AsSpan(start..used).CopyTo(buffer);
             used -= start;
         }
     }

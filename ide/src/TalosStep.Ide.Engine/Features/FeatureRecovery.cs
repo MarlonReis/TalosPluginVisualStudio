@@ -76,7 +76,7 @@ internal sealed class FeatureRecovery(string path, FeatureSource source, Cancell
         return null;
     }
 
-    private void CheckScenarios(FeatureSyntax tree)
+    internal void CheckScenarios(FeatureSyntax tree)
     {
         bool featureDamaged = IsDamaged(tree.Background?.At);
         foreach (ScenarioSyntax scenario in tree.Scenarios)
@@ -158,9 +158,16 @@ internal sealed class FeatureRecovery(string path, FeatureSource source, Cancell
         ? feature with { Scenarios = [scenario] }
         : feature with { Rules = [feature.Rules[0] with { Scenarios = [scenario] }] };
 
-    private bool IsDamaged(Location? at) =>
-        at is not null && damaged.Any(range =>
-            range.Start.Value < lines.EndOfScenario(at.Line - 1) && range.End.Value > at.Line - 1);
+    private bool IsDamaged(Location? at)
+    {
+        if (at is null)
+        {
+            return false;
+        }
+
+        int header = at.Line - 1;
+        return damaged.Any(range => range.Start.Value < lines.EndOfScenario(header) && range.End.Value > header);
+    }
 
     private static bool Contains(Range range, int index) => index >= range.Start.Value && index < range.End.Value;
 

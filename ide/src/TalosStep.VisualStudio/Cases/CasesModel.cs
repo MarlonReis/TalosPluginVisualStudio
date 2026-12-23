@@ -112,7 +112,7 @@ internal sealed class CaseRow : NotifyPropertyChangedObject
         CaseResult[] results = [.. node.Results.OfType<CaseResult>()];
         return results.Any(item => item.Outcome is CaseOutcome.Failed or CaseOutcome.BuildFailed) ? "\u2717"
             : results.Any(item => item.Outcome is CaseOutcome.Cancelled or CaseOutcome.NotFound or CaseOutcome.Unknown) ? "?"
-            : results.Length < node.Results.Count || results.Length == 0 ? string.Empty
+            : results.Length < node.Results.Count ? string.Empty
             : results.Any(item => item.Outcome == CaseOutcome.Skipped) ? "\u2013"
             : "\u2713";
     }

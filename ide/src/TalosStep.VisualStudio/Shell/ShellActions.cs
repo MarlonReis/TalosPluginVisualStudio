@@ -164,7 +164,7 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
 
         try
         {
-            using Process? opened = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            using Process? opened = Process.Start(OpenerOf(path));
         }
         catch (Exception exception) when (exception is Win32Exception or FileNotFoundException)
         {
@@ -172,6 +172,9 @@ internal sealed class ShellActions(VisualStudioExtensibility extensibility, Edit
             await TellAsync(Strings.EvidenceMissing, cancellationToken);
         }
     }
+
+    /// <summary>The program that the user chose for this kind of file.</summary>
+    internal static ProcessStartInfo OpenerOf(string path) => new(path) { UseShellExecute = true };
 
     /// <inheritdoc/>
     public async Task CopyAsync(string text, CancellationToken cancellationToken)

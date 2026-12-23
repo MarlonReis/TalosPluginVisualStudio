@@ -70,7 +70,7 @@ internal sealed class EditorDocument(FeatureDocument document)
     public TextRange Placeholder(int line, string name)
     {
         string text = $"<{name}>";
-        return Enumerable.Range(line, Lines.Count - line)
+        return Enumerable.Range(0, Lines.Count).Skip(line)
             .TakeWhile(index => index == line || IsPartOfStep(index))
             .Select(index => (Line: index, Column: Lines[index].IndexOf(text, StringComparison.Ordinal)))
             .Where(place => place.Column >= 0)

@@ -112,12 +112,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
         {
             if (attempt is { } shown && SetProperty(ref position, value) && hasVideo)
             {
-                string key = $"{EvidenceTimeline.StepAt(shown.Steps, value)}";
-                if (SetProperty(ref selected, key, nameof(Selected)))
-                {
-                    row = Rows.FirstOrDefault(item => item.Key == key);
-                }
-
+                SetProperty(ref selected, $"{EvidenceTimeline.StepAt(shown.Steps, value)}", nameof(Selected));
                 _ = ShowAsync(movesTimeline: false);
             }
         }
@@ -595,7 +590,7 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
     private async Task RestartAsync(CancellationToken cancellationToken)
     {
         await service.RestartInspectorAsync(cancellationToken);
-        await ShowAsync(movesTimeline: true);
+        await ShowAsync(movesTimeline: false);
     }
 
     private async Task ListCleanAsync(CancellationToken cancellationToken)

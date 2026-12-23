@@ -68,11 +68,15 @@ internal static class LiveTexts
             return command.State == LiveState.Unknown ? Strings.LiveUnknown : Seconds(command.DurationMs);
         }
 
-        double elapsed = Math.Max(0, (utcNow - command.StartedUtc).TotalMilliseconds);
+        double elapsed = Since(command.StartedUtc, utcNow);
         return command.LimitMs is { } limit
             ? UsageText.Format(Strings.LiveOfLimit, Number(elapsed), (limit / 1000).ToString("0.#", CultureInfo.CurrentCulture))
             : Seconds(elapsed);
     }
+
+    /// <summary>The milliseconds since the start, and none when the clocks of both processes differ a little.</summary>
+    public static double Since(DateTime startedUtc, DateTime utcNow) =>
+        new[] { TimeSpan.Zero, utcNow - startedUtc }.Max().TotalMilliseconds;
 
     /// <summary>What the user must know about the source of the steps, or an empty text.</summary>
     public static string View(LiveCase item, bool isOver) => item.View switch

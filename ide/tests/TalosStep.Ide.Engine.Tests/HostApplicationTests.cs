@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Pipes;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -47,24 +48,17 @@ public sealed class HostApplicationTests
     [TestMethod]
     public void ApiArgumentsAreRead()
     {
-        Assert.IsTrue(HostOptions.TryParse(["api", "--pipe", "name", "--parent-pid", "42"], out HostOptions? options));
-
-        Assert.AreEqual(new HostOptions(ProtocolInfo.ApiMode, "name", 42), options);
+        Assert.AreEqual(new HostOptions(ProtocolInfo.ApiMode, "name", 42), HostOptions.Parse(["api", "--pipe", "name", "--parent-pid", "42"]));
     }
 
     [TestMethod]
     public void TrustMustBeAskedFor()
     {
-        Assert.IsTrue(HostOptions.TryParse(["lsp"], out HostOptions? options));
-        Assert.IsTrue(HostOptions.TryParse(["lsp", "--trusted-folders", "/a;/b"], out HostOptions? trusted));
-
-        Assert.AreEqual(string.Empty, options.TrustedFolders);
-        Assert.AreEqual("/a;/b", trusted.TrustedFolders);
-        Assert.IsFalse(HostOptions.TryParse(["lsp", "--trusted-folders"], out _));
-        Assert.IsTrue(HostOptions.TryParse(["lsp", "--pipe", "name"], out options));
-        Assert.IsTrue(HostOptions.TryParse(["lsp", "--trusted-folders", "/a", "--pipe", "name"], out trusted));
-        Assert.AreEqual(new HostOptions("lsp", "name", 0), options);
-        Assert.AreEqual(new HostOptions("lsp", "name", 0, "/a"), trusted);
+        Assert.AreEqual(new HostOptions("lsp", string.Empty, 0), HostOptions.Parse(["lsp"]));
+        Assert.AreEqual(new HostOptions("lsp", string.Empty, 0, "/a;/b"), HostOptions.Parse(["lsp", "--trusted-folders", "/a;/b"]));
+        Assert.IsNull(HostOptions.Parse(["lsp", "--trusted-folders"]));
+        Assert.AreEqual(new HostOptions("lsp", "name", 0), HostOptions.Parse(["lsp", "--pipe", "name"]));
+        Assert.AreEqual(new HostOptions("lsp", "name", 0, "/a"), HostOptions.Parse(["lsp", "--trusted-folders", "/a", "--pipe", "name"]));
     }
 
     [TestMethod]
@@ -82,6 +76,24 @@ public sealed class HostApplicationTests
         string[] args = ["api", "--pipe", TestPipe.NewName(), "--parent-pid", int.MaxValue.ToString()];
 
         Assert.AreEqual(ExitCodes.NoClient, await application.RunAsync(args, TestContext.CancellationToken));
+    }
+
+    /// <summary>Visual Studio connects a moment after it started the process.</summary>
+    [TestMethod]
+    public async Task ApiModeWaitsForTheClient()
+    {
+        HostApplication application = new(Stream.Null, Stream.Null, TextWriter.Null);
+        string name = TestPipe.NewName();
+        Task<int> running = application.RunAsync(["api", "--pipe", name, "--parent-pid", Environment.ProcessId.ToString()], TestContext.CancellationToken);
+
+        await Task.Delay(300, TestContext.CancellationToken);
+        Assert.IsFalse(running.IsCompleted);
+        await using (NamedPipeClientStream client = new(".", name, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly))
+        {
+            await client.ConnectAsync(TestContext.CancellationToken);
+        }
+
+        Assert.AreEqual(ExitCodes.Success, await running.WaitAsync(TimeSpan.FromSeconds(20), TestContext.CancellationToken));
     }
 
     [TestMethod]

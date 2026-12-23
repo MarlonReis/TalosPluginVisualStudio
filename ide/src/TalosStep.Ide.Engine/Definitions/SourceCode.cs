@@ -25,12 +25,15 @@ public sealed class SourceCode
         this.areUsingsCertain = areUsingsCertain;
     }
 
-    internal IEnumerable<SyntaxTree> Trees => compilations.SelectMany(compilation => compilation.SyntaxTrees).Where(tree => tree.FilePath.Length > 0);
+    internal IEnumerable<SyntaxTree> Trees => compilations.SelectMany(compilation => compilation.SyntaxTrees).Where(IsFile);
 
     /// <summary>Every file with a model that is created when it is needed.</summary>
     internal IEnumerable<(SyntaxTree Tree, Lazy<SemanticModel> Model)> Models => compilations.SelectMany(
-        compilation => compilation.SyntaxTrees.Where(tree => tree.FilePath.Length > 0),
+        compilation => compilation.SyntaxTrees.Where(IsFile),
         (compilation, tree) => (tree, new Lazy<SemanticModel>(() => compilation.GetSemanticModel(tree))));
+
+    /// <summary>The global usings of the project come without a file.</summary>
+    private static bool IsFile(SyntaxTree tree) => tree.FilePath is not "";
 
     /// <summary>True when the project declares a type or a member with the name.</summary>
     internal bool Declares(string name) => compilations.Any(compilation => compilation.ContainsSymbolsWithName(name));
@@ -42,7 +45,6 @@ public sealed class SourceCode
             .Where(directive => tree == file || !directive.GlobalKeyword.IsKind(SyntaxKind.None)))
         .Any(directive => directive.NamespaceOrType.ToString() == space);
 
-    /// <summary>Returns the syntax that starts at a place, with the model that explains it.</summary>
     /// <summary>Writes a type with its short name when that means the same type at this place.</summary>
     internal string NameOf(SemanticModel model, int offset, string space, string name) =>
         model.LookupNamespacesAndTypes(offset, name: name).Where(symbol => symbol is not INamedTypeSymbol { Arity: > 0 }).ToArray() is [INamedTypeSymbol type] && type.ToDisplayString() == $"{space}.{name}"
@@ -56,6 +58,7 @@ public sealed class SourceCode
         .Select(pair => ((SyntaxTree, SemanticModel)?)(pair.Tree, pair.Model.Value))
         .FirstOrDefault();
 
+    /// <summary>Returns the syntax that starts at a place, with the model that explains it.</summary>
     internal (SyntaxNode Node, SemanticModel Model) Locate(SourcePosition position)
     {
         (CSharpCompilation compilation, SyntaxTree tree) = compilations

@@ -107,6 +107,7 @@ public sealed class LiveModelTests
             model.Rows.Select(row => $"{row.Keyword} {row.Text}|{row.Time}|{row.Detail}").ToArray());
         Assert.AreEqual("\u2713\u2713\u2713\u25B6\u25B6\u00B7", string.Concat(model.Rows.Select(row => row.Mark)));
         Assert.AreEqual("ShouldDisplay #Name, running, repeats until it passes", model.Rows[4].Name);
+        Assert.IsFalse(model.Rows.Any(row => row.Name.EndsWith(", ", StringComparison.Ordinal)));
         Assert.AreEqual((Strings.LiveRunning, "", false), (model.State, model.Message, model.HasEvidence));
 
         await SendAsync(Case(Step(1, LiveState.Passed, Command(1, "Fill", LiveState.Passed)), Step(2, LiveState.Passed), Step(3, LiveState.NotRun)));
@@ -219,6 +220,8 @@ public sealed class LiveModelTests
         Assert.AreEqual("A-2", model.Selected);
 
         model.Selected = "A-1";
+        await SendAsync(second with { View = LiveView.Live });
+        Assert.AreEqual("A-1", model.Selected);
         model.Selected = null!;
         await SendAsync(second with { View = LiveView.Live });
         Assert.AreEqual(("A-1", Strings.Passed), (model.Selected, model.State));

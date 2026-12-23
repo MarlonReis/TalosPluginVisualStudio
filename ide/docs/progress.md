@@ -12,7 +12,7 @@ Last verification: 2026-12-23, macOS (arm64), .NET SDK 10.0.404, `Release`.
 |---|---|---|---|---|
 | 1. Review of the 15 features | See **Review of the features** | macOS | Gaps fixed and gaps left | Verified by reading, Pending in Visual Studio |
 | 2. `ide/production.json` and `TalosStep.Quality modules`. A project outside the manifest fails | `ExtensionGateTests` (Q) | macOS | `module-coverage.json` of the run below | Verified |
-| 3. Mutation of the portable modules | `AssemblyCampaignTests` (Q), campaign | macOS | See **Mutation** | Pending. The campaign is partial |
+| 3. Mutation of the portable modules | `AssemblyCampaignTests` (Q), campaign | macOS | See **Mutation** | Verified on macOS. The 12 changes of Windows are Pending |
 | 4. Tests in an experimental instance | None | Windows | Not written, because no Windows was available to try them. [manual-tests.md](manual-tests.md) has the steps | Pending |
 | 5. Performance | `PerformanceTests`, `CasesTests.TwoThousandCasesAreFast` (VS), one hour of use | macOS | [performance.md](performance.md) | Verified outside Visual Studio |
 | 5. Activation, drawing and the inspector | Manual test, step 46 | Windows | None | Pending |
@@ -72,15 +72,22 @@ Gaps that are left:
 
 ### Mutation
 
-**Pending.** The complete campaign runs on GitHub, in `.github/workflows/ide-long.yml`, in eight parts. The table is a partial campaign on a Mac on 2026-12-23: 1629 of 2,086 changes, with the sources and tests of that morning.
+Measured on a Mac on 2026-12-23, with all changes of the catalog. The last look repeated what was new, had survived or had taken too long, with the final code.
 
-| Module | Killed | Survived | Timeout | NoCoverage | Invalid | EquivalentSuspected | InfrastructureError |
+| Module | Changes | Killed | Timeout | Survived | Only on Windows | Invalid | EquivalentSuspected |
 |---|---|---|---|---|---|---|---|
-| TalosStep.Ide.Engine | 1019 | 123 | 37 | 9 | 40 | 10 | 3 |
-| TalosStep.Ide.Host | 214 | 79 | 34 | 45 | 13 | 2 | 1 |
-| Total | 1233 | 202 | 71 | 54 | 53 | 12 | 4 |
+| TalosStep.Ide.Engine | 1506 | 1396 | 34 | 0 | 0 | 63 | 13 |
+| TalosStep.Ide.Host | 361 | 274 | 67 | 0 | 0 | 17 | 3 |
+| TalosStep.Ide.Platform | 18 | 6 | 0 | 0 | 12 | 0 | 0 |
+| TalosStep.VisualStudio | 859 | 771 | 54 | 1 | 0 | 33 | 0 |
+| TalosStep.VisualStudio.InProc, the contracts that the module above compiles | 6 | 6 | 0 | 0 | 0 | 0 | 0 |
+| Total | 2750 | 2453 | 155 | 1 | 12 | 113 | 16 |
 
-Of the 202 survivors, 56 are on a line with `ConfigureAwait`, where most changes are its argument. The helper process has no synchronization context, so that argument changes nothing. The others were read one by one until change 1,553. The ones that showed a missing test got one after this campaign, and they were **not** tried again yet. The rest change nothing that a test on this platform can see, such as `CreateNoWindow`, a cache, or a boundary where both sides give the same value. `NoCoverage` is mostly code of Windows and fixed values that the coverage tool does not see.
+- **Score on the Mac.** 2608 of the 2608 changes that it can run and that a test can see. A change that makes the tests wait without an end is a `Timeout` and counts as found.
+- **The survivor.** It is in `mutation-equivalents.json` with the reason.
+- **Only on Windows.** These 12 changes are in the calls of Windows. `.github/workflows/ide-long.yml` has a campaign for them on Windows: **Pending** for this code.
+- **`TalosStep.Ide.Protocol`** has only messages, so the catalog has no change for it.
+- **Before.** The first campaign found 238 survivors in 2,874 changes and the second one 23 in 2,754. Each one got a test or simpler code.
 
 ## Requirements of prompt 09
 
@@ -330,18 +337,17 @@ Generated project: 200 features, 2,000 cases, 500 definitions in 20 registries. 
 
 ## Tests and coverage
 
-1,152 tests in both test projects of `ide/` that run here: 1,149 passed, 0 failed, 3 skipped. The skipped ones need Windows: `VsixHasTheExpectedContent` and the two cases of `WindowsAddressBecomesAPath`.
+1,347 tests in both test projects of `ide/` that run on the Mac: 1,341 passed, 0 failed, 6 skipped. The skipped ones need Windows.
 
-| Assembly | Lines | Branches |
-|---|---|---|
-| `TalosStep.Ide.Engine` | 3745/3745 | 3201/3201 |
-| `TalosStep.Ide.Host`, without the two classes below | 1603/1603 | 739/739 |
-| `TalosStep.Ide.Protocol` | 85/85 | None |
-| `TalosStep.VisualStudio` and the shared contracts of `InProc`, all files, not subject to the 100% rule | 2783/3964 | 1400/1685 |
+| Assembly | Lines | Branches | What is missing |
+|---|---|---|---|
+| `TalosStep.Ide.Engine` | 3746/3746 | 3205/3205 | Nothing |
+| `TalosStep.Ide.Host` | 1604/1604 | 745/745 | Nothing |
+| `TalosStep.Ide.Protocol` | 85/85 | None | Nothing |
+| `TalosStep.VisualStudio` and the shared contracts of `InProc` | 3942/3945 | 1672/1673 | The Windows side of `DotnetCommand` and the exception of `ShellActions` that only Windows gives |
+| `TalosStep.Ide.Platform` | 19/53 | 11/26 | The Windows side |
 
-`PlatformProcesses` and `WindowsProcesses` in `TalosStep.Ide.Host/Processes/PlatformProcesses.cs` have `ExcludeFromCodeCoverage`, because each system runs only its own side. They are not in the numbers above.
-
-`TalosStep.Ide.Inspector.Tests` compiles here and runs only on Windows: Pending.
+These are the numbers of one system. The workflow adds the ones of Linux, macOS and Windows and publishes them in the badges. `TalosStep.Ide.Inspector.Tests` and `TalosStep.VisualStudio.InProc.Tests` compile here and run only on Windows: **Pending** for this code.
 
 Framework: `TalosStep.Core.Tests`, 788 passed, 0 failed, 0 skipped. The coverage is the one of the last `./verify.sh quality`, in prompt 07, with 754 tests:
 
@@ -355,11 +361,13 @@ Framework: `TalosStep.Core.Tests`, 788 passed, 0 failed, 0 skipped. The coverage
 
 ### Code that runs only in Visual Studio
 
-These files have no automated coverage. The manual script checks them.
+The tests of `TalosStep.VisualStudio` run every class of the layer against a stand-in for Visual Studio (`FakeStudio`). They prove what the code asks for and how it uses the answer. They do not prove that Visual Studio does what the stand-in does, so the manual script checks all of these again:
 
-- `TalosStep.VisualStudio/Shell/`: `AboutCommand`, `AboutPrompt`, `CaseCommands`, `CasesContent.xaml`, `DefinitionCommands`, `DefinitionLens`, `DocumentListener`, `EditorSettings`, `EvidenceContent.xaml`, `EvidenceWindow`, `ExclusiveCommand`, `ExtensionEntrypoint`, `FindUsagesCommand`, `GherkinLanguageServer`, `GoToGherkinCommand`, `InspectorContent.xaml`, `LensTagger`, `MarginLink`, `Menus`, `OutputLog`, `RecorderContent.xaml`, `RenameSentenceCommand`, `RestartCommand`, `RunContent.xaml`, `RunSupport`, `RunWindow`, `ScenarioLens`, `ScreenCommands` and its screens, `ScreenWindows`, `ShellActions`, `SolutionReader`, `UsageWindow`, `UsageWindowContent.xaml`, `VisualStudioVersionReader`
-- `TalosStep.VisualStudio.InProc/`: `EditorSettingDefinitions`, `InProcEntrypoint`, `MarginBoard`, `RunBridge`, `RunGlyph`, `VisualStudioInfoService`, `IVisualStudioInfoService.Configuration`, and the picture window with `IPictureBridge`
-- `TalosStep.Ide.Inspector/`: the whole process. `TalosStep.Ide.Inspector.Tests` measures it on a Windows desktop
+- the windows (`*.xaml`), menus, icons, colors, shortcuts and CodeLens on the screen
+- `TalosStep.VisualStudio.InProc`: the editor margin, the picture window, the bridge for debugging and the settings. `TalosStep.VisualStudio.InProc.Tests` runs them on Windows without Visual Studio
+- `TalosStep.Ide.Inspector`: the whole process. `TalosStep.Ide.Inspector.Tests` runs it on a Windows desktop against a real window and a second process
+
+`TalosStep.VisualStudio.InProc` and `TalosStep.Ide.Inspector` are not in the mutation campaign, because each change would need its own desktop session.
 
 ## Manual script (Windows)
 
@@ -376,6 +384,9 @@ The steps are in [manual-tests.md](manual-tests.md), with the same numbers.
 - **The limit of a step.** The evidence does not have it, so the window shows the one of the current settings and says so.
 - **The revision.** It is read from the files of Git, without starting `git`.
 - **Mutation tool.** The official campaign of the framework starts one test program for each mutant. For the extension that takes too long, so `TalosStep.Mutation assemblies` keeps the test programs of the campaign small: only the test classes that reach the line run. The operators are the same.
+- **Defects of the mutation tool.** The tool changed only the first copy of a source file that two projects compile, and it built a changed module without its text resources. Both gave wrong results, so older campaigns do not count. `.github/patches/mutation-resources.patch` corrects a copy of the tool. The framework repository was not changed.
+- **Changes that no test can see.** When a surviving change showed code that had no effect, the code became simpler instead of getting an entry in `mutation-equivalents.json`.
+- **A restart keeps the place in the timeline.** After the restart of the inspector, the evidence window showed the start of the video again. A test found it.
 - **Publishing without a stored token.** The Marketplace accepts the identity of the GitHub run. It is the way that Microsoft documents now, and there is nothing to leak.
 - **Tests as a background job of a shell.** On macOS and Linux, `InterruptLetsTheProgramCleanUp` and `ARealProjectRunsStopsAndWaitsForADebugger` failed twice when the tests were started with `&`, and passed each time in the foreground. The likely reason is that such a shell makes its background jobs ignore the interrupt signal. Run them in the foreground.
 - **Framework sources.** Prompts 05 and 07 change the framework. The changes are in the `framework` folder next to `ide/`, a clone of the public repository on the local branch `ide-project-template`. Nothing was committed or pushed.

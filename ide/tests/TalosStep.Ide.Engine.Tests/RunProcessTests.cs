@@ -79,11 +79,40 @@ public sealed class RunProcessTests : IDisposable
         StubbornTable table = new();
         using IRunProcess process = new RunProcessStarter(table).Start(new ToolCommand(Sleeper, SleepOf(1), folder.Root), NoVariables, lines.Enqueue)!;
 
-        CollectionAssert.AreEqual(new[] { "root", "late" }, process.End().Select(item => item.Name).ToArray());
+        CollectionAssert.AreEqual(new[] { "root", "late", "same" }, process.End().Select(item => item.Name).ToArray());
         using IRunProcess hidden = new RunProcessStarter(new EmptyTable()).Start(new ToolCommand(Sleeper, SleepOf(0), folder.Root), NoVariables, lines.Enqueue)!;
         Assert.AreEqual(Path.GetFileNameWithoutExtension(Sleeper), hidden.End().Single().Name);
         Assert.AreEqual(0, await hidden.Exit.WaitAsync(TestContext.CancellationToken));
         Assert.AreEqual(0, await process.Exit.WaitAsync(TestContext.CancellationToken));
+    }
+
+    /// <summary>The program can end before its last lines are read. They are longer than one read of the output.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public async Task TheLastLinesAreNotLost()
+    {
+        int count = 0;
+        using IRunProcess process = new RunProcessStarter(ProcessTable.Current).Start(
+            new ToolCommand("/bin/sh", ["-c", "for i in 1 2 3 4 5 6 7 8 9 10; do printf '%02000d\\n' $i; done"], folder.Root),
+            NoVariables,
+            _ =>
+            {
+                Thread.Sleep(30);
+                count++;
+            })!;
+
+        Assert.AreEqual(0, await process.Exit.WaitAsync(TestContext.CancellationToken));
+        Assert.AreEqual(10, count);
+    }
+
+    /// <summary>The input of this process belongs to the extension. A program that reads must find an end and not wait.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public async Task AProgramHasNoInput()
+    {
+        using IRunProcess process = new RunProcessStarter(ProcessTable.Current).Start(new ToolCommand("/bin/cat", [], folder.Root), NoVariables, lines.Enqueue)!;
+
+        Assert.AreEqual(0, await process.Exit.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken));
     }
 
     [TestMethod]
@@ -161,7 +190,7 @@ public sealed class RunProcessTests : IDisposable
                     Console.Error.WriteLine("slow started");
                     File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "started"), "");
                     try { await Task.Delay(100_000, TestContext.CancellationToken); }
-                    finally { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "cleanup"), ""); }
+                    finally { Thread.Sleep(1000); File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "cleanup"), ""); }
                 }
             }
             public sealed class Ready : IUiSessionFactory, IUiSession
@@ -171,7 +200,7 @@ public sealed class RunProcessTests : IDisposable
                 public ValueTask DisposeAsync() => ValueTask.CompletedTask;
             }
             """);
-        CaseRunner runner = new(new RunProcessStarter(ProcessTable.Current), DotnetProgram.Current, TimeSpan.FromSeconds(20));
+        CaseRunner runner = CaseRunner.CreateDefault();
         Watcher watcher = new();
 
         RunBoard board = new();
@@ -262,12 +291,12 @@ public sealed class RunProcessTests : IDisposable
         public bool End(ProcessIdentity process) => false;
     }
 
-    /// <summary>The first process has a child, one that ended and one that is older, and nothing ends.</summary>
+    /// <summary>The first process has a child, one that ended, one that is older and one of the same moment, and nothing ends.</summary>
     private sealed class StubbornTable : IProcessTable
     {
         private int root;
 
-        public IReadOnlyList<(int Id, int Parent)> Read() => [(-1, root), (-2, root), (-3, root)];
+        public IReadOnlyList<(int Id, int Parent)> Read() => [(-1, root), (-2, root), (-3, root), (-4, root)];
 
         public ProcessIdentity? Find(int id)
         {
@@ -277,6 +306,7 @@ public sealed class RunProcessTests : IDisposable
                 -1 => new ProcessIdentity(id, DateTime.UnixEpoch.AddDays(2), "late"),
                 -2 => null,
                 -3 => new ProcessIdentity(id, DateTime.UnixEpoch, "early"),
+                -4 => new ProcessIdentity(id, DateTime.UnixEpoch.AddDays(1), "same"),
                 _ => new ProcessIdentity(id, DateTime.UnixEpoch.AddDays(1), "root"),
             };
         }

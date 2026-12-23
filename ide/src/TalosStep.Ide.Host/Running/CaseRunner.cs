@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using TalosStep.Ide.Engine.Projects;
 using TalosStep.Ide.Engine.Running;
 using TalosStep.Ide.Engine.Settings;
 using TalosStep.Ide.Host.Processes;
@@ -53,10 +54,19 @@ internal interface ICaseRunner
 /// <param name="starter">Starts the command.</param>
 /// <param name="dotnet">Absolute path of the command.</param>
 /// <param name="stopTime">How long a stopped run can clean up before its processes are ended.</param>
-/// <param name="longestCommand">See <see cref="CaseFilter.LongestCommand"/>.</param>
-internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, TimeSpan stopTime, int longestCommand = CaseFilter.LongestCommand)
+/// <param name="longestCommand">The limit of the system, or null for <see cref="CaseFilter.LongestCommand"/>.</param>
+internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, TimeSpan stopTime, int? longestCommand = null)
     : ICaseRunner
 {
+    /// <summary>The lifecycle of an application can run commands after the test, so a stopped run gets time for them.</summary>
+    private static readonly TimeSpan _usualStopTime = TimeSpan.FromSeconds(30);
+
+    /// <summary>Runs the real command.</summary>
+    public static CaseRunner CreateDefault() => new(new RunProcessStarter(ProcessTable.Current), DotnetProgram.Current, _usualStopTime);
+
+    /// <summary>Tells when a run was stopped.</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
     /// <summary>The exit code of Microsoft.Testing.Platform when no test matches the filter.</summary>
     internal const int NoTestsExitCode = 8;
 
@@ -78,7 +88,7 @@ internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, Time
 
     private TimeSpan StopTime { get; } = stopTime;
 
-    private int LongestCommand { get; } = longestCommand;
+    private int LongestCommand { get; } = longestCommand ?? CaseFilter.LongestCommand;
 
     public Task<RunReport> RunAsync(RunOrder order, IRunObserver observer, CancellationToken stop) =>
         new Session(this, order, observer, stop).RunAsync();
@@ -92,7 +102,7 @@ internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, Time
 
         public async Task<RunReport> RunAsync()
         {
-            DateTime started = DateTime.UtcNow;
+            DateTime started = owner.Clock.GetUtcNow().UtcDateTime;
             observer.OnState(RunState.Building);
 
             // Without shared servers, a stopped build leaves no process and never ends one that another program uses.
@@ -108,7 +118,7 @@ internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, Time
                 return All(started, stop.IsCancellationRequested ? RunOutcome.Cancelled : RunOutcome.Unsupported);
             }
 
-            started = DateTime.UtcNow;
+            started = owner.Clock.GetUtcNow().UtcDateTime;
             observer.OnState(RunState.Running);
             ImmutableDictionary<string, string> variables = order.IsDebug ? _debugVariables : ImmutableDictionary<string, string>.Empty;
             if (order.EventPipe is { } pipe)
@@ -214,14 +224,14 @@ internal sealed class CaseRunner(IRunProcessStarter starter, string dotnet, Time
             }
             catch (OperationCanceledException)
             {
-                stopped = DateTime.UtcNow;
+                stopped = owner.Clock.GetUtcNow().UtcDateTime;
                 observer.OnState(RunState.Stopping);
                 process.Interrupt();
-                Task ended = await Task.WhenAny(process.Exit, Task.Delay(owner.StopTime, CancellationToken.None));
+                await Task.WhenAny(process.Exit, Task.Delay(owner.StopTime, CancellationToken.None));
 
                 // The program can end and leave a process behind, so the tree is checked in both cases.
                 left.AddRange(process.End().Select(item => item.ToString()));
-                return ended == process.Exit ? await process.Exit : null;
+                return null;
             }
         }
 

@@ -185,10 +185,31 @@ public sealed class EvidenceTests : IDisposable
         Assert.HasCount(3000, attempt.Steps);
         CollectionAssert.AreEqual(new[] { "steps.jsonl", "failure.png" }, attempt.Problems.Select(problem => problem.File).ToArray());
 
+        Grow("failure.png", 64L * 1024 * 1024);
+        Assert.AreEqual("steps.jsonl", reader.Read(folder.Root, "A-1").Attempt!.Problems.Single().File);
+
+        // A file of exactly the largest size is still read. Spaces around the values mean nothing.
+        Fill("manifest.json", 16 * 1024 * 1024);
+        Assert.HasCount(3000, reader.Read(folder.Root, "A-1").Attempt!.Steps);
+
         Grow("steps.jsonl", (16 * 1024 * 1024) + 1);
         Assert.IsEmpty(reader.Read(folder.Root, "A-1").Attempt!.Steps);
         Grow("manifest.json", (16 * 1024 * 1024) + 1);
         Assert.AreEqual(EvidenceStatus.Corrupt, reader.Read(folder.Root, "A-1").Status);
+    }
+
+    /// <summary>On these systems, the empty part of a file needs no disk.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void ARecordingHasALimitToo()
+    {
+        folder.Write("manifest.json", Good.Replace("FILES", "\"recording.mp4\"", StringComparison.Ordinal));
+        File.WriteAllBytes(folder.PathOf("recording.mp4"), EvidenceFolder.Video);
+        Grow("recording.mp4", 1L << 31);
+        Assert.IsNotNull(reader.Read(folder.Root, "A-1").Attempt!.VideoPath);
+
+        Grow("recording.mp4", (1L << 31) + 1);
+        Assert.IsNull(reader.Read(folder.Root, "A-1").Attempt!.VideoPath);
     }
 
     [TestMethod]
@@ -454,6 +475,9 @@ public sealed class EvidenceTests : IDisposable
 
         Assert.IsNull(GitRevision.Read(Path.GetPathRoot(folder.Root)!));
     }
+
+    private void Fill(string name, int length) =>
+        File.WriteAllText(folder.PathOf(name), File.ReadAllText(folder.PathOf(name)).PadRight(length));
 
     private void Grow(string name, long length)
     {

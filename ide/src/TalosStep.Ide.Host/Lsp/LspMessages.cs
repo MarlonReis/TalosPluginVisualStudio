@@ -20,11 +20,11 @@ internal sealed record TextDocumentCapabilities(
 
 internal sealed record CompletionCapabilities(CompletionItemCapabilities? CompletionItem = null);
 
-internal sealed record CompletionItemCapabilities(bool SnippetSupport = false, IReadOnlyList<string>? DocumentationFormat = null);
+internal sealed record CompletionItemCapabilities(bool? SnippetSupport = null, IReadOnlyList<string>? DocumentationFormat = null);
 
 internal sealed record HoverCapabilities(IReadOnlyList<string>? ContentFormat = null);
 
-internal sealed record DocumentSymbolCapabilities(bool HierarchicalDocumentSymbolSupport = false);
+internal sealed record DocumentSymbolCapabilities(bool? HierarchicalDocumentSymbolSupport = null);
 
 internal sealed record TextDocumentIdentifier(string Uri, int? Version = null);
 

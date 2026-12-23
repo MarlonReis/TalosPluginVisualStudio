@@ -37,6 +37,9 @@ public sealed class StepMatcherTests
     }
 
     [TestMethod]
+    public void OneMatchIsCertain() => Assert.IsTrue(Registry(Sentence("a"), Define(null, DefinitionForm.Pattern, DefinitionStatus.Unresolved)).Match("a").IsCertain);
+
+    [TestMethod]
     public void CertainProblemsAreErrors()
     {
         StepMatchResult result = Match(
