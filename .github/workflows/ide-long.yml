@@ -18,6 +18,8 @@ concurrency:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
+  # The projects of the framework need it to compile the layer of Visual Studio on Linux.
+  EnableWindowsTargeting: 'true'
   # The commit of the framework that the extension is built with. Change it in the three workflows together.
   FRAMEWORK_REF: e429e2a8953b53813c4a8b00020ce4ab15c7cda6
 
