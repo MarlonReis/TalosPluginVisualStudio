@@ -236,6 +236,8 @@ public sealed class InspectorModelTests
     {
         InspectorModel model = await OpenAsync();
         await RunAsync(model.StopPicking);
+        using RecorderModel recorder = new(Service, shell, caret);
+        await RunAsync(recorder.StopPicking);
         screen.Answer = async (_, _, token) =>
         {
             await Task.Delay(Timeout.Infinite, token);
@@ -256,6 +258,7 @@ public sealed class InspectorModelTests
     [DataRow((int)HostFailure.RuntimeMissing, null, "ScreenRuntimeMissing", false)]
     [DataRow((int)HostFailure.RestartLimitReached, null, "ScreenStopped", true)]
     [DataRow((int)HostFailure.Rejected, ProtocolErrorCodes.WindowGone, "ScreenGone", false)]
+    [DataRow((int)HostFailure.Rejected, ProtocolErrorCodes.NoRecording, "RecorderLost", false)]
     [DataRow((int)HostFailure.Rejected, ProtocolErrorCodes.ScreenStalled, "ScreenStalled", true)]
     [DataRow((int)HostFailure.Rejected, ProtocolErrorCodes.SecretValue, "RecorderSecret", false)]
     public async Task AFailureBecomesATextWithItsAction(int failure, int? errorCode, string text, bool canRestart)
@@ -268,6 +271,9 @@ public sealed class InspectorModelTests
         answers[ProtocolInfo.ScreenChildrenMethod] = _ => throw new HostUnavailableException(HostFailure.Rejected, "x");
         await RunAsync(model.RefreshTree);
         Assert.HasCount(1, shell.Reported);
+        answers[ProtocolInfo.ScreenChildrenMethod] = _ => throw new HostUnavailableException(HostFailure.Rejected, "x") { ErrorCode = -1 };
+        await RunAsync(model.RefreshTree);
+        Assert.HasCount(2, shell.Reported);
     }
 
     [TestMethod]
@@ -355,7 +361,10 @@ public sealed class InspectorModelTests
             model.Steps.Select(row => $"{row.Text}|{row.Value}|{row.CanInclude}").ToArray());
         Assert.AreEqual("Select Country: the application changed it, not a person.", model.Doubts.Single());
 
+        RecordedRow shown = model.Steps[2];
+        now = now with { Steps = [fill, secret, click with { Scopes = [new ScreenScope("Home", false)] }] };
         await RunAsync(model.Stop);
+        Assert.AreNotSame(shown, model.Steps[2]);
         Assert.AreEqual((false, "", Strings.RecorderNoCheck), (model.IsRecording, model.Notice, model.Message));
         await RunAsync(model.Stop);
 
@@ -363,6 +372,7 @@ public sealed class InspectorModelTests
         await RunAsync(model.AddCheck);
         await RunAsync(model.Stop);
         Assert.AreEqual((4, ""), (model.Steps.Count, model.Message));
+        await RunAsync(model.Include);
         await RunAsync(model.Include, "1");
         Assert.AreEqual(("Ana", false), (model.Steps[0].Value, model.Steps[0].CanInclude));
 
@@ -389,6 +399,11 @@ public sealed class InspectorModelTests
         await RunAsync(model.Write);
         await RunAsync(model.Insert);
         Assert.IsTrue(model.HasPreview);
+        now = now with { HasCheck = false };
+        await RunAsync(model.Start);
+        await RunAsync(model.Stop);
+        await RunAsync(model.Write);
+        Assert.AreEqual((true, Strings.RecorderNoCheck), (model.HasPreview, model.Message));
         answers[ProtocolInfo.WriteTestMethod] = _ => new WriteTestResult(EditRefusal.ScopedCheck, "", "", []);
         await RunAsync(model.Write);
         Assert.AreEqual((false, Strings.Get("EditScopedCheck")), (model.HasPreview, model.Message));
@@ -431,6 +446,84 @@ public sealed class InspectorModelTests
         await RunAsync(slow.AddCheck);
         Assert.AreEqual((false, Strings.ScreenGone), (slow.IsRecording, slow.Message));
         slow.Dispose();
+    }
+
+    [TestMethod]
+    public async Task TheRestartOfTheWindowListsTheWindows()
+    {
+        InspectorModel model = await OpenAsync();
+        int restarts = 0;
+        screen.Connect = isRestart =>
+        {
+            restarts += isRestart ? 1 : 0;
+            return new InitializeResult { ProtocolVersion = "1", HostVersion = "1", RuntimeVersion = "10" };
+        };
+        model.Windows.Clear();
+        await RunAsync(model.Restart);
+
+        Assert.AreEqual((1, 2, "w1", ""), (restarts, model.Windows.Count, model.SelectedWindow, model.Message));
+    }
+
+    [TestMethod]
+    public async Task ASuggestionKeepsItsScopesUntilTheUserChangesThem()
+    {
+        ScreenControl button = Control("b", "Button", "Yes");
+        ScreenScope dialog = new("Confirm", true);
+        ScreenScope panel = new("A > B", false);
+        answers[ProtocolInfo.PickMethod] = _ => new PickResult("b");
+        answers[ProtocolInfo.InspectMethod] = _ => new InspectionResult(
+            new ControlDetail { Control = button, Ancestors = [] }, [new SelectorSuggestion("Yes", [dialog, panel], [])], ["Click"]);
+        answers[ProtocolInfo.TestSelectorMethod] = _ => new SelectorResult(SelectorStatus.Found, [button]);
+        InspectorModel model = await OpenAsync();
+        await RunAsync(model.Pick);
+        Assert.AreEqual(("Yes", "Confirm"), (model.Selector, model.Dialog));
+        Assert.AreEqual("InDialog(\"Confirm\") \u203A Within(\"A > B\") \u203A \"Yes\"", ScreenTexts.Selector("Yes", [dialog, panel]));
+
+        await RunAsync(model.Test);
+        CollectionAssert.AreEqual(new[] { dialog, panel }, Sent());
+        model.Panels = string.Empty;
+        await RunAsync(model.Test);
+        CollectionAssert.AreEqual(new[] { dialog }, Sent());
+        model.Dialog = null!;
+        await RunAsync(model.Test);
+        Assert.IsEmpty(Sent());
+        model.Selector = "No";
+        await RunAsync(model.Test);
+        Assert.IsEmpty(Sent());
+        model.Command = null!;
+        await RunAsync(model.Insert);
+        Assert.AreEqual(Strings.InspectorChooseCommand, model.Message);
+
+        ScreenScope[] Sent() => [.. ((SelectorRequest)screen.Requests.Last(item => item.Method == ProtocolInfo.TestSelectorMethod).Request).Scopes];
+    }
+
+    [TestMethod]
+    public async Task ARecordingWithoutStepsIsExplained()
+    {
+        answers[ProtocolInfo.StartRecordingMethod] = answers[ProtocolInfo.StopRecordingMethod] = _ => new RecordingState(true, [], []);
+        answers[ProtocolInfo.ReadRecordingMethod] = _ => throw new HostUnavailableException(HostFailure.Rejected, "x");
+        using RecorderModel model = new(Service, shell, caret, TimeSpan.FromMilliseconds(5));
+        await model.OpenAsync(TestContext.CancellationToken);
+        model.SelectedWindow = "w1";
+        await RunAsync(model.Start);
+        for (int attempt = 0; model.IsRecording; attempt++)
+        {
+            Assert.IsLessThan(500, attempt);
+            await Task.Delay(10, TestContext.CancellationToken);
+        }
+
+        Assert.AreEqual(Strings.RecorderLost, model.Message);
+        using RecorderModel slow = new(Service, shell, caret);
+        await slow.OpenAsync(TestContext.CancellationToken);
+        slow.SelectedWindow = "w1";
+        await RunAsync(slow.Start);
+        await RunAsync(slow.Stop);
+        Assert.AreEqual(Strings.EditNothingRecorded, slow.Message);
+
+        // A list and a text box can give null while the window closes.
+        (string check, string style) = (slow.Check, slow.Style);
+        (slow.Check, slow.Style, slow.CaseId, slow.Title, slow.Code, slow.Definitions) = (null!, null!, null!, null!, null!, null!);
+        Assert.AreEqual((check, style, "", "", "", ""), (slow.Check, slow.Style, slow.CaseId, slow.Title, slow.Code, slow.Definitions));
     }
 
     private static ScreenControl Control(string id, string type, string name, bool hasChildren = false) =>

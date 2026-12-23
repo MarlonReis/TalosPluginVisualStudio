@@ -43,6 +43,17 @@ internal static class ElementReader
         return request;
     }
 
+    /// <summary>
+    /// The facts that come together with an event. A click can close its dialog, so nobody can ask the button about them later.
+    /// </summary>
+    public static CacheRequest EventRequest()
+    {
+        CacheRequest request = Request(TreeScope.Element);
+        request.Add(AutomationElement.HasKeyboardFocusProperty);
+        request.Add(SelectionItemPattern.SelectionContainerProperty);
+        return request;
+    }
+
     public static string IdOf(AutomationElement element) => string.Join('.', element.GetRuntimeId());
 
     public static string CachedIdOf(AutomationElement element) =>
@@ -71,9 +82,12 @@ internal static class ElementReader
     public static bool IsReadOnly(AutomationElement element) => element.GetCachedPropertyValue(ValuePattern.IsReadOnlyProperty) is true;
 
     /// <summary>Returns an empty area for a control that is not on the screen.</summary>
-    public static Rectangle AreaOf(AutomationElement element)
+    public static Rectangle AreaOf(AutomationElement element) => AreaOf(element.Current);
+
+    /// <inheritdoc cref="AreaOf(AutomationElement)"/>
+    public static Rectangle AreaOf(AutomationElement.AutomationElementInformation facts)
     {
-        System.Windows.Rect area = element.Current.BoundingRectangle;
+        System.Windows.Rect area = facts.BoundingRectangle;
         return area.IsEmpty || double.IsInfinity(area.Width) ? Rectangle.Empty
             : Rectangle.FromLTRB((int)Math.Floor(area.Left), (int)Math.Floor(area.Top), (int)Math.Ceiling(area.Right), (int)Math.Ceiling(area.Bottom));
     }

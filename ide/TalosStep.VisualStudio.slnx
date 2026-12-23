@@ -10,6 +10,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/TalosStep.Ide.Engine.Tests/TalosStep.Ide.Engine.Tests.csproj" />
     <Project Path="tests/TalosStep.Ide.Inspector.Tests/TalosStep.Ide.Inspector.Tests.csproj" />
+    <Project Path="tests/TalosStep.VisualStudio.InProc.Tests/TalosStep.VisualStudio.InProc.Tests.csproj" />
     <Project Path="tests/TalosStep.VisualStudio.Tests/TalosStep.VisualStudio.Tests.csproj" />
   </Folder>
 </Solution>

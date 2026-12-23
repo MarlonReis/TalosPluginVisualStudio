@@ -171,10 +171,12 @@ internal sealed class HostConnection(
             log.Write($"The helper process {result.HostVersion} is running.");
             return result;
         }
-        catch
+        finally
         {
-            await started.DisposeAsync().ConfigureAwait(false);
-            throw;
+            if (session != started)
+            {
+                await started.DisposeAsync().ConfigureAwait(false);
+            }
         }
     }
 

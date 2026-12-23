@@ -108,6 +108,30 @@ public sealed class HostProcessTests
             () => session.InvokeAsync<bool>(ProtocolInfo.ListUsagesMethod, new FileRequest { Path = "/a.cs" }, CancellationToken.None));
     }
 
+    /// <summary>A helper that ends a run can need more time. The extension does not wait for it and does not end it.</summary>
+    [TestMethod]
+    public async Task AHelperThatCleansUpIsNotEnded()
+    {
+        string name = "tt." + Guid.NewGuid().ToString("N");
+        await using System.IO.Pipes.NamedPipeServerStream server = new(
+            name, System.IO.Pipes.PipeDirection.InOut, 1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous);
+        System.IO.Pipes.NamedPipeClientStream client = new(".", name, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
+        await Task.WhenAll(server.WaitForConnectionAsync(), client.ConnectAsync());
+        Process slow = StartIdleHost();
+        using Process watched = Process.GetProcessById(slow.Id);
+        ProcessHostSession session = new(slow, client);
+        using CancellationTokenSource source = new();
+        Task run = session.InvokeAsync<bool>(ProtocolInfo.StartRunMethod, new RunRequest(), source.Token);
+
+        await session.DisposeAsync();
+        await session.DisposeAsync();
+
+        await Assert.ThrowsAsync<Exception>(() => run);
+        Assert.IsFalse(watched.HasExited);
+        watched.Kill();
+        await watched.WaitForExitAsync();
+    }
+
     [TestMethod]
     public async Task HostEndsWhenItsParentEnds()
     {

@@ -62,6 +62,23 @@ public sealed class EditorServerTests
         Assert.IsFalse(log.Messages.Any(line => line.Contains("not available")), string.Join('\n', log.Messages));
     }
 
+    /// <summary>The server refuses a relative path. The editor stays, with the files on disk.</summary>
+    [TestMethod]
+    public async Task ARefusedSourceDoesNotStopTheServer()
+    {
+        documents.Open("relative.cs", "class A { }");
+        await using EditorServer server = Create(HostProcessTests.HostAssembly);
+        IDuplexPipe connection = (await server.StartAsync(EditorOptions.Default, CancellationToken.None))!;
+        for (int attempt = 0; !log.Messages.Any(line => line.Contains("not available to the editor")); attempt++)
+        {
+            Assert.IsLessThan(2000, attempt);
+            await Task.Delay(10);
+        }
+
+        StringAssert.Contains(await AskAsync(connection, Initialize), "completionProvider");
+        Assert.AreEqual(0, failures);
+    }
+
     [TestMethod]
     public async Task EditorThatIsOffStartsNothing()
     {
@@ -142,6 +159,10 @@ public sealed class EditorServerTests
         server.RequestRestart();
 
         Assert.AreEqual(1, restarts);
+
+        // A failure before a provider listens goes nowhere.
+        new EditorServer(new HostProgram(new FakeDotnet(null, null), HostProcessTests.HostAssembly, log), documents, log).ReportFailure();
+        Assert.AreEqual(0, failures);
     }
 
     private EditorServer Create(string assembly)

@@ -66,6 +66,7 @@ public sealed class ScreenTests
         CollectionAssert.AreEqual(new[] { "(not in the file)", "Yes", "No" }, model.Rows[1].Choices.Select(choice => choice.Text).ToArray());
         CollectionAssert.AreEqual(new[] { "", "Off", "Always" }, model.Rows[2].Choices.Select(choice => choice.Value).ToArray());
         Assert.IsEmpty(model.Rows[0].Choices);
+        Assert.AreEqual("Default: true", SettingText.Help(Info("evidenceRequired", (SettingValueKind)99, "true", null, SettingOrigin.Default)));
 
         await ExecuteAsync(model.Rows[2].ShowPlace);
         await ExecuteAsync(model.Rows[0].ShowPlace);

@@ -388,7 +388,7 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
     {
         lock (gate)
         {
-            if (!next.Steps.SequenceEqual(state.Steps, StepComparer.Instance))
+            if (next.Steps.Count != state.Steps.Count || !next.Steps.Zip(state.Steps).All(pair => IsSame(pair.First, pair.Second)))
             {
                 Steps.Clear();
                 Steps.AddRange(next.Steps.Select(step => new RecordedRow(step)));
@@ -405,13 +405,6 @@ internal sealed class RecorderModel : ScreenModel, IDisposable
     }
 
     /// <summary>Two answers have different lists with the same scopes, and records compare lists by reference.</summary>
-    private sealed class StepComparer : IEqualityComparer<RecordedStep>
-    {
-        public static readonly StepComparer Instance = new();
-
-        public bool Equals(RecordedStep? x, RecordedStep? y) =>
-            x is not null && y is not null && x.Scopes.SequenceEqual(y.Scopes) && x with { Scopes = y.Scopes } == y;
-
-        public int GetHashCode(RecordedStep obj) => obj.Number;
-    }
+    private static bool IsSame(RecordedStep one, RecordedStep other) =>
+        one.Scopes.SequenceEqual(other.Scopes) && one with { Scopes = other.Scopes } == other;
 }

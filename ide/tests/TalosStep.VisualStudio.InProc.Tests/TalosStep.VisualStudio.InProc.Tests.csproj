@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The framework of devenv.exe. Other systems compile these tests, and only Windows runs them. -->
+    <TargetFramework>net48</TargetFramework>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <!-- The packages of Visual Studio bring rules for a real extension, such as where its services come from. -->
+    <NoWarn>$(NoWarn);VSTHRD010;VSTHRD200;VSSDK005;VSEXTPREVIEW_SETTINGS</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="[4.5.3]" />
+    <!-- The same version as the component, which gets it from the SDK of the extensions. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="[9.0.0]" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="[1.0.3]" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="[18.12.0]" />
+    <PackageReference Include="Microsoft.VisualStudio.Extensibility" Version="[17.14.2098]" ExcludeAssets="build;buildTransitive;analyzers" />
+    <PackageReference Include="Microsoft.VisualStudio.SDK" Version="[17.14.40265]" ExcludeAssets="build;buildTransitive;analyzers" />
+    <PackageReference Include="Microsoft.VisualStudio.Sdk.TestFramework" Version="[17.11.66]" />
+    <ProjectReference Include="../../src/TalosStep.VisualStudio.InProc/TalosStep.VisualStudio.InProc.csproj">
+      <SkipGetTargetFrameworkProperties>true</SkipGetTargetFrameworkProperties>
+      <SetTargetFramework>TargetFramework=vs17_14</SetTargetFramework>
+    </ProjectReference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+</Project>

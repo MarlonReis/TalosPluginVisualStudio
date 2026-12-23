@@ -46,6 +46,7 @@
     <!-- The icons in the margin are WPF elements. -->
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Xaml" />
+    <InternalsVisibleTo Include="TalosStep.VisualStudio.InProc.Tests" />
   </ItemGroup>
 
   <ItemGroup>

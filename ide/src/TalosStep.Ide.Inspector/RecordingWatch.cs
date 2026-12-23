@@ -24,6 +24,7 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
     private const int LearnDelay = 200;
 
     private readonly AutomationElement root = AutomationElement.FromHandle(window);
+    private readonly ClickFilter clicks = new();
     private OutlineForm? notice;
     private System.Windows.Forms.Timer? timer;
     private int isLearning;
@@ -33,6 +34,7 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
     public void Start()
     {
         recorder.Learn(TakeSnapshot());
+        using IDisposable facts = ElementReader.EventRequest().Activate();
         Automation.AddAutomationEventHandler(InvokePattern.InvokedEvent, root, TreeScope.Subtree, OnInvoked);
         Automation.AddAutomationEventHandler(SelectionItemPattern.ElementSelectedEvent, root, TreeScope.Subtree, OnSelected);
         Automation.AddAutomationEventHandler(WindowPattern.WindowOpenedEvent, root, TreeScope.Subtree, OnOpened);
@@ -40,6 +42,7 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
             root,
             TreeScope.Subtree,
             OnChanged,
+            AutomationElement.NameProperty,
             ValuePattern.ValueProperty,
             TogglePattern.ToggleStateProperty,
             ScrollPattern.VerticalScrollPercentProperty);
@@ -122,13 +125,13 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         return new ScreenIndex(nodes);
     }
 
-    private void OnInvoked(object sender, AutomationEventArgs e) => Handle(sender, element => Report(TestCommand.Click, element, element, null));
+    private void OnInvoked(object sender, AutomationEventArgs e) => Handle(sender, element => ReportClick(element, isInvoked: true));
 
     private void OnSelected(object sender, AutomationEventArgs e) => Handle(sender, item =>
     {
-        SelectionItemPattern pattern = (SelectionItemPattern)item.GetCurrentPattern(SelectionItemPattern.Pattern);
-        AutomationElement container = pattern.Current.SelectionContainer ?? TreeWalker.ControlViewWalker.GetParent(item);
-        Report(TestCommand.Select, container, item, item.Current.Name);
+        AutomationElement container = item.GetCachedPropertyValue(SelectionItemPattern.SelectionContainerProperty) as AutomationElement
+            ?? TreeWalker.ControlViewWalker.GetParent(item);
+        Report(TestCommand.Select, container, item, item.Cached.Name);
     });
 
     private void OnChanged(object sender, AutomationPropertyChangedEventArgs e) => Handle(sender, element =>
@@ -144,7 +147,14 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         {
             Report(TestCommand.Scroll, element, element, RecordingBuilder.PercentOf(Convert.ToDouble(e.NewValue, CultureInfo.InvariantCulture)));
         }
-        else if (element.Current is { ControlType: var type } facts && (type == ControlType.Edit || type == ControlType.Document))
+        else if (e.Property == AutomationElement.NameProperty)
+        {
+            if (element.Cached.ControlType == ControlType.Button)
+            {
+                ReportClick(element, isInvoked: false);
+            }
+        }
+        else if (element.Cached is { ControlType: var type } facts && (type == ControlType.Edit || type == ControlType.Document))
         {
             // The new value of a password field is not even read from the event.
             Report(TestCommand.Fill, element, element, facts.IsPassword ? null : e.NewValue as string);
@@ -182,11 +192,23 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
         }
     }
 
+    private void ReportClick(AutomationElement button, bool isInvoked)
+    {
+        if (clicks.IsNew(ElementReader.CachedIdOf(button), isInvoked, TimeSpan.FromMilliseconds(Environment.TickCount64)))
+        {
+            Report(TestCommand.Click, button, button, null);
+        }
+    }
+
+    /// <param name="command">The command that repeats what happened.</param>
+    /// <param name="target">The control of the command. It is not <paramref name="touched"/> for an item of a list.</param>
+    /// <param name="touched">The control of the event, with the facts of that moment.</param>
+    /// <param name="argument">The text, the item, the state or the percentage.</param>
     private void Report(TestCommand command, AutomationElement target, AutomationElement touched, string? argument)
     {
         TimeSpan sinceInput = NativeMethods.SinceInput();
-        bool isTouched = IsTouched(touched) || (target != touched && IsTouched(target));
-        string id = ElementReader.IdOf(target);
+        bool isTouched = IsTouched(touched.Cached) || (target != touched && IsTouched(target.Current));
+        string id = target == touched ? ElementReader.CachedIdOf(target) : ElementReader.IdOf(target);
         if (!recorder.Knows(id))
         {
             recorder.Learn(TakeSnapshot());
@@ -196,15 +218,9 @@ internal sealed class RecordingWatch(nint window, ScreenRecorder recorder, IScre
     }
 
     /// <summary>The user acts on the control that has the focus or that is under the pointer.</summary>
-    private static bool IsTouched(AutomationElement element)
-    {
-        if (element.Current.HasKeyboardFocus)
-        {
-            return true;
-        }
-
-        return NativeMethods.GetCursorPos(out NativeMethods.Position position) && ElementReader.AreaOf(element).Contains(position.X, position.Y);
-    }
+    private static bool IsTouched(AutomationElement.AutomationElementInformation facts) =>
+        facts.HasKeyboardFocus
+        || (NativeMethods.GetCursorPos(out NativeMethods.Position position) && ElementReader.AreaOf(facts).Contains(position.X, position.Y));
 
     private static bool IsExpected(Exception exception) =>
         exception is ElementNotAvailableException or COMException or InvalidOperationException or ArgumentException;

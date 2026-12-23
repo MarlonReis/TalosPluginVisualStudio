@@ -144,6 +144,9 @@ jobs:
             dotnet $program.FullName --results-directory "$run" --report-trx --report-trx-filename "$name.trx" --filter "FullyQualifiedName!~VsixHasTheExpectedContent" --coverage --coverage-output-format cobertura --coverage-output "$run/$name.cobertura.xml"
             if ($LASTEXITCODE -ne 0) { $failed = $true }
           }
+          # The part of devenv.exe needs .NET Framework, so its tests are a program.
+          & (Resolve-Path tests/TalosStep.VisualStudio.InProc.Tests/bin/Release/net48/TalosStep.VisualStudio.InProc.Tests.exe).Path --results-directory "$run" --report-trx --report-trx-filename inproc.trx --coverage --coverage-output-format cobertura --coverage-output "$run/inproc.cobertura.xml"
+          if ($LASTEXITCODE -ne 0) { $failed = $true }
           # The tests close what they open. This names what they left, and ends it before the next build.
           Get-CimInstance Win32_Process -Filter "Name='PayrollDemo.exe'" | ForEach-Object {
             Write-Output "::warning title=Left open::$($_.CommandLine) since $($_.CreationDate), parent $($_.ParentProcessId)"

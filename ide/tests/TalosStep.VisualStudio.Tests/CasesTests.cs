@@ -149,6 +149,7 @@ public sealed class CasesTests
         await ExecuteAsync(model.Debug, outline.Key);
         await ExecuteAsync(model.Open, model.Rows.Single(row => row.Text.StartsWith("O-2", StringComparison.Ordinal)).Key);
         await ExecuteAsync(model.Open, model.Rows[0].Key);
+        await ExecuteAsync(model.Open, "missing");
         await ExecuteAsync(model.Run, "missing");
         await ExecuteAsync(model.Run, model.Rows[^1].Key);
 
@@ -178,6 +179,97 @@ public sealed class CasesTests
         await model.LoadAsync(Token);
         Assert.AreEqual(Strings.CasesNone, model.Message);
         Assert.IsEmpty(model.Rows);
+    }
+
+    [TestMethod]
+    public async Task AClosedProjectShowsOnlyItsLine()
+    {
+        await model.LoadAsync(Token);
+        string project = model.Rows[0].Key;
+        await ExecuteAsync(model.Toggle);
+        Assert.AreEqual(9, model.Rows.Count);
+        await ExecuteAsync(model.Toggle, project);
+        Assert.AreEqual(project, model.Rows.Single().Key);
+        await ExecuteAsync(model.RunAll);
+        Assert.AreEqual(4, host.Requests.Select(item => item.Request).OfType<RunRequest>().Single().CaseIds.Count);
+    }
+
+    [TestMethod]
+    public async Task ACategoryThatIsGoneIsNoLongerChosen()
+    {
+        await model.LoadAsync(Token);
+        model.Tag = "smoke";
+        list = Sample(new CaseItem(Case("A-0", "zero", 1, null, null, "new"), Passed));
+        await model.LoadAsync(Token);
+        Assert.AreEqual("smoke", model.Tag);
+        model.Tag = "xml";
+        list = new CaseListResult
+        {
+            IsPartial = true,
+            Features = [new CaseFeature { Path = Feature, IsValid = true, Cases = [new(Case("A-1", "first", 3, null, null, "smoke"), Passed)] }],
+        };
+        await model.LoadAsync(Token);
+
+        Assert.AreEqual((string.Empty, Strings.CasesPartial), (model.Tag, model.Message));
+        CollectionAssert.AreEqual(new[] { "", "smoke" }, model.Tags.Select(item => item.Value).ToArray());
+        Assert.IsTrue(CaseTree.Matches(new(Case("A-1", "x", 1), new CaseResult(CaseOutcome.Skipped, 0)), new CaseQuery("", "", (ResultFilter)99)));
+    }
+
+    [TestMethod]
+    [DataRow(CaseOutcome.Failed, "\u2717")]
+    [DataRow(CaseOutcome.BuildFailed, "\u2717")]
+    [DataRow(CaseOutcome.Cancelled, "?")]
+    [DataRow(CaseOutcome.NotFound, "?")]
+    [DataRow(CaseOutcome.Unknown, "?")]
+    [DataRow(CaseOutcome.Skipped, "\u2013")]
+    [DataRow(CaseOutcome.Passed, "\u2713")]
+    public void AResultHasItsMarkAndItsName(CaseOutcome outcome, string mark)
+    {
+        CaseResult result = new(outcome, 0);
+        CaseRow row = new(new CaseNode("k", 1, "t", "", Project, ["A-1"], [result]), null);
+        Assert.AreEqual("t, " + UsageText.Of(result), row.RunName);
+        Assert.AreEqual(Strings.Skipped, UsageText.Name((CaseOutcome)99));
+        Assert.AreEqual(mark, row.Mark);
+        string name = UsageText.Of(result);
+        Assert.AreEqual(name.Length > 0, UsageText.Of(result with { IsOutdated = true }).StartsWith(name, StringComparison.Ordinal));
+        Assert.AreNotEqual(name, UsageText.Of(result with { IsOutdated = true }));
+        Assert.AreEqual(Strings.NotRun, UsageText.Of((CaseResult?)null));
+    }
+
+    [TestMethod]
+    public async Task ARunThatEndsReadsTheCasesAgain()
+    {
+        TaskCompletionSource<object> end = new();
+        int reads = 0;
+        host.Answer = (method, request, _) => method switch
+        {
+            ProtocolInfo.ListCasesMethod => Count(),
+            ProtocolInfo.StartRunMethod => Task.FromResult<object>(new RunInfo { Id = "r", ProjectFile = Project, CaseIds = ["A-1"], State = RunState.Queued }),
+            _ => end.Task,
+        };
+        model.SetVisible(true);
+        await UntilAsync(() => model.Rows.Count > 0);
+        await ExecuteAsync(model.Run, model.Rows.First(row => row.Text.StartsWith("A-1", StringComparison.Ordinal)).Key);
+        end.SetResult(new RunChangesResult
+        {
+            Number = 1, Runs = [new RunInfo { Id = "r", ProjectFile = Project, CaseIds = ["A-1"], State = RunState.Finished }], OpenRuns = [], Output = [], Live = [],
+        });
+        await UntilAsync(() => Volatile.Read(ref reads) > 1);
+
+        Task<object> Count()
+        {
+            Interlocked.Increment(ref reads);
+            return Task.FromResult<object>(list);
+        }
+    }
+
+    private async Task UntilAsync(Func<bool> condition)
+    {
+        for (int attempt = 0; !condition(); attempt++)
+        {
+            Assert.IsLessThan(1000, attempt);
+            await Task.Delay(10, Token);
+        }
     }
 
     [TestMethod]

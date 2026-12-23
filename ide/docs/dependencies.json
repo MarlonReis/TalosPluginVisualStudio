@@ -21,10 +21,19 @@
       "purpose": "Reads the C# files to find step definitions. Nothing is emitted"
     },
     {
+      "name": "Microsoft.Extensions.DependencyInjection",
+      "version": "9.0.0",
+      "projects": [
+        "TalosStep.VisualStudio.InProc.Tests"
+      ],
+      "purpose": "Same version as the in-process component, for its tests"
+    },
+    {
       "name": "Microsoft.NETFramework.ReferenceAssemblies",
       "version": "1.0.3",
       "projects": [
-        "TalosStep.VisualStudio.InProc"
+        "TalosStep.VisualStudio.InProc",
+        "TalosStep.VisualStudio.InProc.Tests"
       ],
       "purpose": "Compiles .NET Framework 4.8. Added by the .NET SDK"
     },
@@ -34,9 +43,18 @@
       "projects": [
         "TalosStep.Ide.Engine.Tests",
         "TalosStep.Ide.Inspector.Tests",
+        "TalosStep.VisualStudio.InProc.Tests",
         "TalosStep.VisualStudio.Tests"
       ],
       "purpose": "Coverage"
+    },
+    {
+      "name": "Microsoft.VisualStudio.Extensibility",
+      "version": "17.14.2098",
+      "projects": [
+        "TalosStep.VisualStudio.InProc.Tests"
+      ],
+      "purpose": "Types of the extension model for the tests"
     },
     {
       "name": "Microsoft.VisualStudio.Extensibility.Build",
@@ -60,9 +78,18 @@
       "name": "Microsoft.VisualStudio.SDK",
       "version": "17.14.40265",
       "projects": [
-        "TalosStep.VisualStudio.InProc"
+        "TalosStep.VisualStudio.InProc",
+        "TalosStep.VisualStudio.InProc.Tests"
       ],
       "purpose": "In-process services of devenv.exe"
+    },
+    {
+      "name": "Microsoft.VisualStudio.Sdk.TestFramework",
+      "version": "17.11.66",
+      "projects": [
+        "TalosStep.VisualStudio.InProc.Tests"
+      ],
+      "purpose": "Official services of devenv.exe for tests"
     },
     {
       "name": "Microsoft.VSSDK.BuildTools",
@@ -79,6 +106,7 @@
       "projects": [
         "TalosStep.Ide.Engine.Tests",
         "TalosStep.Ide.Inspector.Tests",
+        "TalosStep.VisualStudio.InProc.Tests",
         "TalosStep.VisualStudio.Tests"
       ],
       "purpose": "Tests"

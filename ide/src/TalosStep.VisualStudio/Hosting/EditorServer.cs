@@ -135,12 +135,10 @@ internal sealed class EditorServer(HostProgram program, OpenDocuments documents,
 
     private void Watch(Connection connection)
     {
-        connection.Process.EnableRaisingEvents = true;
         connection.Process.Exited += (_, _) => OnExited(connection);
-        if (connection.Process.HasExited)
-        {
-            OnExited(connection);
-        }
+
+        // The event also comes for a process that already ended, but only to a handler that is there first.
+        connection.Process.EnableRaisingEvents = true;
     }
 
     private void OnExited(Connection connection)
@@ -148,7 +146,7 @@ internal sealed class EditorServer(HostProgram program, OpenDocuments documents,
         int code;
         lock (gate)
         {
-            // A stop replaced this connection, or the event came twice. Only the current process is not disposed yet.
+            // A stop replaced this connection. Only the current process is not disposed yet.
             if (connection != current)
             {
                 return;

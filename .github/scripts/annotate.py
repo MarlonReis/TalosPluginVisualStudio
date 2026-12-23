@@ -49,6 +49,33 @@ def tests(folder):
         show("error", "Coverage gaps", [json.dumps(gap) for item in modules if item["isGated"] for gap in item["gaps"]])
 
 
+        measured = {item["module"] for item in modules if not item["isGated"]}
+        show("warning", "Lines without a test", uncovered(folder, measured))
+
+
+def uncovered(folder, modules):
+    """The report of the framework lists the gaps only for the modules that need 100%. This lists them for the others."""
+    lines = {}
+    for path in glob.glob(os.path.join(folder, "**", "*.cobertura.xml"), recursive=True):
+        for package in tree.parse(path).iter("package"):
+            name = re.sub(r"\.(dll|exe)$", "", package.get("name"))
+            if name not in modules:
+                continue
+            for source in package.iter("class"):
+                file = re.split(r"[\\/]", source.get("filename"))[-1]
+                for line in source.iter("line"):
+                    branches = re.search(r"\((\d+)/(\d+)\)", line.get("condition-coverage") or "")
+                    covered, total = (int(branches[1]), int(branches[2])) if branches else (0, 0)
+                    old = lines.setdefault((name, file), {}).get(int(line.get("number")), (0, 0, 0))
+                    lines[name, file][int(line.get("number"))] = (max(old[0], int(line.get("hits"))), max(old[1], covered), max(old[2], total))
+    texts = []
+    for (name, file), found in sorted(lines.items()):
+        gaps = [f"{number}" if not hits else f"{number} ({covered}/{total})" for number, (hits, covered, total) in sorted(found.items()) if not hits or covered < total]
+        if gaps:
+            texts.append(f"{name} {file}: " + ", ".join(gaps))
+    return texts
+
+
 def build(path):
     with open(path, encoding="utf-8", errors="replace") as file:
         show("error", "Build", sorted({line.strip() for line in file if re.search(r"\berror\b.*:", line)}))

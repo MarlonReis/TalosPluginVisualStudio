@@ -120,6 +120,10 @@ public sealed class RunCenterTests
 
         StringAssert.StartsWith(shell.Told.Single(), Strings.Get(text));
         StringAssert.EndsWith(shell.Told.Single(), "Payroll (7)");
+        await center.StartAsync(new RunRequest(), Token);
+        Send([], Run("r2", RunState.Finished) with { Outcome = outcome });
+        await UntilAsync(() => shell.Told.Count > 1);
+        Assert.AreEqual(Strings.Get(text), shell.Told[1]);
     }
 
     [TestMethod]
@@ -130,6 +134,16 @@ public sealed class RunCenterTests
         await UntilAsync(() => shell.Told.Count > 0);
 
         StringAssert.Contains(shell.Told.Single(), "Payroll (7)");
+
+        await center.StartAsync(new RunRequest(), Token);
+        news.Writer.TryWrite(new RunChangesResult
+        {
+            Number = 2, Output = [], OpenRuns = [], Live = [new LiveCase { RunId = "r2", CaseId = "A-1", Title = "t", View = LiveView.Live, Steps = [] }],
+            Runs = [Run("r2", RunState.Finished) with { Outcome = RunOutcome.Incomplete, LeftProcesses = ["Payroll (8)"] }],
+        });
+        await UntilAsync(() => shell.Told.Count > 1);
+        StringAssert.StartsWith(shell.Told[1], Strings.RunIncomplete + Environment.NewLine);
+        StringAssert.Contains(shell.Told[1], "Payroll (8)");
     }
 
     [TestMethod]
@@ -157,6 +171,12 @@ public sealed class RunCenterTests
         await UntilAsync(() => shell.Told.Count == 1);
 
         Assert.AreEqual(Strings.DebugFailed, shell.Told.Single());
+
+        // The helper process also fails, so the run cannot be stopped.
+        Func<string, object, CancellationToken, Task<object>> answer = host.Answer;
+        host.Answer = (method, request, token) => method == ProtocolInfo.StopRunMethod ? throw new InvalidOperationException("secret") : answer(method, request, token);
+        Send([], Run("r1", RunState.WaitingForDebugger) with { Debugger = new DebugTarget(7, DateTime.UtcNow, "Tests") });
+        await UntilAsync(() => log.Messages.Any(message => message.StartsWith("The run was not stopped", StringComparison.Ordinal)));
         Assert.IsFalse(log.Messages.Any(message => message.Contains("secret", StringComparison.Ordinal)));
     }
 

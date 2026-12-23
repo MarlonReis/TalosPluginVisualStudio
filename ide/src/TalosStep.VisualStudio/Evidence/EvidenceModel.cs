@@ -404,7 +404,8 @@ internal sealed class EvidenceModel : NotifyPropertyChangedObject, IDisposable
         await ShowAsync(movesTimeline: true).ConfigureAwait(false);
     }
 
-    private static EvidenceStep? StepOf(EvidenceAttempt? owner, int? index) => index is { } place ? owner?.Steps[place] : null;
+    /// <summary>A pair only has the index of a run that is there.</summary>
+    private static EvidenceStep? StepOf(EvidenceAttempt? owner, int? index) => index is { } place ? owner!.Steps[place] : null;
 
     private EvidenceStep? Current(EvidenceRow? shown) => StepOf(attempt, shown?.Pair.Current);
 

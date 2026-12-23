@@ -22,16 +22,20 @@ internal sealed class ProcessHostLauncher(HostProgram program, TimeSpan startTim
         ];
         Process process = await program.StartAsync(arguments, usesStreams: false, cancellationToken).ConfigureAwait(false);
         NamedPipeClientStream pipe = HostPipe.Open(pipeName);
+        ProcessHostSession? session = null;
         try
         {
             await ConnectAsync(process, pipe, cancellationToken).ConfigureAwait(false);
-            return new ProcessHostSession(process, pipe);
+            session = new ProcessHostSession(process, pipe);
+            return session;
         }
-        catch
+        finally
         {
-            await pipe.DisposeAsync().ConfigureAwait(false);
-            await ProcessHostSession.EndAsync(process, TimeSpan.Zero).ConfigureAwait(false);
-            throw;
+            if (session is null)
+            {
+                await pipe.DisposeAsync().ConfigureAwait(false);
+                await ProcessHostSession.EndAsync(process, TimeSpan.Zero).ConfigureAwait(false);
+            }
         }
     }
 

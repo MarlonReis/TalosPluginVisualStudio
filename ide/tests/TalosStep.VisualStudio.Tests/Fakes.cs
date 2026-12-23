@@ -169,9 +169,20 @@ internal sealed class ScriptedHost : IHostConnection
 
     public ConcurrentQueue<(string Method, object Request)> Requests { get; } = new();
 
-    public Task<InitializeResult> ConnectAsync(string solutionFolder, CancellationToken cancellationToken) => throw new NotSupportedException();
+    /// <summary>Answers a connection. The argument is true for a restart.</summary>
+    public Func<bool, InitializeResult> Connect { get; set; } = _ => throw new NotSupportedException();
 
-    public Task<InitializeResult> RestartAsync(string solutionFolder, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public async Task<InitializeResult> ConnectAsync(string solutionFolder, CancellationToken cancellationToken)
+    {
+        await Task.Yield();
+        return Connect(false);
+    }
+
+    public async Task<InitializeResult> RestartAsync(string solutionFolder, CancellationToken cancellationToken)
+    {
+        await Task.Yield();
+        return Connect(true);
+    }
 
     public async Task<T> InvokeAsync<T>(string solutionFolder, string method, object request, CancellationToken cancellationToken)
     {

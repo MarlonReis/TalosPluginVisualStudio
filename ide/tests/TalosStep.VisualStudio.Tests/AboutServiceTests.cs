@@ -56,6 +56,7 @@ public sealed class AboutServiceTests
     [DataRow("""{ /* note */ "sdk": { "paths": ["mine"], } }""", null)]
     [DataRow("{ broken", null)]
     [DataRow("[]", null)]
+    [DataRow("{}", "10.0.404")]
     public async Task ASolutionCannotChooseTheProgramBehindDotnet(string global, string? expected)
     {
         string root = Directory.CreateTempSubdirectory("talosstep-about-").FullName;
@@ -89,6 +90,7 @@ public sealed class AboutServiceTests
     [DataRow((int)HostFailure.IncompatibleProtocol, "Reinstall")]
     [DataRow((int)HostFailure.RestartLimitReached, "Restart TalosStep")]
     [DataRow((int)HostFailure.Rejected, "refused")]
+    [DataRow(99, "refused")]
     public async Task FailureBecomesAMessageWithTheRestartAction(int failure, string expected)
     {
         FakeHost host = new(() => throw new HostUnavailableException((HostFailure)failure, "details"));

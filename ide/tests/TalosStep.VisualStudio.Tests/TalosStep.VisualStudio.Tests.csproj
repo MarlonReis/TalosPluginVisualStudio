@@ -32,8 +32,10 @@
 
   <ItemGroup>
     <!-- The types of the view models. The package itself would bring the build steps of an extension. -->
-    <Reference Include="Microsoft.VisualStudio.Extensibility" HintPath="$(IdeRoot)src/TalosStep.VisualStudio/bin/$(Configuration)/vs17_14/Microsoft.VisualStudio.Extensibility.dll" />
-    <Reference Include="Microsoft.VisualStudio.Extensibility.Framework" HintPath="$(IdeRoot)src/TalosStep.VisualStudio/bin/$(Configuration)/vs17_14/Microsoft.VisualStudio.Extensibility.Framework.dll" />
+    <ExtensionAssembly Include="Microsoft.VisualStudio.Extensibility;Microsoft.VisualStudio.Extensibility.Framework;Microsoft.VisualStudio.Extensibility.Contracts" />
+    <ExtensionAssembly Include="Microsoft.VisualStudio.Extensibility.Editor.Contracts;Microsoft.VisualStudio.RpcContracts;Microsoft.VisualStudio.ProjectSystem.Query" />
+    <ExtensionAssembly Include="System.ComponentModel.Composition;Microsoft.VisualStudio.Validation;Microsoft.VisualStudio.Threading;Microsoft.ServiceHub.Framework;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <Reference Include="@(ExtensionAssembly)" HintPath="$(IdeRoot)src/TalosStep.VisualStudio/bin/$(Configuration)/vs17_14/%(Identity).dll" />
   </ItemGroup>
 
   <ItemGroup>

@@ -99,7 +99,8 @@ public sealed class WindowsScreenTests : DesktopTest
         await ClickAsync(window, "#pin");
         Person.Type("abc");
         await ClickAsync(window, "Save");
-        await UntilAsync(() => session.ReadRecording().Steps.FirstOrDefault(step => step.Command == TestCommand.Click));
+        await UntilRecordedAsync(session, TestCommand.Click);
+        Assert.AreEqual("Fill #pin, Click Save", StepsOf(session.ReadRecording()));
 
         string answers = JsonSerializer.Serialize(session.ReadRecording())
             + JsonSerializer.Serialize(await session.InspectAsync(new ScreenControlRequest(window, pin.Id), Token));
@@ -130,14 +131,15 @@ public sealed class WindowsScreenTests : DesktopTest
 
         await ClickAsync(window, "Save", _address);
         await UntilAsync(() => Screen.Find(window, "Yes", [new ScreenScope("Confirmation", true)]) is { Status: SelectorStatus.Found } found ? found : null);
+
+        // A person reads the question first. The recorder learns the new dialog in that time.
+        await Task.Delay(1000, Token);
         await ClickAsync(window, "Yes", new ScreenScope("Confirmation", true));
         ScreenControl saved = await UntilAsync(() => Screen.Find(window, "Address saved", []).Matches.SingleOrDefault());
         RecordingState state = await session.AddCheckAsync(new AddCheckRequest(saved.Id, TestCommand.ShouldDisplay), Token);
         session.StopRecording();
 
-        CollectionAssert.AreEqual(
-            new[] { "Click Save", "Click Yes", "ShouldDisplay" },
-            state.Steps.Select(step => step.Command == TestCommand.ShouldDisplay ? "ShouldDisplay" : $"{step.Command} {step.Selector}").ToArray());
+        Assert.AreEqual("Click Save, Click Yes, ShouldDisplay", StepsOf(state), string.Join(", ", state.Doubts));
         Assert.AreEqual("Confirmation", state.Steps[1].Scopes.Single(scope => scope.IsDialog).Selector.TrimStart('#'));
         Assert.IsTrue(state.HasCheck);
     }
@@ -188,6 +190,19 @@ public sealed class WindowsScreenTests : DesktopTest
         finally
         {
             release.Set();
+        }
+    }
+
+    private static string StepsOf(RecordingState state) =>
+        string.Join(", ", state.Steps.Select(step => step.Command == TestCommand.ShouldDisplay ? "ShouldDisplay" : $"{step.Command} {step.Selector}"));
+
+    /// <summary>A test that fails here says what the recorder has.</summary>
+    private async Task UntilRecordedAsync(InspectorSession session, TestCommand command)
+    {
+        for (int attempt = 0; session.ReadRecording() is var state && state.Steps.All(step => step.Command != command); attempt++)
+        {
+            Assert.IsLessThan(200, attempt, $"Steps: {StepsOf(state)}. Doubts: {string.Join(", ", state.Doubts)}.");
+            await Task.Delay(50, Token);
         }
     }
 

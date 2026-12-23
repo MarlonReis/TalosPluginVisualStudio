@@ -231,7 +231,10 @@ public sealed class EvidenceModelTests
         Assert.AreEqual(EvidenceTexts.Explain(status), model.Message);
         await RunAsync(model.CopySummary);
         await RunAsync(model.ShowFolder);
+        await RunAsync(model.OpenPlayer);
         await RunAsync(model.GoToStep);
+        await RunAsync(model.Select, "0");
+        await RunAsync(model.Select);
         model.Position = 3;
         Assert.AreEqual((0, 0), (shell.Copied.Count, shell.Opened.Count));
     }
@@ -241,6 +244,12 @@ public sealed class EvidenceModelTests
     {
         failed = failed with { Pictures = [Picture("failure.png", 3, 800)] };
         screen.Answer = (_, _, _) => throw new HostUnavailableException(HostFailure.RestartLimitReached, "x");
+        int restarts = 0;
+        screen.Connect = isRestart =>
+        {
+            restarts += isRestart ? 1 : 0;
+            return new InitializeResult { ProtocolVersion = "1", HostVersion = "1", RuntimeVersion = "10" };
+        };
         await OpenAsync();
 
         Assert.AreEqual((Strings.ScreenStopped, true), (model.Notice, model.CanRestart));
@@ -256,6 +265,8 @@ public sealed class EvidenceModelTests
         await model.Showing;
         Assert.AreEqual(Strings.EvidenceVideoUnreadable, model.Notice);
         Assert.IsEmpty(shell.Reported);
+        await RunAsync(model.Restart);
+        Assert.AreEqual((1, Strings.EvidenceVideoUnreadable), (restarts, model.Notice));
 
         // Anything that is not expected is reported once and closes nothing.
         screen.Answer = (_, _, _) => throw new InvalidOperationException();
@@ -296,6 +307,7 @@ public sealed class EvidenceModelTests
     {
         answers[ProtocolInfo.StartRunMethod] = _ => new RunInfo { Id = "r", ProjectFile = "/p/P.csproj", CaseIds = ["A-1"], State = RunState.Finished };
         answers[ProtocolInfo.RunChangesMethod] = _ => new RunChangesResult { Number = 1, Runs = [], OpenRuns = [], Output = [], Live = [] };
+        failed = failed with { Pictures = [Picture("shot.png", 2, 800)] };
         await OpenAsync();
 
         await RunAsync(model.GoToStep);
@@ -309,6 +321,17 @@ public sealed class EvidenceModelTests
         await RunAsync(model.Enlarge);
         await RunAsync(model.Enlarge, "passed");
         CollectionAssert.AreEqual(new byte[] { 5, 3 }, shell.Pictures.Select(item => item.Png.Single()).ToArray());
+        await RunAsync(model.Enlarge, "shot.png");
+        Assert.AreEqual(("shot, step 2", (byte)102), (shell.Pictures[2].Description, shell.Pictures[2].Png.Single()));
+
+        // This step is only in the run that passed, and it has no place.
+        model.Selected = model.Rows[2].Key;
+        await model.Showing;
+        await RunAsync(model.GoToStep);
+        Assert.AreEqual(Strings.EvidenceNoPlace, shell.Told.Single());
+        model.Selected = "none";
+        await RunAsync(model.GoToStep);
+        Assert.AreEqual((1, ""), (shell.Told.Count, model.Details));
 
         await RunAsync(model.RunAgain);
         RunRequest run = (RunRequest)code.Requests.Single(item => item.Method == ProtocolInfo.StartRunMethod).Request;
@@ -409,6 +432,51 @@ public sealed class EvidenceModelTests
         Assert.AreNotEqual(Path.GetDirectoryName(large), Path.GetDirectoryName(path));
         store.Clear();
         store.Clear();
+    }
+
+    [TestMethod]
+    public async Task AnAttemptWithoutStepsIsExplained()
+    {
+        failed = Attempt("r2");
+        passed = Attempt("r1");
+        answers[ProtocolInfo.CompareEvidenceMethod] = _ => new EvidenceComparison { PassedStatus = EvidenceStatus.Valid, Passed = passed, Pairs = [] };
+        await OpenAsync();
+
+        Assert.AreEqual((Strings.EvidenceNoSteps, 0d, 0, ""), (model.Message, model.Length, model.Rows.Count, model.Details));
+        await RunAsync(model.GoToStep);
+        Assert.IsEmpty(shell.Told);
+
+        // The folder that the user chose had no attempt, so no case is known.
+        answers[ProtocolInfo.ReadEvidenceMethod] = _ => new EvidenceResult(EvidenceStatus.Missing, null);
+        shell.Folder = "/none";
+        await RunAsync(model.OpenFolder);
+        await RunAsync(model.RunAgain);
+        Assert.AreEqual(Strings.EvidenceNoProject, shell.Told.Single());
+    }
+
+    [TestMethod]
+    [DataRow(800, 600, 800, 600, false)]
+    [DataRow(800, 600, 640, 600, true)]
+    [DataRow(800, 600, 800, 480, true)]
+    [DataRow(0, 0, 800, 600, false)]
+    [DataRow(800, 600, 0, 0, false)]
+    public void OnlyPicturesTellTheSizeOfTheWindow(int width, int height, int otherWidth, int otherHeight, bool expected)
+    {
+        Assert.AreEqual(expected, EvidenceTimeline.OtherSize(Of(width, height), Of(otherWidth, otherHeight)) is not null);
+
+        EvidenceAttempt Of(int wide, int high) => passed with { Pictures = wide == 0 ? [] : [new EvidencePicture("a.png", "/a.png", null, wide, high)] };
+    }
+
+    [TestMethod]
+    public async Task AFolderThatCannotBeDeletedStays()
+    {
+        string kept = Path.Combine(Frames, "kept");
+        Directory.CreateDirectory(Path.Combine(kept, "in-use"));
+        using FrameStore store = new(Frames, 10);
+        await store.AddAsync("a", [1], Token);
+
+        Assert.IsTrue(Directory.Exists(kept));
+        Assert.AreEqual("a", new PictureRow(new EvidencePicture("a.png", "/a.png", null, 1, 1), "/a.png").Name);
     }
 
     [TestMethod]

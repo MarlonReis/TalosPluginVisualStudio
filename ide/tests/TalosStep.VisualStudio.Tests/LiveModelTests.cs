@@ -87,6 +87,9 @@ public sealed class LiveModelTests
     public async Task AStepShowsItsCommandsAndItsRunningTime()
     {
         Assert.AreEqual(Strings.LiveNothing, model.Message);
+        await ExecuteAsync(model.OpenEvidence, null);
+        await SendAsync([], Run("", RunState.Running));
+        Assert.AreEqual((Strings.LiveNothing, 0), (model.Message, shell.EvidenceWindows));
         await SendAsync(Case(
             Step(1, LiveState.Passed, Command(1, "Fill", LiveState.Passed), Command(2, "Click", LiveState.Passed)),
             Step(2, LiveState.Running, Command(3, "Display", LiveState.Running) with { IsCheck = true, LimitMs = 10_000, StartedUtc = now }),
@@ -217,6 +220,22 @@ public sealed class LiveModelTests
         Assert.AreEqual(Strings.LiveRunning, model.State);
         await ExecuteAsync(model.Stop, null);
         Assert.IsEmpty(shell.Reported);
+    }
+
+    [TestMethod]
+    public async Task ACaseThatWaitsSaysWhatItsRunDoes()
+    {
+        LiveCase waiting = Case() with { View = LiveView.Waiting };
+        await SendAsync(waiting with { CaseId = "A-5" });
+        Assert.AreEqual(Strings.LiveRunning, model.State);
+        await SendAsync(waiting with { RunId = "r2" });
+        Assert.AreEqual(Strings.Get("StateQueued"), model.State);
+
+        // The case on screen waits, so the first one that runs takes its place.
+        await SendAsync(waiting with { RunId = "r2", CaseId = "A-2", View = LiveView.Live });
+        Assert.AreEqual("A-2", model.Selected);
+        await SendAsync(waiting with { RunId = "unknown" });
+        Assert.AreEqual("A-1", model.Selected);
     }
 
     [TestMethod]
