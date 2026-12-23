@@ -93,11 +93,12 @@ public sealed class RunProcessTests : IDisposable
     {
         int count = 0;
         using IRunProcess process = new RunProcessStarter(ProcessTable.Current).Start(
-            new ToolCommand("/bin/sh", ["-c", "for i in 1 2 3 4 5 6 7 8 9 10; do printf '%02000d\\n' $i; done"], folder.Root),
+            new ToolCommand("/bin/sh", ["-c", "for i in 1 2 3 4 5 6 7 8 9 10; do printf '%01000d\\n' $i; done"], folder.Root),
             NoVariables,
             _ =>
             {
-                Thread.Sleep(30);
+                // The program ends while the first line is shown.
+                Thread.Sleep(count == 0 ? 1000 : 0);
                 count++;
             })!;
 

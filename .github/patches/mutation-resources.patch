@@ -1,5 +1,41 @@
+diff --git a/tests/TalosStep.Core.Tests/AssemblyCampaignTests.cs b/tests/TalosStep.Core.Tests/AssemblyCampaignTests.cs
+index f58d0eb..03b58eb 100644
+--- a/tests/TalosStep.Core.Tests/AssemblyCampaignTests.cs
++++ b/tests/TalosStep.Core.Tests/AssemblyCampaignTests.cs
+@@ -54,4 +54,31 @@ public sealed class AssemblyCampaignTests
+         Assert.AreEqual("ClassName=A|ClassName=B", Workspace.Of(["A", "B"]));
+         Assert.AreEqual("FullyQualifiedName!~A&FullyQualifiedName!~B", Workspace.Without(["A", "B"]));
+     }
++
++    /// <summary>A process that a change left open reads its assemblies like this. Windows lets nobody write over them, but they can be moved.</summary>
++    [TestMethod]
++    public void AnAssemblyInUse_IsReplacedAndRestored()
++    {
++        string root = Directory.CreateTempSubdirectory("talos-workspace-").FullName;
++        try
++        {
++            string source = Directory.CreateDirectory(Path.Combine(root, "source")).FullName, copy = Path.Combine(root, "copy", "A.dll");
++            File.WriteAllText(Path.Combine(source, "A.dll"), "original");
++            using (var space = new Workspace(Path.Combine(source, "T.dll"), Path.Combine(root, "copy")))
++            {
++                using (Use(copy))
++                {
++                    space.Replace("A", "changed"u8.ToArray());
++                    Assert.AreEqual("changed", File.ReadAllText(copy));
++                    using (Use(copy)) space.Restore();
++                    Assert.AreEqual("original", File.ReadAllText(copy));
++                }
++            }
++
++            Assert.IsFalse(Directory.Exists(Path.Combine(root, "copy")));
++        }
++        finally { Directory.Delete(root, true); }
++
++        static FileStream Use(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
++    }
+ }
 diff --git a/tools/TalosStep.Mutation/AssemblyCampaign.cs b/tools/TalosStep.Mutation/AssemblyCampaign.cs
-index 68344ec..573812f 100644
+index 68344ec..3782f3c 100644
 --- a/tools/TalosStep.Mutation/AssemblyCampaign.cs
 +++ b/tools/TalosStep.Mutation/AssemblyCampaign.cs
 @@ -1,6 +1,8 @@
@@ -121,7 +157,46 @@ index 68344ec..573812f 100644
      }
  }
  
-@@ -233,16 +270,17 @@ internal sealed class Workspace : IDisposable
+@@ -214,17 +251,36 @@ internal sealed class Workspace : IDisposable
+ 
+     public void Replace(string module, byte[] binary)
+     {
+-        File.WriteAllBytes(Path.Combine(_folder, module + ".dll"), binary);
+         _replaced.Add(module);
++        Put(module, path => File.WriteAllBytes(path, binary));
+     }
+ 
+     /// <summary>Puts the original assemblies back.</summary>
+     public void Restore()
+     {
+-        foreach (string module in _replaced) File.Copy(Path.Combine(_source, module + ".dll"), Path.Combine(_folder, module + ".dll"), true);
++        foreach (string module in _replaced) Put(module, path => File.Copy(Path.Combine(_source, module + ".dll"), path, true));
+         _replaced.Clear();
+     }
+ 
++    /// <summary>A change can leave a process open, and Windows does not write over an assembly that one uses. It can be moved, so the new one takes its place.</summary>
++    private void Put(string module, Action<string> write)
++    {
++        string path = Path.Combine(_folder, module + ".dll");
++        for (int attempt = 1; ; attempt++)
++        {
++            try
++            {
++                write(path);
++                return;
++            }
++            catch (Exception exception) when (attempt < 20 && exception is (IOException or UnauthorizedAccessException))
++            {
++                try { File.Move(path, Path.Combine(_folder, $"{module}.{Guid.NewGuid():N}.old")); }
++                catch (Exception held) when (held is IOException or UnauthorizedAccessException) { Thread.Sleep(500); }
++            }
++        }
++    }
++
+     public async Task<(TestOutcome[] Tests, bool Ended)> RunAsync(string filter, TimeSpan limit, bool stop)
+     {
+         string file = Path.Combine(_folder, "TestResults", "trial.trx");
+@@ -233,19 +289,25 @@ internal sealed class Workspace : IDisposable
          return (File.Exists(file) ? Read(XDocument.Load(file)) : [], ended);
      }
  
@@ -142,7 +217,16 @@ index 68344ec..573812f 100644
 +        return ([.. lines.Where(line => line.Hits > 0).Select(line => (line.File, line.Line))], [.. lines.Select(line => (line.File, line.Line))]);
      }
  
-     public void Dispose() => Directory.Delete(_folder, true);
+-    public void Dispose() => Directory.Delete(_folder, true);
++    public void Dispose()
++    {
++        // The results are complete here. A file that a process still uses must not end the campaign.
++        try { Directory.Delete(_folder, true); }
++        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { Console.WriteLine("Left behind: " + _folder); }
++    }
+ 
+     public static TestOutcome[] Read(XDocument results)
+     {
 diff --git a/tools/TalosStep.Mutation/Discovery.cs b/tools/TalosStep.Mutation/Discovery.cs
 index 1e271e3..2bfaae6 100644
 --- a/tools/TalosStep.Mutation/Discovery.cs

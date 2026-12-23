@@ -57,6 +57,20 @@ public sealed class PackageTests
         }
     }
 
+    /// <summary>The SDK puts every assembly of the output into the package, so each one must be registered.</summary>
+    [TestMethod]
+    public void EveryAssemblyOfTheExtensionIsRegistered()
+    {
+        string folder = Path.Combine(Project, "..", "TalosStep.VisualStudio", "bin", HostProcessTests.Metadata("Configuration"), "vs17_14");
+        using JsonDocument json = JsonDocument.Parse(File.ReadAllText(Path.Combine(Project, "..", "..", "docs", "dependencies.json")));
+        string[] registered = [.. json.RootElement.GetProperty("packaged").EnumerateArray()
+            .Single(item => item.GetProperty("folder").GetString() == "OutOfProc").GetProperty("assemblies").EnumerateArray().Select(item => item.GetString()!)];
+        string[] built = [.. Directory.EnumerateFiles(folder, "*.dll", SearchOption.AllDirectories)
+            .Select(file => Path.GetFileNameWithoutExtension(file).Replace(".resources", "", StringComparison.Ordinal)).Distinct().Order(StringComparer.Ordinal)];
+
+        CollectionAssert.AreEqual(built, registered.Order(StringComparer.Ordinal).ToArray());
+    }
+
     /// <summary>The context menu of the editor has the commands, and the code information has its providers.</summary>
     [TestMethod]
     public void NavigationIsRegistered()

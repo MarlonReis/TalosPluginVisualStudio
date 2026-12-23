@@ -157,6 +157,8 @@ internal sealed class RunProcess : IRunProcess
 
     private async Task PumpAsync(StreamReader reader, Action<string> write)
     {
+        // Lines that are already there must not be shown while the caller still starts the program.
+        await Task.Yield();
         while (await reader.ReadLineAsync(closed.Token) is { } line)
         {
             lock (gate)

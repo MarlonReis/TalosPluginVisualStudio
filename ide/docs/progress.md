@@ -87,7 +87,7 @@ Measured on a Mac on 2026-12-23, with all changes of the catalog. The last look 
 - **The survivor.** It is in `mutation-equivalents.json` with the reason.
 - **Only on Windows.** These 12 changes are in the calls of Windows. `.github/workflows/ide-long.yml` has a campaign for them on Windows: **Pending** for this code.
 - **`TalosStep.Ide.Protocol`** has only messages, so the catalog has no change for it.
-- **Before.** The first campaign found 238 survivors in 2,874 changes and the second one 23 in 2,754. Each one got a test or simpler code.
+- **Before.** The first campaign found 238 survivors in 2,874 changes and the second one 23 in 2,754. Each one got a test or simpler code. On Windows, a process that a change left open held the assembly, and the campaign ended with an error. The tool now moves such a file away, and `AssemblyCampaignTests.AnAssemblyInUse_IsReplacedAndRestored` proves it.
 
 ## Requirements of prompt 09
 
@@ -337,7 +337,7 @@ Generated project: 200 features, 2,000 cases, 500 definitions in 20 registries. 
 
 ## Tests and coverage
 
-1,347 tests in both test projects of `ide/` that run on the Mac: 1,341 passed, 0 failed, 6 skipped. The skipped ones need Windows.
+1,348 tests in both test projects of `ide/` that run on the Mac: 1,342 passed, 0 failed, 6 skipped. The skipped ones need Windows.
 
 | Assembly | Lines | Branches | What is missing |
 |---|---|---|---|
@@ -424,7 +424,8 @@ The steps are in [manual-tests.md](manual-tests.md), with the same numbers.
 - **Extra command.** The menu also has **Restart TalosStep**, so the action is always available.
 - **SDK version in About.** It is the .NET SDK that `dotnet --version` reports in the solution folder.
 - **Two more transitive packages.** `StreamJsonRpc` 2.26.154 also brings `Nerdbank.MessagePack` and `PolyType`, which the prompt does not list. The versions without them depend on a `MessagePack` with known high severity vulnerabilities.
-- **`MessagePack` 2.5.198.** The Visual Studio 17.14 SDK brings it to both extension projects, and it has the same advisories. Visual Studio supplies its own copy to the out-of-process part. Whether the VSIX carries a copy for the in-process part is Pending until a VSIX exists.
+- **`MessagePack` 2.5.198.** The Visual Studio 17.14 SDK brings it to both extension projects, and it has the same advisories. The first VSIX built on Windows showed that the SDK also puts its libraries, with this one, into the folder `OutOfProc`. Whether Visual Studio uses that copy or its own is Pending.
+- **Libraries of the SDK in the package.** `ExtensionFilesOutputGroup` adds every library of the output. They stay, because leaving one out could stop the extension and that needs Visual Studio to check. `dependencies.json` lists them, and `PackageTests.EveryAssemblyOfTheExtensionIsRegistered` compares the list with the build.
 - **Slow patterns in the editor.** A step whose pattern reached its time limit has the code `TSG003`, with its own message.
 - **`TSG009`.** It covers only definitions inside the project folder, and only when every feature of the project is valid. While a feature is invalid, the last result stays.
 - **IDs made from file names.** A scenario without an ID gets one from the file name. When that name has a space, the case has `TSG006`, because `AttemptId.Validate` refuses it.

@@ -113,7 +113,7 @@ jobs:
   desktop:
     name: Inspector and the part inside Visual Studio
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -152,10 +152,15 @@ jobs:
           $run = New-Item -ItemType Directory -Force TestResults/run
           New-Item -ItemType File -Force "$run/run.started" | Out-Null
           $failed = $false
-          dotnet tests/TalosStep.Ide.Inspector.Tests/bin/Release/net10.0-windows10.0.19041.0/TalosStep.Ide.Inspector.Tests.dll --results-directory "$run" --report-trx --report-trx-filename inspector.trx --coverage --coverage-output-format cobertura --coverage-output "$run/inspector.cobertura.xml" --timeout 12m --output Detailed 2>&1 | Tee-Object inspector.out
-          if ($LASTEXITCODE -ne 0) { $failed = $true }
+          $inspector = 'tests/TalosStep.Ide.Inspector.Tests/bin/Release/net10.0-windows10.0.19041.0/TalosStep.Ide.Inspector.Tests.dll'
+          # Each class has its own process, so one that stops does not hide the results of the others.
+          foreach ($name in 'ProgramTests', 'WindowsScreenTests', 'ControlPickerTests', 'RecordingTests', 'VideoReaderTests') {
+            python ../.github/scripts/limit.py 5 "$name.out" dotnet $inspector --filter "ClassName~$name" --results-directory "$run" --report-trx --report-trx-filename "$name.trx" --coverage --coverage-output-format cobertura --coverage-output "$run/$name.cobertura.xml" --output Detailed
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
           # The part of devenv.exe needs .NET Framework, so its tests are a program.
-          & (Resolve-Path tests/TalosStep.VisualStudio.InProc.Tests/bin/Release/net48/TalosStep.VisualStudio.InProc.Tests.exe).Path --results-directory "$run" --report-trx --report-trx-filename inproc.trx --coverage --coverage-output-format cobertura --coverage-output "$run/inproc.cobertura.xml" --timeout 5m --output Detailed 2>&1 | Tee-Object inproc.out
+          $inproc = (Resolve-Path tests/TalosStep.VisualStudio.InProc.Tests/bin/Release/net48/TalosStep.VisualStudio.InProc.Tests.exe).Path
+          python ../.github/scripts/limit.py 5 inproc.out $inproc --results-directory "$run" --report-trx --report-trx-filename inproc.trx --coverage --coverage-output-format cobertura --coverage-output "$run/inproc.cobertura.xml" --output Detailed
           if ($LASTEXITCODE -ne 0) { $failed = $true }
           if ($failed) { exit 1 }
 
