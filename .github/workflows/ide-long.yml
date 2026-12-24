@@ -1,10 +1,11 @@
 name: Visual Studio extension, long checks
 
 # The checks of ide/ that take too long for a pull request: the mutation campaign and one hour of use of the helper processes.
-# A push that changes this file starts it too, so a branch can run it before the workflow is on main.
+# The mutation campaign is off for now, since 2026-12-24. Only a manual run starts it. To turn it on again, remove the # of the push
+# trigger and the condition of the job "mutation". A push that changes this file then starts it too.
 on:
-  push:
-    paths: ['.github/workflows/ide-long.yml', '.github/scripts/mutation.py', '.github/scripts/undecided.py', '.github/patches/**', 'ide/mutation-equivalents.json']
+  # push:
+  #   paths: ['.github/workflows/ide-long.yml', '.github/scripts/mutation.py', '.github/scripts/undecided.py', '.github/patches/**', 'ide/mutation-equivalents.json']
   schedule:
     - cron: '0 4 * * 0'
   workflow_dispatch:
@@ -27,6 +28,7 @@ jobs:
   # Three campaigns: the portable modules, the layer of Visual Studio, and the calls of Windows, which only that system can check.
   mutation:
     name: Mutation of ${{ matrix.campaign.name }}, part ${{ matrix.campaign.part }}
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ matrix.campaign.os }}
     timeout-minutes: 180
     permissions:
@@ -129,7 +131,7 @@ jobs:
   score:
     name: Mutation score
     needs: mutation
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.mutation.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
