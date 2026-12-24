@@ -34,7 +34,14 @@ jobs:
       - name: Run tests and measure coverage
         shell: pwsh
         working-directory: framework
-        run: .\Verify.cmd quality
+        run: |
+          .\Verify.cmd quality 2>&1 | Tee-Object -FilePath ../quality.log
+          $code = $LASTEXITCODE
+          $lines = Get-Content ../quality.log | Where-Object { $_.Trim() }
+          $found = @($lines | Select-String -Pattern 'error|fail|gap|threw|Unhandled' | Select-Object -Last 25 | ForEach-Object { $_.Line }) + '--- end' + @($lines | Select-Object -Last 25)
+          $text = ($found | ForEach-Object { $_.Substring(0, [Math]::Min(300, $_.Length)) }) -join '%0A'
+          Write-Output "::notice title=End of the log::$text"
+          exit $code
 
       # GitHub shows at most ten annotations per step. The full list is in the uploaded TRX files.
       - name: List failed tests
