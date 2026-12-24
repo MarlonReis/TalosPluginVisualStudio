@@ -1,0 +1,70 @@
+name: Framework on Windows
+
+# Temporary: runs the full checks of a framework branch on Windows before its merge. This branch is not for main.
+on:
+  push:
+    branches: [check/framework-windows]
+
+permissions: {}
+
+env:
+  FRAMEWORK_REF: 30c7fe680ee3b1711634b2e8d4def7eee619df8f
+
+jobs:
+  quality:
+    name: Tests and coverage gate
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MarlonReis/Talos
+          ref: ${{ env.FRAMEWORK_REF }}
+          path: framework
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: framework/global.json
+
+      - name: Run tests and measure coverage
+        shell: pwsh
+        working-directory: framework
+        run: .\Verify.cmd quality
+
+      # GitHub shows at most ten annotations per step. The full list is in the uploaded TRX files.
+      - name: List failed tests
+        if: ${{ failure() }}
+        shell: pwsh
+        working-directory: framework
+        run: |
+          $failed = foreach ($file in Get-ChildItem artifacts/*/*/*.trx -ErrorAction SilentlyContinue) {
+            ([xml](Get-Content $file -Raw)).SelectNodes("//*[local-name()='UnitTestResult'][@outcome!='Passed']")
+          }
+          Write-Output "Tests that did not pass: $(@($failed).Count)"
+          foreach ($test in $failed | Select-Object -First 10) {
+            $node = $test.SelectSingleNode(".//*[local-name()='Message']")
+            $reason = if ($node) { ($node.InnerText -replace '\s+', ' ').Trim() } else { $test.outcome }
+            if ($reason.Length -gt 400) { $reason = $reason.Substring(0, 400) }
+            Write-Output "::error title=$($test.testName -replace '[,:%]', ' ')::$($reason -replace '%', '%25')"
+          }
+
+      # Lists what kept the gate closed, so the reason shows on the run page without the logs.
+      - name: List coverage gaps
+        if: ${{ failure() }}
+        shell: pwsh
+        working-directory: framework
+        run: |
+          $file = Get-ChildItem artifacts/*/coverage-summary.json -ErrorAction SilentlyContinue | Select-Object -Last 1
+          if (-not $file) { Write-Output 'No coverage report.'; exit 0 }
+          $summary = Get-Content $file -Raw | ConvertFrom-Json
+          foreach ($metric in $summary.metrics | Where-Object { $_.covered -ne $_.total }) {
+            Write-Output "::error title=Coverage $($metric.module)::$($metric.metric) $($metric.covered) of $($metric.total)"
+          }
+          Write-Output "Gaps: $(@($summary.gaps).Count)"
+          foreach ($gap in $summary.gaps | Select-Object -First 10) { Write-Output "::error title=Coverage gap::$($gap -replace '%', '%25')" }
+          if (-not (Get-ChildItem artifacts/*/*.branches -ErrorAction SilentlyContinue)) { Write-Output '::error title=Branch probes::The branch probes produced no result. See probe-run in the reports.' }
