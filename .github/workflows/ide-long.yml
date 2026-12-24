@@ -97,13 +97,25 @@ jobs:
             studio) modules=TalosStep.VisualStudio; tests=ide/tests/TalosStep.VisualStudio.Tests/bin/Release/net8.0-windows8.0/TalosStep.VisualStudio.Tests.dll; except=PackageTests ;;
           esac
           # The tool stops when a test fails without a change. It goes on from its own results, so a test that failed once only costs time.
+          python=$(command -v python3 || command -v python)
+          run() {
+            dotnet framework/tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll assemblies "$1" --root ide \
+              --modules "$modules" --tests "$tests" --except "$except" "${@:2}" 2>&1 | tee campaign.log || true
+          }
           for attempt in 1 2 3; do
-            dotnet framework/tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll assemblies campaign --root ide \
-              --modules "$modules" --tests "$tests" --except "$except" --workers 3 --minutes 140 --shard "$SHARD" 2>&1 | tee campaign.log || true
-            if [ -f campaign/mutation-summary.json ]; then exit 0; fi
-            $(command -v python3 || command -v python) .github/scripts/annotate.py end campaign.log
+            run campaign --workers 3 --minutes 140 --shard "$SHARD"
+            if [ -f campaign/mutation-summary.json ]; then break; fi
+            "$python" .github/scripts/annotate.py end campaign.log
           done
-          exit 1
+          [ -f campaign/mutation-summary.json ] || exit 1
+          # A test that failed only once decides nothing about a change. Those changes run again, one at a time.
+          for attempt in 1 2; do
+            "$python" .github/scripts/undecided.py pick campaign/mutation-summary.json undecided.json || break
+            run "again-$attempt" --workers 1 --minutes 15 --again undecided.json
+            if [ -f "again-$attempt/mutation-summary.json" ]; then
+              "$python" .github/scripts/undecided.py merge campaign/mutation-summary.json "again-$attempt/mutation-summary.json" || true
+            fi
+          done
 
       - name: Save the results
         if: ${{ !cancelled() }}
