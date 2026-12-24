@@ -75,6 +75,28 @@ public sealed class NavigatorTests
     }
 
     [TestMethod]
+    public async Task AChangedFolderReadsTheProjectAgain()
+    {
+        // The real watcher can report more than the folder, so this one reports nothing else.
+        Action<string, bool> changed = (_, _) => { };
+        navigator.Dispose();
+        navigator = Create((_, whenChanged, _) =>
+        {
+            changed = whenChanged;
+            return Stream.Null;
+        });
+        string steps = project.Write("S.cs", Suite);
+        Assert.AreEqual(0, (await navigator.ListUsagesAsync(steps, Token)).Definitions.Single().Cases.Count);
+        string feature = project.Write("Sub/A.feature", "Feature: A\nScenario: s\nGiven ready");
+        changed(project.Write("notes.txt", "x"), true);
+        Assert.AreEqual(0, (await navigator.ListUsagesAsync(steps, Token)).Definitions.Single().Cases.Count);
+
+        changed(Path.GetDirectoryName(feature)!, true);
+
+        Assert.AreEqual(1, (await navigator.ListUsagesAsync(steps, Token)).Definitions.Single().Cases.Count);
+    }
+
+    [TestMethod]
     public async Task FolderThatCannotBeWatchedIsReadEachTime()
     {
         navigator.Dispose();

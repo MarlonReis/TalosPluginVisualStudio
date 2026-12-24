@@ -338,7 +338,7 @@ Generated project: 200 features, 2,000 cases, 500 definitions in 20 registries. 
 
 ## Tests and coverage
 
-1,348 tests in both test projects of `ide/` that run on the Mac: 1,342 passed, 0 failed, 6 skipped. The skipped ones need Windows.
+1,349 tests in both test projects of `ide/` that run on the Mac: 1,343 passed, 0 failed, 6 skipped. The skipped ones need Windows.
 
 | Assembly | Lines | Branches | What is missing |
 |---|---|---|---|

@@ -4,7 +4,7 @@ name: Visual Studio extension, long checks
 # A push that changes this file starts it too, so a branch can run it before the workflow is on main.
 on:
   push:
-    paths: ['.github/workflows/ide-long.yml', '.github/patches/**', 'ide/mutation-equivalents.json']
+    paths: ['.github/workflows/ide-long.yml', '.github/scripts/mutation.py', '.github/scripts/undecided.py', '.github/patches/**', 'ide/mutation-equivalents.json']
   schedule:
     - cron: '0 4 * * 0'
   workflow_dispatch:
@@ -96,12 +96,12 @@ jobs:
             platform) modules=TalosStep.Ide.Platform; tests=$engine; except=PerformanceTests ;;
             studio) modules=TalosStep.VisualStudio; tests=ide/tests/TalosStep.VisualStudio.Tests/bin/Release/net8.0-windows8.0/TalosStep.VisualStudio.Tests.dll; except=PackageTests ;;
           esac
-          # The tool stops when a test fails without a change. It goes on from its own results, so a test that failed once only costs time.
           python=$(command -v python3 || command -v python)
           run() {
             dotnet framework/tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll assemblies "$1" --root ide \
               --modules "$modules" --tests "$tests" --except "$except" "${@:2}" 2>&1 | tee campaign.log || true
           }
+          # The tool stops when a test fails without a change. It goes on from its own results, so a test that failed once only costs time.
           for attempt in 1 2 3; do
             run campaign --workers 3 --minutes 140 --shard "$SHARD"
             if [ -f campaign/mutation-summary.json ]; then break; fi
