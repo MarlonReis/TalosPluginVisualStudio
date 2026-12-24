@@ -1,3 +1,5 @@
+<img src="ide/docs/images/logo.png" alt="TalosStep logo" width="120">
+
 # TalosStep for Visual Studio
 
 Write, run and investigate [TalosStep](https://github.com/MarlonReis/Talos) tests of Windows applications without leaving Visual Studio.

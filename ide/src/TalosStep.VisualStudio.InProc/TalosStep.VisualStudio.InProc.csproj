@@ -10,7 +10,6 @@
     <HostProject>$(MSBuildProjectDirectory)/../TalosStep.Ide.Host/TalosStep.Ide.Host.csproj</HostProject>
     <InspectorProject>$(MSBuildProjectDirectory)/../TalosStep.Ide.Inspector/TalosStep.Ide.Inspector.csproj</InspectorProject>
     <HelperPublishFolder>$(MSBuildProjectDirectory)/obj/helpers/$(Configuration)/</HelperPublishFolder>
-    <TalosStepIcon>$(TalosStepRoot)docs/assets/icon.png</TalosStepIcon>
     <TalosStepLicense Condition="'$(TalosStepLicense)' == '' and Exists('$(IdeRoot)../LICENSE.txt')">$(IdeRoot)../LICENSE.txt</TalosStepLicense>
     <TalosStepLicense Condition="'$(TalosStepLicense)' == ''">$(IdeRoot)../LICENSE</TalosStepLicense>
     <!-- The SDK adds this package only where the targeting pack is missing. The lock file must be the same on every system. -->
@@ -56,13 +55,14 @@
     <Content Include="Grammars/gherkin.tmLanguage" />
     <!-- Generated from the rules of the framework. A test compares both. -->
     <Content Include="Schemas/talosstep.schema.json" />
-    <Content Include="$(TalosStepIcon)" Link="icon.png" Condition="Exists('$(TalosStepIcon)')" />
+    <!-- The logo in Visual Studio and in the Marketplace, in the size that the Marketplace shows. -->
+    <Content Include="icon.png" />
     <Content Include="$(TalosStepLicense)" Link="LICENSE.txt" Condition="Exists('$(TalosStepLicense)')" />
   </ItemGroup>
 
   <Target Name="CheckVsixAssets" BeforeTargets="GetVsixSourceItems" Condition="'$(CreateVsixContainer)' == 'true'">
-    <Error Condition="!Exists('$(TalosStepIcon)') or !Exists('$(TalosStepLicense)')"
-           Text="The VSIX needs docs/assets/icon.png from the framework and a LICENSE file in the root of this repository." />
+    <Error Condition="!Exists('$(TalosStepLicense)')"
+           Text="The VSIX needs a LICENSE file in the root of this repository." />
   </Target>
 
   <!-- The helper processes are framework-dependent, so the VSIX carries the published output of each one in its own folder. -->
