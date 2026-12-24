@@ -36,6 +36,8 @@ To disable or remove it, use **Extensions > Manage Extensions**.
 2. Give the name, the folder and the application to test.
 3. Accept the options and create it. The project has a feature file, its step definitions and a `talosstep.json`.
 
+![A new test project is created from a dialog](docs/images/create.gif)
+
 The new project needs the `TalosStep*` packages. While they are not published, add a [local feed](https://github.com/MarlonReis/Talos) with the packages of the TalosStep repository.
 
 **TalosStep > Settings** edits `talosstep.json` and says where each value comes from: the file, the code, an environment variable or the default.
@@ -48,6 +50,8 @@ Open a `.feature` file.
 - A wavy line shows a problem while you type, such as a step without a definition. The light bulb creates the missing definition.
 - **Go to definition** (F12) goes from a step to its C# code. In C#, **Go to Gherkin** and **Find TalosStep usages** go back.
 - **Rename TalosStep sentence...** changes the definition and every step that uses it.
+
+![A missing step is created with the light bulb](docs/images/write.gif)
 
 Two options are in **Tools > Options > TalosStep**. **Use the TalosStep editor for feature files** can be turned off when another extension edits these files. **Folders to evaluate with MSBuild** is empty at first. For the projects below these folders, TalosStep also finds linked files, but evaluating a project can run code from it. Add only folders that you trust.
 
@@ -83,6 +87,8 @@ The original evidence never changes.
 2. Choose **Pick on screen** and click a control. The application does not receive the click.
 3. Read how many controls the selector finds. When it finds more than one, take one of the suggestions, such as the panel that contains it.
 4. **Insert into test** writes the command at the cursor.
+
+![The inspector finds the selector of a button and inserts it into the test](docs/images/inspect.gif)
 
 **TalosStep > Test recorder** writes a test from what you do:
 

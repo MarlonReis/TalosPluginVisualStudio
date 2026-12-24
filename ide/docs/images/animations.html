@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- The source of the animated pictures of the Marketplace page and of the guide. Each one has a list of moments. animations.swift draws them:
+     swift animations.swift. The texts and the layout come from the XAML files and Strings.resx. -->
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box }
+  html, body { margin: 0; width: 960px; height: 500px; overflow: hidden; background: #1f1f1f; color: #dcdcdc; font: 14px "Segoe UI", system-ui, sans-serif }
+  #stage { position: absolute; inset: 12px 12px 58px }
+  .panel { background: #252526; border: 1px solid #3f3f46; height: 100%; overflow: hidden }
+  .title { background: #2d2d30; border-bottom: 2px solid #7160e8; padding: 5px 10px; font-weight: 600 }
+  .body { padding: 10px }
+  .row { display: flex; gap: 10px } .row > * { flex: 1; min-width: 0 }
+  .button { display: inline-block; border: 1px solid #55555c; background: #333337; border-radius: 2px; padding: 2px 10px; margin: 0 6px 6px 0 }
+  .hot { border-color: #9b8cff; background: #4b4390 }
+  .box { display: block; border: 1px solid #55555c; background: #1e1e1e; padding: 3px 8px; margin: 3px 0 8px; min-height: 26px }
+  .line { display: flex; gap: 6px; padding: 3px 6px; align-items: baseline } .line .end { margin-left: auto; white-space: nowrap }
+  .small { padding: 0 6px; margin: 0 } .soft { opacity: .7 } .chosen { background: #3d3a5c }
+  .code { font: 14px/23px "Cascadia Mono", Menlo, Consolas, monospace; white-space: pre; padding: 10px 12px }
+  .k { color: #569cd6 } .t { color: #4ec9b0 } .s { color: #d69d85 } .lens { color: #9a9a9a; font: 12px system-ui, sans-serif }
+  .good { color: #6cc070 } .bad { color: #f48771 }
+  .wave { text-decoration: underline wavy #f48771; text-underline-offset: 4px }
+  .menu { position: absolute; background: #2d2d30; border: 1px solid #6a6a72; padding: 4px; box-shadow: 0 4px 14px #0009 } .menu div { padding: 4px 12px }
+  .app { background: #f3f3f3; color: #222; border: 1px solid #888; font-size: 13px } .app > b { display: block; background: #fff; padding: 6px 10px; font-weight: 400; border-bottom: 1px solid #ddd }
+  .app p { margin: 10px 16px 0 } .app i { display: inline-block; font-style: normal; border: 1px solid #999; background: #fff; padding: 3px 8px; width: 190px; min-height: 26px }
+  .app .press { width: auto; background: #e5e5e5; padding: 3px 16px } .mark { outline: 3px solid #7160e8; outline-offset: 2px }
+  .slider { height: 4px; background: #555; margin: 18px 4px; position: relative } .slider span { position: absolute; top: -6px; width: 9px; height: 16px; background: #7160e8 }
+  #pointer { position: absolute; width: 20px; z-index: 9 }
+  footer { position: absolute; left: 12px; right: 12px; bottom: 8px; height: 44px; display: flex; align-items: center; gap: 12px }
+  footer b { background: #7160e8; color: #fff; border-radius: 11px; padding: 2px 11px; white-space: nowrap } footer span { font-size: 15px } footer small { margin-left: auto; color: #a0a0a0; white-space: nowrap }
+</style>
+<div id="stage"></div>
+<svg id="pointer" viewBox="0 0 20 28"><path d="M1 1v21l5-5 4 9 4-2-4-8h8z" fill="#fff" stroke="#000" stroke-width="1.5"/></svg>
+<footer><b></b><span></span><small>Illustration, not a screenshot</small></footer>
+<script>
+const panel = (title, body, style = '') => `<div class="panel" style="${style}"><div class="title">${title}</div>${body}</div>`;
+const button = (text, hot) => `<span class="button ${hot ? 'hot' : ''}">${text}</span>`;
+const code = text => `<div class="code">${text}</div>`;
+const k = t => `<span class="k">${t}</span>`, s = t => `<span class="s">${t}</span>`, g = t => `<span class="t">${t}</span>`;
+const line = (icon, text, end = '', style = '', kind = '') => `<div class="line ${kind}" style="${style}"><span class="${icon === '✓' ? 'good' : icon === '✗' ? 'bad' : ''}" style="width: 14px">${icon}</span><span>${text}</span><span class="end">${end}</span></div>`;
+
+const project = (name, app, title, hot, message = '') => panel('New TalosStep test project', `<div class="body" style="width: 620px; margin: auto">
+  Project name<span class="box">${name}</span>Folder<span class="box">C:\\Work\\Payroll</span>
+  Application (.exe)<span class="box">${app}</span>Title of the main window<span class="box">${title}</span>
+  <div>☑ Take a screenshot on failure</div><div>☑ Keep a video on failure</div><div style="margin-bottom: 10px">☑ Add a sample feature</div>
+  ${button('Create', hot)}<b>${message}</b></div>`);
+
+const feature = (last, lens = '', icon = ' ') => `${k('Feature:')} Address
+
+  ${g('@REG-001')}
+  <span class="lens">${lens}&nbsp;</span>
+${icon} ${k('Scenario:')} Save a new address
+    ${k('Given')} the registration of ${s('"Ana"')} is open
+    ${k('When')} I fill the street with ${s('"Main Street"')}
+    ${last}`;
+const sample = `${g('@Sample')}
+${k('Feature:')} Main window
+
+  ${g('@Smoke @SAMPLE-001')}
+  ${k('Scenario:')} Open the application
+    ${k('Given')} the application is open
+    ${k('Then')} I keep a picture of the window`;
+const steps = added => `${k('return')} ${g('StepRegistry')}.For&lt;${g('AddressScreen')}&gt;()
+  .Define(${s('"I fill the street..."')}, ...)${added ? `
+<span class="chosen">  .Define(${s('"the address is saved"')},
+    (context, step) =&gt; ${k('throw new')}
+      ${g('NotImplementedException')}(
+        ${s('"the address is saved"')}))</span>` : ''};`;
+const write = (last, menu = '', added = false) => `<div class="row" style="height: 100%">${panel('Address.feature', code(feature(last)), 'flex: 1.15')}${panel('AddressSteps.cs', code(steps(added)))}</div>${menu}`;
+const list = (items, left, top, chosen = -1) => `<div class="menu" style="left: ${left}px; top: ${top}px">${items.map((item, i) => `<div class="${i === chosen ? 'chosen' : ''}">${item}</div>`).join('')}</div>`;
+
+const cases = (icon, state, hot) => panel('TalosStep Cases', `<div class="body">${button('Run all')}${button('Run failed')}${button('Stop')}
+  <div>Search by ID, title or tag</div><span class="box"></span>
+  ${line(icon, 'Address.feature')}${line(icon, 'REG-001', state + ' ' + `<span class="button small ${hot ? 'hot' : ''}">Run</span> <span class="button small">Debug</span>`, 'padding-left: 22px', 'chosen')}
+  ${line('✓', 'Salary.feature')}${line('✓', 'PAY-001', 'passed <span class="button small">Run</span> <span class="button small">Debug</span>', 'padding-left: 22px')}</div>`, 'flex: 0 0 370px');
+const all = [['<b>Given</b> the registration of "Ana" is open', '1.1 s', 0], ['Click #Registration', '0.3 s', 1], ['ShouldDisplay #Street', '0.8 s', 1],
+  ['<b>When</b> I fill the street with "Main Street"', '0.2 s', 0], ['Fill #Street', '0.2 s', 1], ['<b>Then</b> the address is saved', '0.9 s', 0], ['ShouldDisplay "Saved"', '0.9 s', 1]];
+const run = (done, state, app = 'ready') => panel('TalosStep Run', `<div class="body"><span class="box" style="display: inline-block; width: 300px; margin-right: 10px">REG-001  Save a new address</span><b>${state}</b>
+  ${all.slice(0, done + (state === 'running' ? 1 : 0)).map(([text, time, deep], i) => line(i < done ? '✓' : '▶', text, i < done ? time : '', `padding-left: ${6 + deep * 20}px`)).join('')}
+  <div style="position: absolute; bottom: 12px">${app ? `<b>Application</b> &nbsp;PayrollDemo.exe <span class="soft">${app}</span>` : ''}</div></div>`);
+const both = (left, right) => `<div class="row" style="height: 100%">${left}${right}</div>`;
+
+const shot = (error, title, day) => `<div><b>${title}</b><div class="app" style="margin-top: 6px; height: 214px"><b>Registration</b><p>Name</p><p><i>Ana</i></p><p>Street</p><p><i style="${error ? 'border-color: #c33' : ''}">&nbsp;</i></p><p style="color: #c33">${error ? 'Write the street' : '&nbsp;'}</p></div><span class="soft">${day}</span></div>`;
+const evidence = (at, compare, hot = '') => panel('TalosStep Evidence', `<div class="body"><b>REG-002  timed out</b><div style="margin-top: 8px">${['Go to step', 'Go to definition', 'Run again', 'Copy summary'].map(t => button(t, t === hot)).join('')}</div>
+  <div class="row"><div style="flex: 0 0 330px">${line('✓', 'Click #Registration', '0.3 s', '', at === 0 ? 'chosen' : '')}${line('✓', 'Fill #Street', '0.2 s', '', at === 1 ? 'chosen' : '')}
+  ${line('✗', 'ShouldDisplay #StreetError' + (compare ? '<br><b style="font-size: 13px; white-space: nowrap">First difference: another result, +4.6 s</b>' : ''), '5.0 s', '', at === 2 ? 'chosen' : '')}</div>
+  <div><div class="row">${shot(false, 'This run', 'Today')}${compare ? shot(true, 'Last run that passed', 'Yesterday') : '<div></div>'}</div><div class="slider"><span style="left: ${[12, 45, 88][at]}%"></span></div></div></div></div>`);
+
+const target = mark => `<div class="app" style="height: 250px; flex: 0 0 300px; align-self: center"><b>Registration</b><p>Name</p><p><i>Ana</i></p><p>Street</p><p><i>Main Street</i></p><p><i class="press ${mark ? 'mark' : ''}">Save</i></p></div>`;
+const inspect = (picking, found, result = '', hot = '') => panel('TalosStep Inspector', `<div class="body"><span class="box" style="display: inline-block; width: 190px; margin-right: 6px">Registration</span>${button('Refresh list')}${button('Read controls')}${button('Pick on screen', hot === 'pick')}
+  ${picking ? '<div><b>Click a control of the chosen window. The application does not receive the click. Esc cancels.</b></div>' : ''}
+  ${found ? `<b>Selectors that find only this control</b>${line('', '#Save', button('Use', hot === 'use'))}<div>Selector (#Id or exact name)</div><span class="box">${found > 1 ? '#Save' : ''}</span>${button('Test selector', hot === 'test')}<div style="min-height: 26px">${result}</div>
+  <div style="margin-top: 8px"><span class="box" style="display: inline-block; width: 150px; margin-right: 6px">Click</span>${button('Insert into test', hot === 'insert')}</div>` : ''}</div>`);
+const test = panel('AddressTests.cs', code(`talos
+  .Fill(${s('"#Street"')}, ${s('"Main Street"')})
+<span class="chosen">  .Click(${s('"#Save"')})</span>
+  .ShouldDisplay(${s('"Saved"')});`), 'flex: 0 0 315px');
+
+const then = k('Then'), saved = `${then} the address is saved`, wavy = `${then} <span class="wave">the address is saved</span>`;
+// Each moment: how long it stays in hundredths of a second, the step, its text, the picture and the place of the pointer. 'target' is the marked button.
+const films = {
+  create: [
+    [170, 1, 'Choose TalosStep > New TalosStep test project...', project('', '', ''), [560, 90]],
+    [120, 2, 'Give a name to the project', project('Payroll.UITests', '', ''), [330, 86]],
+    [170, 2, 'Choose the application to test', project('Payroll.UITests', 'C:\\Work\\Payroll\\Payroll.exe', 'Payroll'), [420, 208]],
+    [130, 3, 'Choose Create', project('Payroll.UITests', 'C:\\Work\\Payroll\\Payroll.exe', 'Payroll', true), 'target'],
+    [170, 3, 'Choose Create', project('Payroll.UITests', 'C:\\Work\\Payroll\\Payroll.exe', 'Payroll', false, 'Creating the project...'), null],
+    [320, 4, 'The project has a sample test, ready to run', both(panel('Solution Explorer', `<div class="body">${['Payroll.UITests', '&nbsp;&nbsp; Features', '&nbsp;&nbsp;&nbsp;&nbsp; MainWindow.feature', '&nbsp;&nbsp; StepDefinitions.cs', '&nbsp;&nbsp; talosstep.json'].map(t => `<div style="padding: 4px">${t}</div>`).join('')}</div>`, 'flex: 0 0 260px'), panel('MainWindow.feature', code(sample))), null]],
+  write: [
+    [130, 1, 'Write the scenario in a .feature file', write(then), null],
+    [170, 1, 'Known sentences are suggested while you type', write(`${then} the`, list(['the registration of "..." is open', 'the street is marked as wrong'], 150, 218, 0)), null],
+    [190, 2, 'A step without a definition gets a wavy line', write(wavy), [250, 214]],
+    [230, 3, 'Open the light bulb and generate the step', write(wavy, list(['Generate step definition in AddressSteps.cs', 'Generate all missing steps (1) in AddressSteps.cs'], 60, 226, 0)), [270, 246]],
+    [340, 4, 'Write what the step does in C#. Until then, the step fails', write(saved, '', true), [640, 205]]],
+  run: [
+    [170, 1, 'Choose TalosStep > Cases', both(cases(' ', 'not run'), run(0, '', '')), null],
+    [120, 2, 'Choose Run next to the case', both(cases(' ', 'not run', true), run(0, '', '')), 'target'],
+    ...[1, 2, 4, 5, 6].map(n => [90, 3, 'Follow each step. Do not use the mouse or the keyboard now', both(cases(' ', 'running'), run(n, 'running')), null]),
+    [320, 4, 'Read the result', both(cases('✓', 'passed'), run(7, 'passed', 'ended')), null]],
+  investigate: [
+    [200, 1, 'Choose Open evidence. The step that failed is selected', evidence(2, false), [200, 206]],
+    [150, 2, 'Move on the timeline to see each moment', evidence(0, false), [452, 390]],
+    [150, 2, 'Move on the timeline to see each moment', evidence(1, false), [632, 390]],
+    [300, 3, 'Compare with the last run that passed', evidence(2, true), [860, 390]],
+    [230, 4, 'Go to the step and fix the test or the application', evidence(2, true, 'Go to step'), 'target']],
+  inspect: [
+    [150, 1, 'Choose the window of your application', both(target(false), inspect(false, 0)), [420, 65]],
+    [120, 2, 'Choose Pick on screen', both(target(false), inspect(false, 0, '', 'pick')), 'target'],
+    [210, 3, 'Click the control. The application does not receive the click', both(target(true), inspect(true, 0)), 'target'],
+    [170, 4, 'Choose Use to take the selector', both(target(true), inspect(false, 1, '', 'use')), 'target'],
+    [200, 5, 'Test the selector. It must find only one control', both(target(true), inspect(false, 2, '✓ One control. A test uses this one.', 'test')), 'target'],
+    [140, 6, 'Choose Insert into test', both(target(true), inspect(false, 2, '✓ One control. A test uses this one.', 'insert')), 'target'],
+    [300, 6, 'The command is at the cursor. One undo removes it', both(test, inspect(false, 2, '✓ One control. A test uses this one.')), null]],
+};
+const names = () => JSON.stringify(Object.entries(films).map(([name, moments]) => ({ name, times: moments.map(moment => moment[0]) })));
+function show(name, index) {
+  const [, step, text, picture, place] = films[name][index];
+  document.getElementById('stage').innerHTML = picture;
+  document.querySelector('footer b').textContent = `Step ${step} of ${films[name].at(-1)[1]}`;
+  document.querySelector('footer span').textContent = text;
+  const pointer = document.getElementById('pointer');
+  pointer.style.display = place ? 'block' : 'none';
+  const target = document.querySelector('.hot') ?? document.querySelector('.mark');
+  if (place === 'target') { const box = target.getBoundingClientRect(); pointer.style.left = box.x + box.width * .6 + 'px'; pointer.style.top = box.y + box.height * .55 + 'px'; }
+  else if (place) { pointer.style.left = place[0] + 'px'; pointer.style.top = place[1] + 'px'; }
+  return true;
+}
+const [film, moment] = location.hash.slice(1).split('/');
+show(film || 'create', +(moment || 0));
+</script>
+</html>

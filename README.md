@@ -62,6 +62,8 @@ Close Visual Studio and open the `.vsix` file in `ide/src/TalosStep.VisualStudio
 
 Choose **TalosStep > New TalosStep test project...**, and give the name, the folder and the application to test. The new project has a feature file, its step definitions and a `talosstep.json`.
 
+![A new test project is created from a dialog](ide/docs/images/create.gif)
+
 ### 2. Write a test
 
 Write the scenario in a `.feature` file:
@@ -82,7 +84,7 @@ A step without a definition has a wavy line. Its light bulb creates the C# metho
 
 Choose **Run** above the scenario, or open **TalosStep > Cases**. The **Run** window shows each command, how much of its limit it used, and the processes that started before and after the application.
 
-![The Run window with the steps of a case and the processes of its lifecycle](ide/docs/images/run.png)
+![The Run window with the steps of a case and the processes of its lifecycle](ide/docs/images/run.gif)
 
 The tests use the real mouse and keyboard, so do not touch them during a run.
 
@@ -90,7 +92,7 @@ The tests use the real mouse and keyboard, so do not touch them during a run.
 
 Choose **Open evidence**. The window compares the run with the last one that passed, step by step and picture by picture. **Go to step** and **Go to definition** open the code, and **Copy summary** gives a text for a bug report.
 
-![The Evidence window with the step that failed next to the last run that passed](ide/docs/images/evidence.png)
+![The Evidence window with the step that failed next to the last run that passed](ide/docs/images/investigate.gif)
 
 ### 5. Find a selector or record a test
 
