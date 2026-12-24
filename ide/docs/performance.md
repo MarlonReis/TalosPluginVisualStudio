@@ -13,7 +13,7 @@ Measured on 2026-12-23 on a Mac with an Apple M2 Pro (10 cores) and 16 GB, with 
 | **Cases** with 2,000 cases: list, filter and groups, without drawing | 200 ms | 40 ms | Verified |
 | Drawing of the windows | No visible delay | None | Pending |
 | Start of a step until the helper process knows it | 300 ms until the screen | Median 0.4 ms, 26.2 ms at most. The screen is not in it | Pending |
-| Memory of the helper processes after one hour of use | It stops growing | One hour on two systems of GitHub: about 370 and 297 MB on one, 170 and 105 MB on the other, both stable | Verified outside Visual Studio |
+| Memory of the helper processes after one hour of use | It stops growing | One hour on two systems of GitHub: at most 320 and 259 MB on one, 142 and 85 MB on the other after the first ten minutes, both stable (run 51462352464) | Verified outside Visual Studio |
 | Memory and time of the inspector and of the picture of a recording | 1 s for a picture | None | Pending |
 
 ## One hour of use

@@ -17,12 +17,12 @@ Last verification: 2026-12-23, macOS (arm64), .NET SDK 10.0.404, `Release`.
 | 5. Performance | `PerformanceTests`, `CasesTests.TwoThousandCasesAreFast` (VS), one hour of use | macOS | [performance.md](performance.md) | Verified outside Visual Studio |
 | 5. Activation, drawing and the inspector | Manual test, step 46 | Windows | None | Pending |
 | 6. Opening a malicious solution runs nothing of it | `SecurityTests`, `AboutServiceTests.ASolutionCannotChooseTheProgramBehindDotnet` (VS) | macOS | A sample that runs a command in each place that MSBuild offers | Verified |
-| 6. Secrets in logs, history, messages, pictures and code | See **Security review** | macOS | Tests of each place | Verified, except pictures of real windows |
+| 6. Secrets in logs, history, messages, pictures and code | See **Security review** | macOS | Tests of each place, and of a real window on Windows | Verified |
 | 7. `ide.yml` | The commands of the portable job | macOS | Run in a copy of both folders as one repository | Verified |
 | 3 and 5. The complete campaign, and one hour of use on Linux and Windows | `ide-long.yml` | GitHub | Run 51462352464 for `c7288bd`: the campaign is complete. The hour of use is in [performance.md](performance.md) | Verified |
-| 7. The workflow on GitHub, on three systems | None | GitHub | Needs a push | Pending |
+| 7. The workflow on GitHub, on three systems | `ide.yml` | GitHub | Run 51466940079 for `f96a533`: every job passed | Verified |
 | 8. `TalosStep.Quality vsix` | `ExtensionGateTests` (Q) | macOS | Prepared packages with one mistake each | Verified |
-| 8. The real package | `PackageTests.VsixHasTheExpectedContent` (VS), the job **Extension package** | Windows | None | Pending |
+| 8. The real package | `PackageTests.VsixHasTheExpectedContent` (VS), the job **Extension package** | Windows | Run 51474275107 for `85a6109`: the check accepts the package | Verified, except the installation |
 | 9. One version, and what an old package turns off | `PackageTests.EveryPartHasTheSameVersion`, `LiveModelTests` (VS), `HandshakeTests` | macOS | [versions.md](versions.md) | Verified |
 | 10. `ide/README.md`, section in the root | Read against the names of the resources | macOS | The files | Verified |
 | 10. Real pictures of the extension | Manual test, step 49 | Windows | None | Pending |
@@ -67,7 +67,7 @@ Gaps that are left:
 | Opening a solution | Nothing of it runs. Evaluation needs a trusted folder, runs no target, and reads no response file |
 | Evidence folders | Only files of the manifest, inside the folder, with the right size and signature. Links are refused. **Open in player** opens only `recording.mp4` |
 | Temporary files | Private folders with random names. The pictures of the evidence window have a limit of 100 MB and are deleted when it closes |
-| Secrets | Tests look for a known secret in the recording and its code, the pipe of events, the output channel, the history and the messages. The picture of a real password field is Pending (`WindowsScreenTests.APasswordNeverLeavesTheApplication`) |
+| Secrets | Tests look for a known secret in the recording and its code, the pipe of events, the output channel, the history and the messages. The picture of a real password field was tested on Windows (`WindowsScreenTests.APasswordNeverLeavesTheApplication`) |
 | Telemetry | None. The extension opens no network connection. NuGet does when the user builds |
 
 ### Mutation
@@ -101,7 +101,7 @@ Measured on a Mac on 2026-12-23, with all changes of the catalog. The last look 
 | 4. The failing step with its data | `EvidenceServiceTests.TheFailedCheckIsExplainedAndComparedWithTheLastPass` | macOS | Test run | Verified |
 | 5. No **Found** field. The expected value only when it is constant | `EvidenceServiceTests` | macOS | Test run | Verified |
 | 6. Step to moment, moment to step, closest picture with a notice | `EvidenceModelTests.TheTimelineSelectsTheStepOfItsMoment`, `AStepMovesTheTimelineAndAFastChoiceWins`, `WithoutARecordingTheClosestPictureHasANotice` (VS) | macOS | Test run | Verified |
-| 7. Synthetic recording, error of at most one frame | `VideoReaderTests.ThePictureIsTheOneOfThePosition` | Windows | Only compiled here | Pending |
+| 7. Synthetic recording, error of at most one frame | `VideoReaderTests.ThePictureIsTheOneOfThePosition` | Windows | Passed on the Windows of GitHub, see **Tests and coverage** | Verified |
 | 7. Pictures in Remote UI, or the in-process window | Manual test, step 39 | Windows | The experiment is written, not done | Pending |
 | 8. Private copies with a limit, deleted at the end. The evidence does not change | `EvidenceModelTests.ClosingTheWindowDeletesTheCopies`, `TheCopiesHaveALimitAndOldOnesGoAway` (VS), `EvidenceTests.ACompleteAttemptIsReadAndNothingChanges` | macOS | Hash of each file | Verified |
 | 9. Named captures, warnings, lost frames | `EvidenceModelTests.TheFactsNameEveryProblem` (VS) | macOS | Test run | Verified |
@@ -121,20 +121,20 @@ Measured on a Mac on 2026-12-23, with all changes of the catalog. The last look 
 |---|---|---|---|---|
 | Separate process for .NET 10, no reference from `src/` | `InspectorServerTests`, `TalosStep.Quality vsix` | macOS | Test run | Verified |
 | The process ends with its parent, and a frozen application ends the call | `InspectorServerTests.TheParentEndsTheServer`, `AFrozenApplicationEndsTheProcessWithAClearError` | macOS | A fake screen | Verified |
-| Closing or freezing a real application | `WindowsScreenTests.AFrozenApplicationEndsTheCall`, manual test, step 37 | Windows | Only compiled here | Pending |
+| Closing or freezing a real application | `WindowsScreenTests.AFrozenApplicationEndsTheCall`, manual test, step 37 | Windows | Passed on the Windows of GitHub, see **Tests and coverage** | Verified |
 | Windows, applications that run as administrator, tree by level | `InspectorModelTests` (VS) | macOS | A fake inspector | Verified |
 | The rules of the search are the ones of the framework | `ScreenRecorderTests.ASnapshotFollowsTheRulesOfTheFramework` | macOS | The inspector calls the locator of the framework | Verified |
-| The same selector finds the same control in the inspector and in the driver | `WindowsScreenTests.TheDriverFindsTheSameControls` | Windows | Only compiled here | Pending |
+| The same selector finds the same control in the inspector and in the driver | `WindowsScreenTests.TheDriverFindsTheSameControls` | Windows | Passed on the Windows of GitHub, see **Tests and coverage** | Verified |
 | Suggestions and their order | `SelectorAdvisorTests` | macOS | Test run | Verified |
 | Inspecting and recording send no input | `InspectorRulesTests.TheInspectorHasNoCallThatSendsInput` (VS), `InspectorServerTests.TheScreenHasNoMethodThatSendsInput` | macOS | The calls in the compiled inspector are listed | Verified |
-| A click on a picked control does not reach the application | `WindowsScreenTests.PickingSwallowsTheClick` | Windows | Only compiled here | Pending |
+| A click on a picked control does not reach the application | `WindowsScreenTests.PickingSwallowsTheClick` | Windows | Passed on the Windows of GitHub, see **Tests and coverage** | Verified |
 | A password is not in the recording, the code, the log or a file | `RecordingBuilderTests.APasswordIsNeverKept`, `InspectorRulesTests.TheInspectorWritesNoFile` (VS), `InspectorModelTests.ThePictureStaysInMemory` (VS) | macOS | Test run | Verified |
-| The same with a real window, its memory and its picture | `WindowsScreenTests.APasswordNeverLeavesTheApplication` | Windows | Only compiled here | Pending |
+| The same with a real window, its memory and its picture | `WindowsScreenTests.APasswordNeverLeavesTheApplication` | Windows | Passed on the Windows of GitHub, see **Tests and coverage** | Verified |
 | Recording: one step for each action, doubts, limit | `RecordingBuilderTests`, `ScreenRecorderTests` | macOS | Prepared events | Verified |
 | Generated C# and Gherkin compile, and existing definitions are used again | `TestWriterTests` | macOS | Compiled with the real packages | Verified |
 | Code recorded in `PayrollDemo --registration` passes the first time | Manual test, step 38 | Windows | None | Pending |
 | Scenario `@IDE-008`, outside Windows | `SelectorAdvisorTests.ARepeatedNameGetsTheNearestPanel`, `InspectorModelTests.APickedButtonSuggestsItsPanelAndTheTestSendsNoInput` (VS) | macOS | Two **Save** buttons, 2 matches, scope **Address**, no input | Verified |
-| Scenario `@IDE-008` with the real window | `WindowsScreenTests.TwoSaveButtonsNeedTheirPanel`, manual test, step 35 | Windows | Only compiled here | Pending |
+| Scenario `@IDE-008` with the real window | `WindowsScreenTests.TwoSaveButtonsNeedTheirPanel`, manual test, step 35 | Windows | Passed on the Windows of GitHub, see **Tests and coverage** | Verified |
 | Outline over the control on several scales and screens | Manual test, step 36 | Windows | None | Pending |
 
 ## Requirements of prompt 07
@@ -298,7 +298,7 @@ Test classes are in `tests/TalosStep.Ide.Engine.Tests`.
 | `dotnet build TalosStep.slnx` still passes | Public repository, commit `04393f9` | macOS | 0 warnings, 0 errors, with `EnableWindowsTargeting=true` | Verified |
 | Existing portable tests still pass | `TalosStep.Core.Tests` | macOS | 707 passed, 0 failed | Verified |
 | Existing desktop tests still pass | `TalosStep.Windows.Tests` | Windows | None | Pending |
-| The engine on Windows | `TalosStep.Ide.Engine.Tests` | Windows | None | Pending |
+| The engine on Windows | `TalosStep.Ide.Engine.Tests` | Windows | Run 51474275107: 989 passed, 0 failed | Verified |
 
 ### Performance
 
@@ -328,7 +328,7 @@ Generated project: 200 features, 2,000 cases, 500 definitions in 20 registries. 
 | A missing .NET 10 runtime is explained | `HostProcessTests.MissingRuntimeIsReported`, `AboutServiceTests` | macOS | Simulated computers | Verified |
 | Manifest: identity, `[17.14,)`, `amd64`, `arm64` | `PackageTests.ManifestTargetsBothVersions` | macOS | Source manifest | Verified |
 | Merged `extension.json` and `pt-BR` texts | `PackageTests` | macOS | Build output | Verified |
-| Content of the generated VSIX | `PackageTests.VsixHasTheExpectedContent` | Windows | Skipped: no VSIX on macOS | Pending |
+| Content of the generated VSIX | `PackageTests.VsixHasTheExpectedContent` | Windows | Run 51474275107 | Verified |
 | The VSIX installs and the menu appears in 2022 17.14 | Manual test, steps 1 to 4 | Windows | Exact version: not recorded | Pending |
 | The VSIX installs and the menu appears in 2026 | Manual test, steps 1 to 4 | Windows | Exact version: not recorded | Pending |
 | Scenario `@IDE-001` | Manual test, steps 3 to 6 | Windows | None | Pending |
@@ -343,12 +343,27 @@ Generated project: 200 features, 2,000 cases, 500 definitions in 20 registries. 
 | Assembly | Lines | Branches | What is missing |
 |---|---|---|---|
 | `TalosStep.Ide.Engine` | 3746/3746 | 3205/3205 | Nothing |
-| `TalosStep.Ide.Host` | 1604/1604 | 745/745 | Nothing |
+| `TalosStep.Ide.Host` | 1605/1605 | 745/745 | Nothing |
 | `TalosStep.Ide.Protocol` | 85/85 | None | Nothing |
 | `TalosStep.VisualStudio` and the shared contracts of `InProc` | 3942/3945 | 1672/1673 | The Windows side of `DotnetCommand` and the exception of `ShellActions` that only Windows gives |
 | `TalosStep.Ide.Platform` | 19/53 | 11/26 | The Windows side |
 
-These are the numbers of one system. The workflow adds the ones of Linux, macOS and Windows and publishes them in the badges. `TalosStep.Ide.Inspector.Tests` and `TalosStep.VisualStudio.InProc.Tests` compile here and run only on Windows: **Pending** for this code.
+These are the numbers of the Mac. The workflow adds the ones of all systems. Run 51474275107 for `85a6109`: 1,411 tests passed and 0 failed.
+
+| Assembly, all systems | Lines | Branches |
+|---|---|---|
+| `TalosStep.Ide.Protocol` | 85/85 | None |
+| `TalosStep.Ide.Engine` | 3746/3746 | 3205/3205 |
+| `TalosStep.Ide.Host` | 1605/1605 | 745/745 |
+| `TalosStep.Ide.Platform` | 53/53 | 26/26 |
+| `TalosStep.Ide.Inspector` | 603/603 | 254/254 |
+| `TalosStep.VisualStudio` | 3915/3915 | 1673/1673 |
+| `TalosStep.VisualStudio.InProc` | 247/247 | 67/67 |
+| Total | 10254/10254 | 5970/5970 |
+
+GitHub had no macOS machine for that run and marks it as failed for that reason. The sum has Linux and Windows. The suites passed on the Mac before the push, and all three systems passed in run 51466940079.
+
+The mutation campaign covers `Protocol`, `Engine`, `Host`, `Platform`, `VisualStudio` and the shared contracts of `InProc`. The rest of `InProc` and `Inspector` are not in it.
 
 Framework: `TalosStep.Core.Tests`, 788 passed, 0 failed, 0 skipped. The coverage is the one of the last `./verify.sh quality`, in prompt 07, with 754 tests:
 
@@ -450,12 +465,12 @@ The prompts give the number and the name of each feature. The evidence is the ru
 | 4 | Generation of steps | 04 | `StepGeneratorTests`, `LspEditingTests` | Verified | 15 to 21 | Pending |
 | 5 | Validation while typing | 03 | `ProblemFinderTests`, `EditorSessionTests` | Verified | 9 to 14 | Pending |
 | 6 | Settings editor | 05 | `SettingsTests`, `ScreenTests` (VS) | Verified | 22 to 24 | Pending |
-| 7 | Screen inspector | 08 | `InspectorServerTests`, `InspectorModelTests` (VS). `WindowsScreenTests` Pending | Verified in part | 35 to 37 | Pending |
-| 8 | Selector test | 08 | `SelectorAdvisorTests`, `InspectorModelTests` (VS). `WindowsScreenTests` Pending | Verified in part | 35 | Pending |
-| 9 | Test recorder | 08 | `RecordingBuilderTests`, `ScreenRecorderTests`, `TestWriterTests`. `WindowsScreenTests` Pending | Verified in part | 38 | Pending |
+| 7 | Screen inspector | 08 | `InspectorServerTests`, `InspectorModelTests` (VS). `WindowsScreenTests` | Verified | 35 to 37 | Pending |
+| 8 | Selector test | 08 | `SelectorAdvisorTests`, `InspectorModelTests` (VS). `WindowsScreenTests` | Verified | 35 | Pending |
+| 9 | Test recorder | 08 | `RecordingBuilderTests`, `ScreenRecorderTests`, `TestWriterTests`. `WindowsScreenTests` | Verified | 38 | Pending |
 | 10 | Case explorer | 06 | `CasesTests` (VS), `AnalysisApiTests` | Verified | 26 | Pending |
 | 11 | Run and debug | 06 | `CaseRunnerTests`, `RunQueueTests`, `RunProcessTests`, `RunCenterTests` (VS) | Verified | 27 to 31 | Pending |
 | 12 | Live run | 07 | `LiveTests`, `LiveModelTests` (VS), `EventPipeTests` (F) | Verified | 32 to 34 | Pending |
-| 13 | Video with the steps | 09 | `EvidenceModelTests` (VS). `VideoReaderTests` Pending | Verified in part | 39 to 42 | Pending |
+| 13 | Video with the steps | 09 | `EvidenceModelTests` (VS). `VideoReaderTests` | Verified | 39 to 42 | Pending |
 | 14 | Comparison with the last run that passed | 09 | `EvidenceServiceTests`, `EvidenceTests`, `EvidenceModelTests` (VS) | Verified | 39 to 41 | Pending |
 | 15 | Lifecycle monitor | 07 | `LiveModelTests` (VS), `RunEventsTests` (F) | Verified | 32 | Pending |
