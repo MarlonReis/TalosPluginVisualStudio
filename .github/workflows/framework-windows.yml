@@ -8,7 +8,7 @@ on:
 permissions: {}
 
 env:
-  FRAMEWORK_REF: 30c7fe680ee3b1711634b2e8d4def7eee619df8f
+  FRAMEWORK_REF: a2b14a2694942b1cc5b1ecb044d834d6dbf0344c
 
 jobs:
   quality:
