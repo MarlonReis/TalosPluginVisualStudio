@@ -23,6 +23,8 @@ The combinations were tested with prepared events and files. A project with the 
 
 The dialog **New TalosStep test project** creates references to those packages. `packages-published` in `release-checks.json` blocks the extension until they are on NuGet.org.
 
+Checked on 2026-12-23: NuGet.org has `TalosStep`, `.Core`, `.Gherkin`, `.Lifecycle` and `.Windows` 0.1.0, all from before the changes. `TalosStep.MSTest` is not there, so a new project from the dialog fails to restore with `NU1101`. A published version cannot be replaced, so the packages with the changes need a new number, and the template must use it.
+
 ## From preview to stable
 
 The first version is a preview. It becomes stable when all of this is true:

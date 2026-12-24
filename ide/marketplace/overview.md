@@ -1,23 +1,33 @@
 # TalosStep for Visual Studio
 
-Write, run and investigate end-to-end tests of WPF, WinForms and console applications.
+TalosStep brings your UI tests for Windows applications into Visual Studio. Write scenarios in Gherkin, connect each sentence to C# code and follow the run from the editor.
 
-**This is a preview.** It uses some preview APIs of Visual Studio, and details can change.
+## Features
 
-- **Write.** Colors, completion and validation for `.feature` files, creation of missing steps, and navigation between Gherkin and C#.
-- **Run.** A list of all cases, run and debug from the editor, and each step on the screen while it happens.
-- **Investigate.** The step that failed with the picture of its moment, and a comparison with the last run that passed.
-- **Inspect and record.** Find a selector that matches only one control, or record a test from what you do. Passwords are never recorded.
+- **Gherkin editor:** syntax colors, completion, table formatting and errors as you type.
+- **Navigation:** go from a step to its C# definition and see where each definition is used.
+- **Step generation:** create missing step definitions from the editor.
+- **Run and debug:** find, filter, run and debug test cases in one panel.
+- **Failure analysis:** compare a run with the last one that passed.
+- **Screen inspector:** find selectors for the controls of your application.
+- **Test recorder:** record your actions as a starting point for a test. Passwords are never recorded.
+- **Project wizard:** create a test project and edit `talosstep.json` in its own editor.
 
 ## Requirements
 
-- Visual Studio 2022 17.14 or later, or Visual Studio 2026
+- Visual Studio 2022 (17.14 or later) or Visual Studio 2026, on x64 or Arm64
 - .NET 10 SDK
-- Windows 10 build 19041 or later
-- A test project that uses the `TalosStep` packages. The menu **TalosStep > New TalosStep test project...** creates one
+- Windows 10, build 19041 or later
+- A test project that uses the `TalosStep` packages
+
+## Before you run tests
+
+Tests use the real mouse and keyboard. Keep the desktop unlocked and do not use the computer during a run.
 
 ## Privacy
 
 The extension sends no telemetry and no data to a server. Everything stays on your computer.
 
-[Guide](https://github.com/MarlonReis/TalosPluginVisualStudio/blob/main/ide/README.md) | [Problems and ideas](https://github.com/MarlonReis/TalosPluginVisualStudio/issues)
+## Preview
+
+This is a preview version. It uses some preview APIs of Visual Studio, and details can change. Please report problems on [GitHub](https://github.com/MarlonReis/TalosPluginVisualStudio/issues). The [guide](https://github.com/MarlonReis/TalosPluginVisualStudio/blob/main/ide/README.md) explains each feature.

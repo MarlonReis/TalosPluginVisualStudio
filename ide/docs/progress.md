@@ -435,7 +435,7 @@ The steps are in [manual-tests.md](manual-tests.md), with the same numbers.
 - **Start of the server.** Visual Studio starts it for any `.feature` file, also in a solution without TalosStep. There it gives no answer.
 - **Turning the editor off.** The server stops, but Visual Studio still knows the document type `talosstep-gherkin`. Whether the other extension then owns the file is Pending.
 - **Settings.** They are declared in the in-process project, because the 17.14 build refuses them in the other one (`EXTJSON0002`).
-- **Icon and license.** The icon comes from the framework and the license from the root of this repository. Creating the VSIX fails with a message when one is missing. **There is no license yet**, so the workflow uses a placeholder text for its test package, and the release workflow refuses to publish.
+- **Icon and license.** The icon is `icon.png` of the InProc project, and the license is the MIT text in the root of this repository. The owner chose both on 2026-12-23. Creating the VSIX fails with a message when the license is missing.
 - **Screens.** No reference images came with the prompt, so `docs/screens/` does not exist.
 
 ## Features

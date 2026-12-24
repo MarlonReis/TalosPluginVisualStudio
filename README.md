@@ -13,7 +13,7 @@ Write, run and investigate [TalosStep](https://github.com/MarlonReis/Talos) test
 [![Marketplace](https://img.shields.io/badge/Marketplace-not%20published%20yet-lightgrey)](#install)
 [![Visual Studio](https://img.shields.io/badge/Visual%20Studio-2022%20(17.14%2B)%20%7C%202026-5c2d91)](#requirements)
 [![.NET](https://img.shields.io/badge/.NET-10-512bd4)](#requirements)
-[![License](https://img.shields.io/badge/license-not%20chosen%20yet-lightgrey)](#license)
+[![License](https://img.shields.io/badge/license-MIT-blue)](#license)
 
 > **Preview, not published.** Automated tests check the logic, but nobody has used the extension inside Visual Studio yet. [Progress](ide/docs/progress.md) says what is verified and what is pending.
 
@@ -161,4 +161,4 @@ Problems and ideas are welcome in the [issues](https://github.com/MarlonReis/Tal
 
 ## License
 
-The owner has not chosen a license yet. Until then, all rights are reserved.
+[MIT](LICENSE)
