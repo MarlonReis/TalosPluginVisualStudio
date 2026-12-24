@@ -86,29 +86,25 @@ internal sealed class WindowsScreen(IScreenWorker worker, OverlayThread overlay,
         return Ask(handle, control, element => Read(handle, element), null);
     }
 
-    public SelectorResult Find(string window, string selector, IReadOnlyList<ScreenScope> scopes)
+    public SelectorResult Find(string window, string selector, IReadOnlyList<ScreenScope> scopes) =>
+        Answers.OrAmbiguous(() => FindIn(window, selector, scopes), new SelectorResult(SelectorStatus.ScopeAmbiguous, []));
+
+    private SelectorResult FindIn(string window, string selector, IReadOnlyList<ScreenScope> scopes)
     {
         nint handle = Open(window);
         Desktop.GetWindowThreadProcessId(handle, out int process);
         ElementLocator locator = new(() => process, id => id == process);
         AutomationElement root = AutomationElement.FromHandle(handle);
         CacheRequest request = ElementReader.Request(TreeScope.Element);
-        try
+        foreach (ScreenScope scope in scopes)
         {
-            foreach (ScreenScope scope in scopes)
+            Locator step = Locator.For(scope.Selector);
+            if ((scope.IsDialog ? locator.Top(step, true, handle) : locator.Find(root, step)) is not { } next)
             {
-                Locator step = Locator.For(scope.Selector);
-                if ((scope.IsDialog ? locator.Top(step, true, handle) : locator.Find(root, step)) is not { } next)
-                {
-                    return new SelectorResult(SelectorStatus.ScopeMissing, []);
-                }
-
-                root = next;
+                return new SelectorResult(SelectorStatus.ScopeMissing, []);
             }
-        }
-        catch (InvalidOperationException exception) when (exception.Data["Code"] is "AmbiguousElement")
-        {
-            return new SelectorResult(SelectorStatus.ScopeAmbiguous, []);
+
+            root = next;
         }
 
         ScreenControl[] matches =

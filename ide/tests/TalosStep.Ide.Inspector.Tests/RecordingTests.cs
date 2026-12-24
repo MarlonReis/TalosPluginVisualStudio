@@ -131,6 +131,9 @@ public sealed class RecordingTests : DesktopTest
         Assert.AreEqual("Click reset, Fill page", StepsOf(session.ReadRecording()));
     }
 
+    [TestMethod]
+    public void AnEventWithoutItsControlIsIgnored() => RecordingWatch.Handle(null, _ => Assert.Fail("There is no control."));
+
     /// <summary>Windows does not name the button of a dialog that closed before the event.</summary>
     [TestMethod]
     public async Task AClickWithoutItsButtonIsTheOneUnderThePointer()

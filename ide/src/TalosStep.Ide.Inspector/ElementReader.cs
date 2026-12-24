@@ -85,7 +85,7 @@ internal static class ElementReader
     public static ControlPattern[] PatternsOf(AutomationElement element) =>
         [.. _patterns.Where(item => element.GetCachedPropertyValue(item.Property) is true).Select(item => item.Pattern)];
 
-    public static bool IsReadOnly(AutomationElement element) => element.GetCachedPropertyValue(ValuePattern.IsReadOnlyProperty) is true;
+    public static bool IsReadOnly(AutomationElement element) => (bool)element.GetCachedPropertyValue(ValuePattern.IsReadOnlyProperty);
 
     /// <summary>Returns an empty area for a control that is not on the screen.</summary>
     public static Rectangle AreaOf(System.Windows.Rect area) => area.IsEmpty
@@ -94,10 +94,11 @@ internal static class ElementReader
 
     /// <summary>The text inside a button is an element too, but a click on it goes to the button.</summary>
     public static AutomationElement ControlOf(AutomationElement element) =>
-        element.Current.ControlType == ControlType.Text && TreeWalker.ControlViewWalker.GetParent(element) is { } parent
-        && _clicked.Any(property => parent.GetCurrentPropertyValue(property) is true)
-            ? parent
+        element.Current.ControlType == ControlType.Text && IsClicked(TreeWalker.ControlViewWalker.GetParent(element))
+            ? TreeWalker.ControlViewWalker.GetParent(element)
             : element;
+
+    private static bool IsClicked(AutomationElement element) => _clicked.Any(property => (bool)element.GetCurrentPropertyValue(property));
 
     /// <summary>What contains the control, from the direct parent to the window.</summary>
     public static IEnumerable<AutomationElement> ParentsOf(AutomationElement element, CacheRequest request)

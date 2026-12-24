@@ -2,6 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Automation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TalosStep.Ide.Protocol;
 
@@ -26,7 +27,10 @@ public sealed class ControlPickerTests : DesktopTest
         Assert.AreEqual(save.Id, await PickAsync(window, "Save", _address));
 
         ScreenScope dialog = new("Confirmation", true);
-        await FindAsync(window, "Address saves: 0");
+        ScreenControl text = await FindAsync(window, "Address saves: 0");
+        Assert.AreEqual(text.Id, await PickAsync(window, "Address saves: 0", _address));
+        AutomationElement root = AutomationElement.FromHandle(HandleOf(window));
+        Assert.AreSame(root, await OnWorkerAsync(() => ElementReader.ControlOf(root)));
         Assert.AreEqual(SelectorStatus.ScopeMissing, (await OnWorkerAsync(() => Screen.Find(window, "Yes", [dialog]))).Status);
 
         // The dialogs of the window belong to it.

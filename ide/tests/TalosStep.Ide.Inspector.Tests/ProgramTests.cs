@@ -81,7 +81,13 @@ public sealed class ProgramTests
     }
 
     [TestMethod]
-    public void AnEventWithoutItsControlIsIgnored() => RecordingWatch.Handle(null, _ => Assert.Fail("There is no control."));
+    public void OnlyMoreThanOneControlIsAmbiguous()
+    {
+        InvalidOperationException two = new() { Data = { ["Code"] = "AmbiguousElement" } };
+        Assert.AreEqual("two", Answers.OrAmbiguous(() => throw two, "two"));
+        Assert.AreEqual("one", Answers.OrAmbiguous(() => "one", "two"));
+        Assert.ThrowsExactly<InvalidOperationException>(() => Answers.OrAmbiguous(() => throw new InvalidOperationException(), "two"));
+    }
 
     [TestMethod]
     [DataRow(15, 15, "small")]

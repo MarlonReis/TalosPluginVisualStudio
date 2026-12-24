@@ -21,6 +21,19 @@ internal static class Answers
         }
     }
 
+    /// <summary>Returns the answer, or <paramref name="ambiguous"/> when the framework found more than one control.</summary>
+    public static T OrAmbiguous<T>(Func<T> question, T ambiguous)
+    {
+        try
+        {
+            return question();
+        }
+        catch (InvalidOperationException exception) when (exception.Data["Code"] is "AmbiguousElement")
+        {
+            return ambiguous;
+        }
+    }
+
     /// <summary>What Windows, UI Automation and the framework throw for a window, a control or a process that closed or does not answer.</summary>
     private static bool IsGone(Exception exception) => exception
         is ElementNotAvailableException or ExternalException or InvalidOperationException or ArgumentException or TimeoutException or InfrastructureException;
