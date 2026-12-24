@@ -151,7 +151,7 @@ The commit of the framework that the workflows use is `FRAMEWORK_REF` in [`.gith
 
 ## Quality
 
-- **Coverage** adds the lines and the branches of all seven modules, from the runs on Linux, macOS and Windows. The workflow fails when `Protocol`, `Engine` or `Host` has less than 100%. "Partial" means that a module had no report in the last run.
+- **Coverage** adds the lines and the branches of all seven modules, from the runs on Linux and Windows. The workflow fails when `Protocol`, `Engine` or `Host` has less than 100%. "Partial" means that a module had no report in the last run.
 - **Mutation score** is the share of small changes in the code that make a test fail. It covers `Protocol`, `Engine`, `Host`, `Platform` and `TalosStep.VisualStudio`. The two modules that need the Windows desktop or the process of Visual Studio, `Inspector` and `InProc`, are not in the campaign. A change that no test can see needs a written reason in [`mutation-equivalents.json`](ide/mutation-equivalents.json).
 - What only happens inside Visual Studio has [steps to check by hand](ide/docs/manual-tests.md).
 
