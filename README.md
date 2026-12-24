@@ -161,4 +161,4 @@ Problems and ideas are welcome in the [issues](https://github.com/MarlonReis/Tal
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE.txt)

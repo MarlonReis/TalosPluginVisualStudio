@@ -43,6 +43,7 @@ public sealed partial class PlatformProcessesTests
     [TestMethod]
     [OSCondition(OperatingSystems.Windows)]
     [SupportedOSPlatform("windows")]
+    [Timeout(60_000, CooperativeCancellation = true)]
     public async Task CtrlBreakReachesTheGroupOfAHiddenConsole()
     {
         ProcessStartInfo start = new();
@@ -54,8 +55,11 @@ public sealed partial class PlatformProcessesTests
         await child.WaitForExitAsync(TestContext.CancellationToken);
         Assert.AreNotEqual(0, child.ExitCode);
 
-        // It ended, so it has no console any more.
-        Assert.IsFalse(WindowsProcesses.Interrupt(child.Id));
+        // It ended, so it soon has no console any more. Windows may take a moment. Without that, the time limit fails the test.
+        while (WindowsProcesses.Interrupt(child.Id))
+        {
+            await Task.Delay(50, TestContext.CancellationToken);
+        }
 
         using Process other = Open();
         while (!other.HasExited)

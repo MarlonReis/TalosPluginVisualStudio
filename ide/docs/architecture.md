@@ -255,6 +255,6 @@ dotnet build TalosStep.VisualStudio.slnx -c Release
 dotnet test --solution TalosStep.VisualStudio.slnx -c Release
 ```
 
-Run both in `ide/`. The framework is a clone of its own repository in `framework/`, next to `ide/`. For another place, add `-p:TalosStepRoot=<framework folder>`. The build finds `src/TalosStep.Core` and `src/TalosStep.Gherkin` there. The license is the `LICENSE` file in the root of this repository. `TalosStepRoot` can also be an environment variable. Without that folder the build fails with a message, because the engine uses the reader of the framework.
+Run both in `ide/`. The framework is a clone of its own repository in `framework/`, next to `ide/`. For another place, add `-p:TalosStepRoot=<framework folder>`. The build finds `src/TalosStep.Core` and `src/TalosStep.Gherkin` there. The license is the `LICENSE.txt` file in the root of this repository. `TalosStepRoot` can also be an environment variable. Without that folder the build fails with a message, because the engine uses the reader of the framework.
 
 macOS and Linux compile every project and run the tests. Only Windows creates the VSIX, because `VsixUtil.exe` is a Windows program.

@@ -1,6 +1,6 @@
 # Publishing the extension
 
-The workflow **Release the Visual Studio extension** (`.github/workflows/ide-release.yml`) starts only by hand.
+The workflow **Release the Visual Studio extension** (`.github/workflows/ci.yml`) starts only by hand.
 
 | Mode | What it does |
 |---|---|
@@ -12,7 +12,7 @@ The workflow **Release the Visual Studio extension** (`.github/workflows/ide-rel
 No token is stored. GitHub proves the identity of the run, and the Marketplace gives it a token for a short time. Microsoft calls this [trusted publishing](https://learn.microsoft.com/visualstudio/extensibility/walkthrough-publishing-a-visual-studio-extension-via-command-line).
 
 1. Sign in to the [Marketplace publisher page](https://marketplace.visualstudio.com/manage) and create the publisher. Its identifier must be the one in `ide/marketplace/publish.json`, now `TalosStep`. Change the file when that name is taken.
-2. In the publisher, add a trusted publishing policy for this repository, and the workflow `ide-release.yml`. When the page also asks for an environment, it is `marketplace`.
+2. In the publisher, add a trusted publishing policy for this repository, and the workflow `ci.yml`. When the page also asks for an environment, it is `marketplace`.
 3. In GitHub, open **Settings > Environments** and create `marketplace`. Add required reviewers and allow only the branch `main`.
 
 Never write a token in a file, in a workflow, in an issue or in a chat. If the Marketplace does not accept the policy, publish by hand on the publisher page with the package that the workflow kept.

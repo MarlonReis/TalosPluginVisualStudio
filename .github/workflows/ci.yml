@@ -1,5 +1,6 @@
 name: Release the Visual Studio extension
 
+# The trusted publishing policy of the Marketplace names this exact file. Do not rename it without changing the policy.
 # Manual only. The rehearsal, which is the default, builds, tests and checks everything and publishes nothing.
 # Publishing needs every check of ide/docs/release-checks.json to be "Passed" for these sources, and the approval of the
 # protected environment "marketplace". There is no stored credential: see ide/docs/publishing.md.

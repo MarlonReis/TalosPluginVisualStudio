@@ -1,7 +1,7 @@
 name: Visual Studio extension
 
 # Tests the extension of ide/. The portable modules run on three systems. Windows also builds the package and compares it with ide/vsix.json.
-# It never publishes: that is the manual workflow ide-release.yml.
+# It never publishes: that is the manual workflow ci.yml.
 on:
   push:
     branches: [main]
