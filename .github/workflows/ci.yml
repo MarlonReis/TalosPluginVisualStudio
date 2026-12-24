@@ -21,7 +21,7 @@ concurrency:
 
 env:
   # The commit of the framework that the extension is built with. Change it in the three workflows together.
-  FRAMEWORK_REF: e429e2a8953b53813c4a8b00020ce4ab15c7cda6
+  FRAMEWORK_REF: 75ad21c69edcef934a1dc424602131672a7532c8
 
 jobs:
   verify:

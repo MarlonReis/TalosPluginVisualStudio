@@ -8,7 +8,7 @@ The version of the extension does not have to be the one of the `TalosStep*` pac
 
 | `TalosStep*` packages of the test project | Editor, navigation, cases | Run and debug | Live run and lifecycle | Evidence |
 |---|---|---|---|---|
-| With run events and `TalosStep.MSTest` (0.1.0 with the changes of this series) | Yes | Yes | Yes | Yes |
+| With run events and `TalosStep.MSTest` (0.2.0) | Yes | Yes | Yes | Yes |
 | Before run events | Yes | Yes | No. The panel shows only the result and asks for an update of the packages | Yes |
 | Newer, with another version of the evidence format | Yes | Yes | Unknown events are ignored | A message asks for an update of the extension |
 
@@ -23,7 +23,7 @@ The combinations were tested with prepared events and files. A project with the 
 
 The dialog **New TalosStep test project** creates references to those packages. `packages-published` in `release-checks.json` blocks the extension until they are on NuGet.org.
 
-Checked on 2026-12-23: NuGet.org has `TalosStep`, `.Core`, `.Gherkin`, `.Lifecycle` and `.Windows` 0.1.0, all from before the changes. `TalosStep.MSTest` is not there, so a new project from the dialog fails to restore with `NU1101`. A published version cannot be replaced, so the packages with the changes need a new number, and the template must use it.
+Checked on 2026-12-23: NuGet.org has `TalosStep`, `.Core`, `.Gherkin`, `.Lifecycle` and `.Windows` 0.1.0, all from before the changes. `TalosStep.MSTest` is not there, so a new project from the dialog fails to restore with `NU1101`. A published version cannot be replaced, so the packages with the changes are 0.2.0, which is not published yet. The extension carries the template of that version.
 
 ## From preview to stable
 
