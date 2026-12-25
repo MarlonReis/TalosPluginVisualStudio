@@ -2,15 +2,16 @@ name: Release the Visual Studio extension
 
 # The trusted publishing policy of the Marketplace names this exact file. Do not rename it without changing the policy.
 # Manual only. The rehearsal, which is the default, builds, tests and checks everything and publishes nothing.
-# Publishing needs every check of ide/docs/release-checks.json to be "Passed" for these sources, and the approval of the
-# protected environment "marketplace". There is no stored credential: see ide/docs/publishing.md.
+# "publish" needs every check of ide/docs/release-checks.json to be "Passed" for these sources. "publish-preview" publishes with
+# pending checks and lists them. It accepts only a package that is marked as a preview, with a store page that says what nobody tested.
+# Both use the environment "marketplace", and wait for its approval when it has reviewers. There is no stored credential: see ide/docs/publishing.md.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'rehearsal publishes nothing'
+        description: 'rehearsal publishes nothing. publish-preview accepts pending manual checks'
         type: choice
-        options: [rehearsal, publish]
+        options: [rehearsal, publish-preview, publish]
         default: rehearsal
 
 permissions: {}
@@ -57,23 +58,36 @@ jobs:
           global-json-file: ide/global.json
 
       - name: Publish only from main
-        if: inputs.mode == 'publish' && github.ref != 'refs/heads/main'
+        if: inputs.mode != 'rehearsal' && github.ref != 'refs/heads/main'
         run: |
           echo '::error::Publish from the main branch.'
           exit 1
 
       - name: Publish only with a license
-        if: inputs.mode == 'publish'
+        if: inputs.mode != 'rehearsal'
         run: |
           if ! ls LICENSE* > /dev/null 2>&1; then
             echo '::error::There is no LICENSE file.'
             exit 1
           fi
 
-      # The rehearsal lists the same reasons and ends well. The publishing mode stops here.
+      # The project owner decided on 2026-12-25 to publish previews before the manual checks. The checks stay Pending.
+      - name: Publish pending checks only as a preview
+        if: inputs.mode == 'publish-preview'
+        run: |
+          if ! grep -q '<Preview>true</Preview>' ide/src/TalosStep.VisualStudio.InProc/source.extension.vsixmanifest; then
+            echo '::error::The package is not marked as a preview.'
+            exit 1
+          fi
+          if ! grep -q 'Not tested inside Visual Studio yet' ide/marketplace/overview.md; then
+            echo '::error::The page of the store does not say that nobody tested the package inside Visual Studio.'
+            exit 1
+          fi
+
+      # The rehearsal and the preview list the same reasons and go on. The mode "publish" stops here.
       - name: Read the checks
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode == 'publish' && 'publish' || 'rehearsal' }}
         run: |
           set -o pipefail
           (cd ide && dotnet build ../framework/tools/TalosStep.Quality -c Release)
@@ -92,7 +106,7 @@ jobs:
 
   publish:
     name: Publish to the Visual Studio Marketplace
-    if: inputs.mode == 'publish'
+    if: inputs.mode != 'rehearsal'
     needs: [verify, gate]
     runs-on: windows-latest
     timeout-minutes: 15

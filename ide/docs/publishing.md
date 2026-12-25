@@ -5,7 +5,8 @@ The workflow **Release the Visual Studio extension** (`.github/workflows/ci.yml`
 | Mode | What it does |
 |---|---|
 | `rehearsal`, the default | Builds, tests and checks the package, keeps it with the reports, and lists what blocks a release. It publishes nothing |
-| `publish` | Does the same, and stops when a check is not **Passed** for these sources. Then it waits for the approval of the environment `marketplace` and publishes |
+| `publish-preview` | Publishes a package that is marked as a preview, also with pending checks. It lists them, and the store page must say that nobody tested the package inside Visual Studio |
+| `publish` | Does the same as the rehearsal, and stops when a check is not **Passed** for these sources. Then it waits for the approval of the environment `marketplace` and publishes |
 
 ## Sign-in, once
 
@@ -13,9 +14,11 @@ No token is stored. GitHub proves the identity of the run, and the Marketplace g
 
 1. Sign in to the [Marketplace publisher page](https://marketplace.visualstudio.com/manage) and create the publisher. Its identifier must be the one in `ide/marketplace/publish.json`, now `TalosStep`. Change the file when that name is taken.
 2. In the publisher, add a trusted publishing policy for this repository, and the workflow `ci.yml`. When the page also asks for an environment, it is `marketplace`.
-3. In GitHub, open **Settings > Environments** and create `marketplace`. Add required reviewers and allow only the branch `main`.
+3. Optional: in GitHub, open **Settings > Environments** and create `marketplace`. Add required reviewers and allow only the branch `main`.
 
 Never write a token in a file, in a workflow, in an issue or in a chat. If the Marketplace does not accept the policy, publish by hand on the publisher page with the package that the workflow kept.
+
+A policy that expired before its first use can be opened again for 48 hours on the same page.
 
 ## Before each release
 
