@@ -10,9 +10,13 @@ namespace TalosStep.Ide.Inspector;
 /// <summary>Draws outlines over the screen on its own thread, so a slow application never freezes them.</summary>
 internal sealed class OverlayThread : IDisposable
 {
+    /// <summary>Long enough to find the mark. After that the application may have moved or closed, and the mark would show nothing.</summary>
+    private const int Shown = 5000;
+
     private readonly Thread thread;
     private readonly List<OutlineForm> marks = [];
     private Control dispatcher = null!;
+    private System.Windows.Forms.Timer end = null!;
 
     public OverlayThread()
     {
@@ -22,6 +26,8 @@ internal sealed class OverlayThread : IDisposable
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             dispatcher = new Control();
             _ = dispatcher.Handle;
+            end = new System.Windows.Forms.Timer { Interval = Shown };
+            end.Tick += (_, _) => Show([]);
             ready.Set();
             Application.Run();
         })
@@ -34,9 +40,12 @@ internal sealed class OverlayThread : IDisposable
     /// <summary>Runs work on the thread that has the message loop.</summary>
     public void Post(Action action) => dispatcher.BeginInvoke(action);
 
-    /// <summary>Replaces the marks. An empty list removes them.</summary>
+    /// <summary>Replaces the marks. An empty list removes them, and so do some seconds.</summary>
     public void Show(IReadOnlyList<Rectangle> areas) => Post(() =>
     {
+        // Starts the time again
+        end.Stop();
+        end.Enabled = areas.Count > 0;
         while (marks.Count > areas.Count)
         {
             marks[^1].Dispose();

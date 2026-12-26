@@ -164,6 +164,22 @@ public sealed class WindowsScreenTests : DesktopTest
     }
 
     [TestMethod]
+    public async Task AMarkGoesAwayByItself()
+    {
+        string window = await StartDemoAsync("--registration", "Registration");
+        ScreenControl save = (await OnWorkerAsync(() => Screen.Find(window, "Save", []))).Matches[0];
+        await OnWorkerAsync(() =>
+        {
+            Screen.Highlight(window, [save.Id]);
+            return true;
+        });
+        await OverlayAsync();
+        Assert.AreEqual(1, await OnWorkerAsync(CountMarks));
+
+        await UntilAsync(() => CountMarks() == 0 ? window : null);
+    }
+
+    [TestMethod]
     public async Task OnlyATextFieldHasAValue()
     {
         string window = await StartDemoAsync("--controls", "Controls");

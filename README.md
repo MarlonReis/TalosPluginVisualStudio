@@ -10,16 +10,16 @@ Write, run and investigate [TalosStep](https://github.com/MarlonReis/Talos) test
 [![Mutation score](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalosPluginVisualStudio%2Fbadges%2Fmutation.json)](#quality)
 
 [![Version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalosPluginVisualStudio%2Fbadges%2Fversion.json)](ide/marketplace/release-notes.md)
-[![Marketplace](https://img.shields.io/badge/Marketplace-not%20published%20yet-lightgrey)](#install)
+[![Marketplace](https://img.shields.io/badge/Marketplace-preview-5c2d91)](https://marketplace.visualstudio.com/items?itemName=TalosStep.TalosStep)
 [![Visual Studio](https://img.shields.io/badge/Visual%20Studio-2022%20(17.14%2B)%20%7C%202026-5c2d91)](#requirements)
 [![.NET](https://img.shields.io/badge/.NET-10-512bd4)](#requirements)
 [![License](https://img.shields.io/badge/license-MIT-blue)](#license)
 
-> **Preview, not published.** Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases, but nobody has completed the manual tests. [Progress](ide/docs/progress.md) says what is verified and what is pending.
+> **Preview.** Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases, but nobody has completed the manual tests. [Progress](ide/docs/progress.md) says what is verified and what is pending.
 
-![A feature file with the result above each scenario, next to the list of cases](ide/docs/images/editor.png)
+![One click above a scenario opens the application, runs each step and shows the result](ide/docs/images/recordings/run.gif)
 
-The pictures on this page are illustrations made from the layout and the texts of the extension. Screenshots come after the first check inside Visual Studio.
+The recordings on this page show the extension in Visual Studio 2026, with a small example application. Waiting time was shortened.
 
 **Contents:** [What it does](#what-it-does) · [Requirements](#requirements) · [Install](#install) · [How to use](#how-to-use) · [Settings](#settings) · [Privacy and safety](#privacy-and-safety) · [Build and test](#build-and-test) · [Quality](#quality) · [Documentation](#documentation) · [License](#license)
 
@@ -44,7 +44,11 @@ TalosStep is a framework for end-to-end tests of WPF, Windows Forms and console 
 
 ## Install
 
-The extension is not in the Visual Studio Marketplace yet, so there is no link to the store. Until then, build the package on Windows:
+In Visual Studio, open **Extensions > Manage Extensions**, search for **TalosStep** and choose **Install**. Close Visual Studio to finish. The extension is also in the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=TalosStep.TalosStep).
+
+Then open a solution and choose **TalosStep > About TalosStep** to see that everything was found.
+
+To use the code of this repository instead, build the package on Windows:
 
 ```powershell
 git clone https://github.com/MarlonReis/TalosPluginVisualStudio
@@ -54,7 +58,7 @@ cd ide
 dotnet build TalosStep.VisualStudio.slnx -c Release
 ```
 
-Close Visual Studio and open the `.vsix` file in `ide/src/TalosStep.VisualStudio.InProc/bin/Release`. Then open a solution and choose **TalosStep > About TalosStep** to see that everything was found.
+Close Visual Studio and open the `.vsix` file in `ide/src/TalosStep.VisualStudio.InProc/bin/Release`.
 
 ## How to use
 
@@ -62,7 +66,7 @@ Close Visual Studio and open the `.vsix` file in `ide/src/TalosStep.VisualStudio
 
 Choose **TalosStep > New TalosStep test project...** (or search for **TalosStep** in **Create a new project**), and give the name, the folder and the application to test. The new project has a feature file, its step definitions and a `talosstep.json`.
 
-![A new test project is created from a dialog](ide/docs/images/create.gif)
+![A new test project is created from a dialog](ide/docs/images/recordings/create.gif)
 
 ### 2. Write a test
 
@@ -78,13 +82,15 @@ Feature: Address
     Then the address is saved
 ```
 
+![Suggestions appear while a scenario is written, and the light bulb creates a missing step](ide/docs/images/recordings/write.gif)
+
 A step without a definition has a wavy line. Its light bulb creates the C# method. **F12** goes from the step to its definition, and **Go to Gherkin** goes back.
 
 ### 3. Run it
 
 Choose **Run** above the scenario, or open **TalosStep > Cases**. The **Run** window shows each command, how much of its limit it used, and the processes that started before and after the application.
 
-![The Run window with the steps of a case and the processes of its lifecycle](ide/docs/images/run.gif)
+![Run all starts every case of the list and the results appear one by one](ide/docs/images/recordings/cases.gif)
 
 The tests use the real mouse and keyboard, so do not touch them during a run.
 
@@ -92,12 +98,14 @@ The tests use the real mouse and keyboard, so do not touch them during a run.
 
 Choose **Open evidence**. The window compares the run with the last one that passed, step by step and picture by picture. **Go to step** and **Go to definition** open the code, and **Copy summary** gives a text for a bug report.
 
-![The Evidence window with the step that failed next to the last run that passed](ide/docs/images/investigate.gif)
+![A case fails, and the evidence shows the step, the time limit and the picture of the application](ide/docs/images/recordings/investigate.gif)
 
 ### 5. Find a selector or record a test
 
 - **TalosStep > Screen inspector**: choose the window, then **Pick on screen**. The window says how many controls the selector finds and suggests a better one.
 - **TalosStep > Test recorder**: choose the window, then **Record**. Use the application, add a check, and the recorder writes the C# or the Gherkin.
+
+![A click on a button of the application gives its selector](ide/docs/images/recordings/inspect.gif)
 
 The [complete guide](ide/README.md) has every command, the known limits and the solutions of common problems.
 

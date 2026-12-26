@@ -4,6 +4,7 @@
 
 - **Pick on screen** brings the chosen application to the front, so Visual Studio no longer covers it.
 - The list of windows keeps your choice when you press **Refresh list**.
+- The orange frame around a control goes away after five seconds. Before, it stayed on the screen when the application closed.
 - A new store page, with recordings of the extension at work.
 
 The manual tests are not complete.

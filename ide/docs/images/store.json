@@ -1,0 +1,277 @@
+[
+  {
+    "name": "run",
+    "film": "run",
+    "width": 1200,
+    "scenes": [
+      {
+        "from": 0,
+        "to": 2100,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "1. Choose Run above the scenario"
+      },
+      {
+        "from": 2100,
+        "to": 8800,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "2. TalosStep compiles the project and opens your application"
+      },
+      {
+        "from": 8800,
+        "to": 9800,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "3. It uses the application like a person, one step at a time",
+        "hold": 900
+      },
+      {
+        "from": 9800,
+        "to": 15000,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "4. The result appears next to the scenario and below it"
+      }
+    ]
+  },
+  {
+    "name": "cases",
+    "film": "cases",
+    "width": 1200,
+    "scenes": [
+      {
+        "from": 0,
+        "to": 1500,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "1. Choose Run all"
+      },
+      {
+        "from": 1500,
+        "to": 11000,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "2. Each case opens the application and uses it",
+        "hold": 350
+      },
+      {
+        "from": 11000,
+        "to": 14000,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "3. Every result is in the list"
+      }
+    ]
+  },
+  {
+    "name": "investigate",
+    "film": "investigate",
+    "width": 1200,
+    "scenes": [
+      {
+        "from": 0,
+        "to": 1500,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "1. Run a case that worked yesterday"
+      },
+      {
+        "from": 1500,
+        "to": 17000,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "2. The discount is gone, so the step waits for a total that never comes"
+      },
+      {
+        "from": 17000,
+        "to": 21800,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "3. The case failed. Choose Open evidence"
+      },
+      {
+        "from": 21800,
+        "to": 30000,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "4. The evidence opens at the step that failed"
+      }
+    ]
+  },
+  {
+    "name": "inspect",
+    "film": "inspect",
+    "width": 1200,
+    "scenes": [
+      {
+        "from": 0,
+        "to": 2300,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "1. Choose Pick on screen"
+      },
+      {
+        "from": 2300,
+        "to": 8000,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "2. Click a control of your application"
+      },
+      {
+        "from": 8000,
+        "to": 13000,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "3. The selectors that find only this control appear"
+      },
+      {
+        "from": 13000,
+        "to": 20000,
+        "area": [
+          0,
+          66,
+          1600,
+          760
+        ],
+        "text": "4. Test the selector and insert it into your test"
+      }
+    ]
+  },
+  {
+    "name": "write",
+    "film": "write",
+    "width": 1100,
+    "scenes": [
+      {
+        "from": 0,
+        "to": 6500,
+        "area": [
+          0,
+          165,
+          1130,
+          537
+        ],
+        "text": "1. Write a scenario. The words of the language are suggested"
+      },
+      {
+        "from": 6500,
+        "to": 13000,
+        "area": [
+          0,
+          165,
+          1130,
+          537
+        ],
+        "text": "2. The sentences of your project are suggested too"
+      },
+      {
+        "from": 13000,
+        "to": 25000,
+        "area": [
+          0,
+          165,
+          1130,
+          537
+        ],
+        "text": "3. This sentence has no code yet, so the light bulb offers to create it"
+      },
+      {
+        "from": 25000,
+        "to": 28400,
+        "area": [
+          0,
+          125,
+          1130,
+          537
+        ],
+        "text": "4. The new step is in your C# file, ready to complete"
+      }
+    ]
+  },
+  {
+    "name": "create",
+    "film": "create",
+    "width": 900,
+    "scenes": [
+      {
+        "from": 0,
+        "to": 10400,
+        "area": [
+          500,
+          150,
+          610,
+          600
+        ],
+        "text": "1. Choose the name, the application and the title of its window"
+      },
+      {
+        "from": 14600,
+        "to": 15950,
+        "area": [
+          0,
+          66,
+          610,
+          400
+        ],
+        "text": "2. The project opens with a sample that is ready to run"
+      }
+    ]
+  }
+]

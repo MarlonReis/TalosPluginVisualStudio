@@ -2,11 +2,11 @@
 
 Write, run and investigate [TalosStep](https://github.com/MarlonReis/Talos) tests without leaving Visual Studio. One package works in Visual Studio 2022 (17.14 or later) and in Visual Studio 2026.
 
-> **Status: 0.1.0, preview, not published.** Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases, but nobody has completed the manual tests. What they do not cover is **Pending**. See [progress](docs/progress.md) for each item and [manual tests](docs/manual-tests.md) for the steps.
+> **Status: 0.1.1, preview.** Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases, but nobody has completed the manual tests. What they do not cover is **Pending**. See [progress](docs/progress.md) for each item and [manual tests](docs/manual-tests.md) for the steps.
 
-![A feature file with the result above each scenario, next to the list of cases](docs/images/editor.png)
+![One click above a scenario opens the application, runs each step and shows the result](docs/images/recordings/run.gif)
 
-The pictures of this guide are illustrations made from the layout and the texts of the extension. They are not screenshots.
+The recordings of this guide show the extension in Visual Studio 2026, with a small example application. Waiting time was shortened.
 
 ## Requirements
 
@@ -20,13 +20,17 @@ The pictures of this guide are illustrations made from the layout and the texts 
 
 ## 1. Install
 
-The extension is not in the Marketplace yet. Build the package on Windows, in the `ide` folder:
+Open **Extensions > Manage Extensions**, search for **TalosStep** and choose **Install**. Close Visual Studio to finish. The extension is also in the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=TalosStep.TalosStep).
+
+Then open a solution and choose **TalosStep > About TalosStep**. It shows the versions of the extension, of Visual Studio, of the SDK and of the helper process.
+
+To use the code of this repository instead, build the package on Windows, in the `ide` folder:
 
 ```powershell
 dotnet build TalosStep.VisualStudio.slnx -c Release
 ```
 
-Close Visual Studio and open the `.vsix` file in `src/TalosStep.VisualStudio.InProc/bin/Release`. After the installation, open a solution and choose **TalosStep > About TalosStep**. It shows the versions of the extension, of Visual Studio, of the SDK and of the helper process.
+Close Visual Studio and open the `.vsix` file in `src/TalosStep.VisualStudio.InProc/bin/Release`.
 
 To disable or remove it, use **Extensions > Manage Extensions**.
 
@@ -36,9 +40,9 @@ To disable or remove it, use **Extensions > Manage Extensions**.
 2. Give the name, the folder and the application to test.
 3. Accept the options and create it. The project has a feature file, its step definitions and a `talosstep.json`.
 
-![A new test project is created from a dialog](docs/images/create.gif)
+![A new test project is created from a dialog](docs/images/recordings/create.gif)
 
-The new project needs the `TalosStep*` packages. While they are not published, add a [local feed](https://github.com/MarlonReis/Talos) with the packages of the TalosStep repository.
+The new project uses the `TalosStep*` packages, which come from [NuGet](https://www.nuget.org/packages?q=TalosStep).
 
 **TalosStep > Settings** edits `talosstep.json` and says where each value comes from: the file, the code, an environment variable or the default.
 
@@ -51,7 +55,7 @@ Open a `.feature` file.
 - **Go to definition** (F12) goes from a step to its C# code. In C#, **Go to Gherkin** and **Find TalosStep usages** go back.
 - **Rename TalosStep sentence...** changes the definition and every step that uses it.
 
-![A missing step is created with the light bulb](docs/images/write.gif)
+![A missing step is created with the light bulb](docs/images/recordings/write.gif)
 
 Two options are in **Tools > Options > TalosStep**. **Use the TalosStep editor for feature files** can be turned off when another extension edits these files. **Folders to evaluate with MSBuild** is empty at first. For the projects below these folders, TalosStep also finds linked files, but evaluating a project can run code from it. Add only folders that you trust.
 
@@ -61,7 +65,7 @@ Two options are in **Tools > Options > TalosStep**. **Use the TalosStep editor f
 2. Run or debug a case from the list, from the margin of the feature or from the line above the scenario.
 3. **TalosStep > Run** shows each step while it happens, and the start and the end of the application.
 
-![The Run window with the steps of a case and the processes of its lifecycle](docs/images/run.png)
+![The Run window with the steps of a case and the processes of its lifecycle](docs/images/recordings/run.png)
 
 Do not use the mouse and the keyboard during a run, because the tests use them. **Stop the run** gives the test time to clean up, and then ends only what the run started.
 
@@ -75,7 +79,7 @@ Choose **Open evidence** in the run panel, or **TalosStep > Evidence** and **Ope
 - **Copy summary** gives a text for a bug report. It has the sentences of your feature, so read it before you send it.
 - **Clean up** lists old evidence and deletes only what you choose.
 
-![The Evidence window with the step that failed next to the last run that passed](docs/images/evidence.png)
+![The Evidence window with the step that failed next to the last run that passed](docs/images/recordings/evidence.png)
 
 The original evidence never changes.
 
@@ -88,7 +92,7 @@ The original evidence never changes.
 3. Read how many controls the selector finds. When it finds more than one, take one of the suggestions, such as the panel that contains it.
 4. **Insert into test** writes the command at the cursor.
 
-![The inspector finds the selector of a button and inserts it into the test](docs/images/inspect.gif)
+![The inspector finds the selector of a button and inserts it into the test](docs/images/recordings/inspect.gif)
 
 **TalosStep > Test recorder** writes a test from what you do:
 
