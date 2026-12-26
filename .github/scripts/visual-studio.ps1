@@ -150,6 +150,11 @@ $result = Run-Scripts "@`"$scripts\Before.bat`"" "@`"$scripts\After.bat`""
 Check 'A .bat file by itself is refused with its reason in the output' ($result.Code -ne 0 -and !$result.Before -and $result.Output -match 'extension is not supported') "exit code $($result.Code), before $($result.Before)"
 Pop-Location
 
+# Visual Studio also shows the templates of dotnet new. Without this, the test could not tell that the extension brings its own.
+dotnet new uninstall TalosStep.Templates | Out-Host
+$others = dotnet new list talosstep 2>&1 | Out-String
+Check 'Only the extension has the template' ($others -notmatch 'talosstep-uitest')
+
 # 3. Open it
 $activity = Join-Path $Output 'activity.xml'
 $program = Start-Process (Join-Path $studio.installationPath 'Common7\IDE\devenv.exe') -ArgumentList "`"$trial\Trial.sln`"", '/NoSplash', '/Log', "`"$activity`"" -PassThru
@@ -365,7 +370,7 @@ Get-ChildItem "$env:TEMP\VSLogs", "$env:LOCALAPPDATA\Temp\VSLogs" -File -ErrorAc
     $file = $_.Name
     try {
         $stream = [IO.File]::Open($_.FullName, 'Open', 'Read', 'ReadWrite'); $text = [IO.StreamReader]::new($stream).ReadToEnd(); $stream.Close()
-        [regex]::Matches($text, '[^<>]*(TalosStep|talosStep\.)[^<>]*(Exception|rror|ailed|CodeLens|Tagger)[^<>]*') | Select-Object -First 8 | ForEach-Object { Say "Log $file`: $(($_.Value -replace '\s+', ' ')[0..500] -join '')" }
+        [regex]::Matches($text, '[^<>]*(TalosStep|talosStep\.)[^<>]*(Exception|Error|ailed to)[^<>]*') | Select-Object -First 8 | ForEach-Object { Say "Log $file`: $(($_.Value -replace '\s+', ' ')[0..500] -join '')" }
     } catch { }
 }
 
