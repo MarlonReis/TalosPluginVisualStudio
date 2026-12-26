@@ -184,6 +184,9 @@ if ($dte) {
         $null = $dte.ItemOperations.OpenFile($code)
         Start-Sleep 20
         Picture 'code'
+        foreach ($pane in $dte.ToolWindows.OutputWindow.OutputWindowPanes) {
+            if ($pane.Name -match 'Talos') { $area = $pane.TextDocument; Say "Output of $($pane.Name): $($area.StartPoint.CreateEditPoint().GetText($area.EndPoint))" }
+        }
         Say "Usages above the definitions: $(@(All-Texts | Where-Object { $_ -match 'used by' }) -join ' | ')"
     } catch { Check 'A feature file opens' $false $_.Exception.Message }
 }

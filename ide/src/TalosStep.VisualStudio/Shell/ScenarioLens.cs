@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.Extensibility;
 using Microsoft.VisualStudio.Extensibility.Editor;
+using Microsoft.VisualStudio.Extensibility.Shell;
 using TalosStep.Ide.Protocol;
 using TalosStep.VisualStudio.Navigation;
 using TalosStep.VisualStudio.Resources;
@@ -93,7 +94,7 @@ internal sealed class ScenarioTagger : LensTagger
     private void OnRunChanged(RunInfo run) => RequestRefresh();
 }
 
-/// <summary>Shows the last result of a scenario, or what its run is doing.</summary>
+/// <summary>Shows the last result of a scenario, or what its run is doing. A click opens the evidence.</summary>
 [VisualStudioContribution]
 internal sealed class ScenarioLensProvider : ExtensionPart, ICodeLensProvider
 {
@@ -108,10 +109,15 @@ internal sealed class ScenarioLensProvider : ExtensionPart, ICodeLensProvider
 
     /// <inheritdoc/>
     public Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken token) =>
-        Task.FromResult<CodeLens?>(codeElement.Kind == ScenarioTagger.Kind ? new ScenarioLens() : null);
+        Task.FromResult<CodeLens?>(codeElement.Kind == ScenarioTagger.Kind ? new ScenarioLens(Extensibility) : null);
 
-    private sealed class ScenarioLens : CodeLens
+    // Visual Studio only accepts a lens with an action or with a visual. It refuses any other and shows nothing.
+    private sealed class ScenarioLens(VisualStudioExtensibility extensibility) : InvokableCodeLens
     {
+        /// <inheritdoc/>
+        public override Task ExecuteAsync(CodeElementContext codeElementContext, IClientContext clientContext, CancellationToken cancelToken) =>
+            extensibility.Shell().ShowToolWindowAsync<EvidenceWindow>(activate: true, cancelToken);
+
         /// <inheritdoc/>
         public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken token) =>
             Task.FromResult(new CodeLensLabel
