@@ -127,6 +127,29 @@ dotnet build Trial.sln | Out-Host
 Check 'The trial solution builds outside Visual Studio' ($LASTEXITCODE -eq 0)
 Pop-Location
 
+# The documented way to run a .bat file before and after the application. A .bat by itself is refused before anything starts.
+$scripts = Join-Path $env:RUNNER_TEMP 'With scripts'
+New-Item -ItemType Directory -Force $scripts | Out-Null
+Set-Content "$scripts\Before.bat" '@echo before> before.txt'
+Set-Content "$scripts\After.bat" '@echo after> after.txt'
+Push-Location $env:RUNNER_TEMP
+dotnet new talosstep-uitest -n Scripts.UiTests -o Scripts.UiTests --lifecycle true --application "$trial\ShopProgram\Shop.exe" --windowTitle MainWindow | Out-Host
+$setup = Join-Path $env:RUNNER_TEMP 'Scripts.UiTests\ApplicationSetup.cs'
+$template = Get-Content $setup -Raw
+function Run-Scripts([string]$before, [string]$after) {
+    Remove-Item "$scripts\*.txt" -ErrorAction SilentlyContinue
+    Set-Content $setup ($template -replace '// \.BeforeLaunch.*', ".BeforeLaunch(setup => setup.Run($before))" -replace '// \.AfterExit.*', ".AfterExit(after => after.Run($after))")
+    $output = dotnet run --project Scripts.UiTests -- --filter 'TestCategory=SAMPLE-001' 2>&1 | Out-String
+    Write-Host $output
+    [pscustomobject]@{ Code = $LASTEXITCODE; Output = $output; Before = Test-Path "$scripts\before.txt"; After = Test-Path "$scripts\after.txt" }
+}
+$cmd = '@"C:\Windows\System32\cmd.exe", "/d", "/c", @"cd /d ' + $scripts + ' && call '
+$result = Run-Scripts "$($cmd)Before.bat`"" "$($cmd)After.bat`""
+Check 'A .bat file runs before and after the application through cmd.exe' ($result.Code -eq 0 -and $result.Before -and $result.After) "exit code $($result.Code), before $($result.Before), after $($result.After)"
+$result = Run-Scripts "@`"$scripts\Before.bat`"" "@`"$scripts\After.bat`""
+Check 'A .bat file by itself is refused with its reason in the output' ($result.Code -ne 0 -and !$result.Before -and $result.Output -match 'extension is not supported') "exit code $($result.Code), before $($result.Before)"
+Pop-Location
+
 # 3. Open it
 $activity = Join-Path $Output 'activity.xml'
 $program = Start-Process (Join-Path $studio.installationPath 'Common7\IDE\devenv.exe') -ArgumentList "`"$trial\Trial.sln`"", '/NoSplash', '/Log', "`"$activity`"" -PassThru
