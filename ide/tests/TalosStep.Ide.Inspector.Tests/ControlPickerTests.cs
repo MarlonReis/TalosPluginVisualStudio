@@ -78,6 +78,23 @@ public sealed class ControlPickerTests : DesktopTest
         await OverlayAsync();
     }
 
+    /// <summary>Some applications answer with the panel for every place in it.</summary>
+    [TestMethod]
+    public async Task ThePlaceInAPanelLeadsToTheControlInside()
+    {
+        string window = await StartTestAppAsync("forms", "Forms");
+        (int x, int y) = await MiddleOfAsync(window, "#deep");
+        AutomationElement root = AutomationElement.FromHandle(HandleOf(window));
+        AutomationElement panel = await OnWorkerAsync(() => root.FindFirst(
+            TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "outer")));
+        Assert.AreEqual("deep", await OnWorkerAsync(() => ElementReader.InsideOf(panel, new System.Windows.Point(x, y)).Current.AutomationId));
+
+        // The corner of the panel holds nothing else.
+        System.Windows.Rect area = await OnWorkerAsync(() => panel.Current.BoundingRectangle);
+        System.Windows.Point corner = new(area.Left + 1, area.Top + 1);
+        Assert.AreEqual("outer", await OnWorkerAsync(() => ElementReader.InsideOf(panel, corner).Current.AutomationId));
+    }
+
     /// <summary>The mark of a slow application is still on the last control when the person clicks the next one.</summary>
     [TestMethod]
     public async Task AClickChoosesTheControlUnderItInASlowApplication()

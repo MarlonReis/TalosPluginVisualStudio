@@ -43,12 +43,17 @@ internal static class Program
         Forms.Button save = new() { Name = "save", Text = "Save", Top = 200, Left = 10 };
         Forms.Label state = new() { Name = "state", Text = "Waiting", Top = 240, Left = 10 };
         save.Click += (_, _) => state.Text = "Clicked";
+        Forms.Panel outer = new() { Name = "outer", Top = 200, Left = 200, Width = 180, Height = 60 };
+        Forms.Panel inner = new() { Name = "inner", Top = 5, Left = 5, Width = 170, Height = 50 };
+        inner.Controls.Add(new Forms.TextBox { Name = "deep", Top = 10, Left = 10, Width = 100 });
+        outer.Controls.Add(inner);
         form.Controls.AddRange(
         [
             new Forms.TextBox { Name = "user", Top = 10, Left = 10, Width = 150 },
             new Forms.TextBox { Name = "pin", Top = 45, Left = 10, Width = 150, UseSystemPasswordChar = true, Text = Secret },
             address,
             contact,
+            outer,
             save,
             state,
         ]);

@@ -102,14 +102,19 @@ internal static class ElementReader
     public static AutomationElement ControlAt(int x, int y)
     {
         System.Windows.Point place = new(x, y);
-        AutomationElement found = AutomationElement.FromPoint(place);
+        return ControlOf(InsideOf(AutomationElement.FromPoint(place), place));
+    }
+
+    /// <summary>The control at the place inside a panel, or the element itself.</summary>
+    internal static AutomationElement InsideOf(AutomationElement found, System.Windows.Point place)
+    {
         Stopwatch watch = Stopwatch.StartNew();
         while (found.Current.ControlType == ControlType.Pane && watch.Elapsed < _insideTime && ChildAt(found, place, watch) is { } child)
         {
             found = child;
         }
 
-        return ControlOf(found);
+        return found;
     }
 
     /// <summary>The smallest visible child at the place. Only a panel can hide a control, so lists and tables are not searched.</summary>
