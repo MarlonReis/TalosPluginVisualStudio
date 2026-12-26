@@ -16,7 +16,8 @@
             <Setter Property="Margin" Value="0,8,0,2" />
         </Style>
     </DataTemplate.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Width="560" MaxHeight="640">
+    <ScrollViewer TextElement.Foreground="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}"
+                  VerticalScrollBarVisibility="Auto" Width="560" MaxHeight="640">
         <StackPanel Margin="16">
             <StackPanel IsEnabled="{Binding CanEdit}">
                 <TextBlock Text="{Binding NameText}" />

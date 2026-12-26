@@ -117,6 +117,8 @@ $json = Get-Content $settings -Raw | ConvertFrom-Json
 $json.application = "$trial\ShopProgram\Shop.exe"
 $json.mainWindow = 'MainWindow'
 $json | ConvertTo-Json | Set-Content $settings
+$added = Get-ChildItem (Join-Path $trial 'Trial.UiTests\Features') -Filter '*.feature' | Select-Object -First 1
+Add-Content $added.FullName "`n  @SAMPLE-003`n  Scenario: Fail on purpose`n    Given the application is open`n    Then I see `"This text does not exist`""
 dotnet new sln -n Trial --format sln | Out-Host
 dotnet sln Trial.sln add Trial.UiTests | Out-Host
 dotnet build Trial.sln | Out-Host
@@ -205,38 +207,47 @@ Check 'The dialog of a new project shows its fields' ($dialog -and @($texts | Wh
 [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
 Start-Sleep 2
 
-# 7. Run a case of the list with a real application
-try {
-    $null = Choose 'Cases'
-    Start-Sleep 5
-    $run = $null
-    foreach ($window in Windows-Of $program.Id) {
-        $label = @($window.FindAll($scope::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match '^SAMPLE-001' }) | Select-Object -First 1
-        # The button Run is in the same row as the case, so this goes up until a parent has one.
-        for ($row = $label; $row -and !$run; $row = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($row)) {
-            $run = Find-Named $row 'Run' ([System.Windows.Automation.ControlType]::Button)
+# 7. Run two cases of the list with a real application. The second one must fail and keep its evidence.
+function Run-Case([string]$id, [string]$expected) {
+    try {
+        $null = Choose 'Cases'
+        Start-Sleep 5
+        $run = $null
+        foreach ($window in Windows-Of $program.Id) {
+            $label = @($window.FindAll($scope::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match "^$id" }) | Select-Object -First 1
+            # The button Run is in the same row as the case, so this goes up until a parent has one.
+            for ($row = $label; $row -and !$run; $row = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($row)) {
+                $run = Find-Named $row 'Run' ([System.Windows.Automation.ControlType]::Button)
+            }
         }
-    }
-    if ($run) {
+        if (!$run) { Check "$id runs from the list: $expected" $false 'no button Run'; return }
         Press $run
         $result = $null
         $limit = [DateTime]::UtcNow.AddMinutes(4)
         while ([DateTime]::UtcNow -lt $limit -and !$result) {
-            Start-Sleep 5
+            Start-Sleep 4
             foreach ($window in Windows-Of $program.Id) {
                 $go = Find-Named $window 'Continue and do not show again' ([System.Windows.Automation.ControlType]::Button)
                 if ($go) { Picture 'run-warning'; Press $go }
             }
-            $result = @(All-Texts | Where-Object { $_ -match '^(passed|failed|did not compile|no result|no test found|skipped|cancelled)' }) | Select-Object -First 1
+            $result = @(All-Texts | Where-Object { $_ -match "^$id .*, (passed|failed|did not compile|no result|no test found|skipped|cancelled)" }) | Select-Object -First 1
         }
-        Picture 'run'
-        Check 'A case runs from the list and passes' ("$result" -match '^passed') "$result"
+        Picture "run-$id"
+        Check "$id runs from the list: $expected" ("$result" -match ", $expected") "$result"
         $null = Choose 'Run'
         Start-Sleep 5
-        Picture 'run-window'
-        Say "Run window: $(@(All-Texts | Where-Object { $_ -match 'application is open|picture of the window|Live view|live data' }) -join ' | ')"
-    } else { Check 'A case runs from the list and passes' $false 'no button Run' }
-} catch { Check 'A case runs from the list and passes' $false $_.Exception.Message; Picture 'run-error' }
+        Picture "run-window-$id"
+    } catch { Check "$id runs from the list: $expected" $false $_.Exception.Message; Picture 'run-error' }
+}
+Run-Case 'SAMPLE-001' 'passed'
+Run-Case 'SAMPLE-003' 'failed'
+try {
+    foreach ($window in Windows-Of $program.Id) { $open = Find-Named $window 'Open evidence' ([System.Windows.Automation.ControlType]::Button); if ($open) { Press $open; break } }
+    Start-Sleep 12
+    Picture 'evidence'
+    $texts = All-Texts
+    Check 'The evidence of the failed case opens' (@($texts | Where-Object { $_ -eq 'Copy summary' }).Count -gt 0 -and @($texts | Where-Object { $_ -match 'This text does not exist' }).Count -gt 0)
+} catch { Check 'The evidence of the failed case opens' $false $_.Exception.Message }
 if ($dte) {
     try {
         foreach ($pane in $dte.ToolWindows.OutputWindow.OutputWindowPanes) {
