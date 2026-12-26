@@ -1,0 +1,87 @@
+name: Pictures for the store
+
+# Records the published package in Visual Studio with an example application. It publishes nothing. The pictures go to the branch store-pictures,
+# and ide/docs/images/store.swift makes the files of the store page from them.
+on:
+  push:
+    branches: [store-page]
+    paths: ['.github/scripts/store-*.ps1', '.github/workflows/store-pictures.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: store-pictures
+  cancel-in-progress: true
+
+jobs:
+  record:
+    name: Visual Studio 2026
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ide/global.json
+
+      # The run that published 0.1.0
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vsix
+          path: package
+          run-id: '51990954485'
+          github-token: ${{ github.token }}
+
+      - name: Record
+        shell: pwsh
+        run: .github/scripts/store-pictures.ps1 -Package package/TalosStep.VisualStudio.vsix -Output results
+
+      - name: Upload the pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-pictures
+          path: results/
+          if-no-files-found: error
+          retention-days: 14
+
+  # The only job that can write. It runs no program of the repository and writes only the branch of the pictures.
+  keep:
+    name: Keep the pictures
+    needs: record
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download the pictures
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: store-pictures
+          path: results
+
+      - name: Write the branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd results
+          echo "$GITHUB_RUN_ID $GITHUB_SHA" > run.txt
+          git init -q -b store-pictures
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config "http.$GITHUB_SERVER_URL/.extraheader" "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
+          git add -A
+          git commit -q -m "Pictures of run $GITHUB_RUN_ID"
+          git push -q --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" store-pictures
