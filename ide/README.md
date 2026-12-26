@@ -109,6 +109,10 @@ Typed text is recorded only when you ask for it, one field at a time. A password
 - TalosStep does not record what a failed check found, so the evidence shows only what was expected.
 - Shortcuts are only suggested. Choose yours in **Tools > Options > Keyboard**.
 
+## One server for all tests
+
+`BeforeLaunch` and `AfterExit` run for every case. To start a server once before all tests and stop it once after them, use `[AssemblyInitialize]` and `[AssemblyCleanup]` of MSTest in a `[TestClass]` of the test project. MSTest calls the cleanup also when a test fails. Do not wait for the end of a script that stays open: wait until the server answers. Each **Run** in **Cases** is a new test process, so it starts and stops the server again.
+
 ## Troubleshooting
 
 | What you see | What to do |
