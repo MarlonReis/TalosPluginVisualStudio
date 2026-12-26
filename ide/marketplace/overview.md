@@ -38,7 +38,7 @@ Test your Windows applications from start to finish without leaving Visual Studi
 
 ![A new test project is created from a dialog](https://raw.githubusercontent.com/MarlonReis/TalosPluginVisualStudio/main/ide/docs/images/create.gif)
 
-1. Choose **TalosStep > New TalosStep test project...**.
+1. Choose **TalosStep > New TalosStep test project...**, or search for **TalosStep** in **Create a new project**.
 2. Give the project a name and a folder.
 3. Choose the program (`.exe`) of your application and write the title of its main window.
 4. Keep **Add a sample feature** selected and choose **Create**.

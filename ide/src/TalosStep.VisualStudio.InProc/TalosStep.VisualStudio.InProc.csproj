@@ -52,6 +52,8 @@
     <!-- Colors and typing rules. Visual Studio reads them by itself, so they work without the helper process. -->
     <Content Include="gherkin-language-configuration.json" />
     <Content Include="TalosStep.Grammar.pkgdef" />
+    <!-- Shows the template package of the helper process in Create a new project. -->
+    <Content Include="TalosStep.Templates.pkgdef" />
     <Content Include="Grammars/gherkin.tmLanguage" />
     <!-- Generated from the rules of the framework. A test compares both. -->
     <Content Include="Schemas/talosstep.schema.json" />

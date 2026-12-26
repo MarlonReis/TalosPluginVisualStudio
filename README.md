@@ -60,7 +60,7 @@ Close Visual Studio and open the `.vsix` file in `ide/src/TalosStep.VisualStudio
 
 ### 1. Create a project
 
-Choose **TalosStep > New TalosStep test project...**, and give the name, the folder and the application to test. The new project has a feature file, its step definitions and a `talosstep.json`.
+Choose **TalosStep > New TalosStep test project...** (or search for **TalosStep** in **Create a new project**), and give the name, the folder and the application to test. The new project has a feature file, its step definitions and a `talosstep.json`.
 
 ![A new test project is created from a dialog](ide/docs/images/create.gif)
 

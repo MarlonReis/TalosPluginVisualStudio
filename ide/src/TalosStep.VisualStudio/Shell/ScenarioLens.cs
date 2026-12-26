@@ -83,7 +83,7 @@ internal sealed class ScenarioTagger : LensTagger
                         DisplayBeforeCreatingCodeLenses = true,
                         Properties = new Dictionary<string, string>
                         {
-                            [ResultProperty] = scenario.Text,
+                            [ResultProperty] = scenario.Text.Length == 0 ? Strings.NotRun : scenario.Text,
                             [CasesProperty] = string.Join('\n', scenario.CaseIds),
                         },
                     });

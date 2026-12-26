@@ -17,6 +17,7 @@
     "OutOfProc/pt-BR/TalosStep.VisualStudio.resources.dll",
     "gherkin-language-configuration.json",
     "TalosStep.Grammar.pkgdef",
+    "TalosStep.Templates.pkgdef",
     "Grammars/gherkin.tmLanguage",
     "Schemas/talosstep.schema.json",
     "Host/TalosStep.Ide.Host.dll",

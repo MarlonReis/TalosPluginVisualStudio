@@ -38,7 +38,7 @@ internal sealed class DefinitionTaggerProvider(
     /// <inheritdoc/>
     public TextViewExtensionConfiguration TextViewExtensionConfiguration => new()
     {
-        AppliesTo = [DocumentFilter.FromGlobPattern("**/*.cs", relativePath: false)],
+        AppliesTo = [DocumentFilter.FromDocumentType(DefinitionTagger.CSharp)],
     };
 
     /// <inheritdoc/>
@@ -51,6 +51,9 @@ internal sealed class DefinitionTagger(
     VisualStudioExtensibility extensibility, NavigationService navigation, OpenDocuments documents, OpenSnapshots snapshots, UsageBoard board, OutputLog log)
     : LensTagger(documents, snapshots, log)
 {
+    /// <summary>The name that Visual Studio gives to C# files. The official lenses also use a document type and not a file pattern.</summary>
+    internal const string CSharp = "CSharp";
+
     /// <summary>A kind of our own, so that no other provider adds its lens to a definition.</summary>
     internal static readonly CodeElementKind Kind = "TalosStepDefinition";
 
@@ -101,7 +104,7 @@ internal sealed class DefinitionLensProvider(UsageBoard board, DefinitionCommand
     /// <inheritdoc/>
     public TextViewExtensionConfiguration TextViewExtensionConfiguration => new()
     {
-        AppliesTo = [DocumentFilter.FromGlobPattern("**/*.cs", relativePath: false)],
+        AppliesTo = [DocumentFilter.FromDocumentType(DefinitionTagger.CSharp)],
     };
 
     /// <inheritdoc/>

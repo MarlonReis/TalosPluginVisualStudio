@@ -32,7 +32,7 @@ To disable or remove it, use **Extensions > Manage Extensions**.
 
 ## 2. Create a project
 
-1. Choose **TalosStep > New TalosStep test project...**.
+1. Choose **TalosStep > New TalosStep test project...**, or search for **TalosStep** in **Create a new project**.
 2. Give the name, the folder and the application to test.
 3. Accept the options and create it. The project has a feature file, its step definitions and a `talosstep.json`.
 

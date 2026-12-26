@@ -25,6 +25,7 @@
   </Prerequisites>
   <Assets>
     <Asset Type="Microsoft.VisualStudio.VsPackage" Path="TalosStep.Grammar.pkgdef" />
+    <Asset Type="Microsoft.VisualStudio.VsPackage" Path="TalosStep.Templates.pkgdef" />
     <Asset Type="Microsoft.VisualStudio.MefComponent" Path="TalosStep.VisualStudio.InProc.dll" />
   </Assets>
 </PackageManifest>

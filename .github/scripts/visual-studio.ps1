@@ -293,7 +293,60 @@ if ($dte) {
     } catch { Say "The output channel was not read: $($_.Exception.Message)" }
 }
 
-# 9. What Visual Studio wrote about the extension
+# 9. The template in the standard dialog, where most users look for it
+function Find-Anywhere([string]$pattern, $type) {
+    $condition = [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $type)
+    foreach ($window in Windows-Of $program.Id) {
+        $found = @($window.FindAll($scope::Descendants, $condition)) | Where-Object { $_.Current.Name -match $pattern -and $_.Current.IsEnabled } | Select-Object -First 1
+        if ($found) { return $found }
+    }
+}
+try {
+    $main.SetFocus()
+    [System.Windows.Forms.SendKeys]::SendWait('^+n')
+    Start-Sleep 15
+    $search = Find-Anywhere 'Search for templates' ([System.Windows.Automation.ControlType]::Edit)
+    if ($search) { $search.SetFocus() } else { Say 'No search box'; [System.Windows.Forms.SendKeys]::SendWait('%s') }
+    Start-Sleep 1
+    [System.Windows.Forms.SendKeys]::SendWait('TalosStep')
+    Start-Sleep 12
+    Picture 'template'
+    $item = Find-Anywhere 'TalosStep UI Test Project' ([System.Windows.Automation.ControlType]::ListItem)
+    Check 'Create a new project shows the TalosStep template' ($null -ne $item)
+    if ($item) {
+        $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        $started = Get-Date
+        foreach ($page in 1..4) {
+            Start-Sleep 5
+            Picture "template-page-$page"
+            $create = Find-Anywhere '^Create$' ([System.Windows.Automation.ControlType]::Button)
+            if ($create) { Press $create; break }
+            $next = Find-Anywhere '^Next$' ([System.Windows.Automation.ControlType]::Button)
+            if ($next) { Press $next }
+        }
+        Start-Sleep 60
+        Picture 'template-created'
+        $made = Get-ChildItem "$env:USERPROFILE\source", $trial -Recurse -Filter talosstep.json -ErrorAction SilentlyContinue | Where-Object { $_.CreationTime -gt $started -and $_.FullName -notmatch '\\(bin|obj)\\' } | Select-Object -First 1
+        Check 'The template of the standard dialog creates a project' ($null -ne $made) $made.FullName
+        if ($made) {
+            Get-ChildItem $made.DirectoryName | ForEach-Object { Say "  $($_.Name)" }
+            Say (Get-Content $made.FullName -Raw)
+            dotnet build $made.DirectoryName | Out-Host
+            Check 'That project builds' ($LASTEXITCODE -eq 0)
+        }
+    }
+} catch { Check 'Create a new project shows the TalosStep template' $false $_.Exception.Message; Picture 'template-error' }
+
+# The log of the process of the extension
+Get-ChildItem "$env:TEMP\VSLogs", "$env:LOCALAPPDATA\Temp\VSLogs" -File -ErrorAction SilentlyContinue | Sort-Object FullName -Unique | ForEach-Object {
+    $file = $_.Name
+    try {
+        $stream = [IO.File]::Open($_.FullName, 'Open', 'Read', 'ReadWrite'); $text = [IO.StreamReader]::new($stream).ReadToEnd(); $stream.Close()
+        [regex]::Matches($text, '[^<>]*(TalosStep|talosStep\.)[^<>]*(Exception|rror|ailed|CodeLens|Tagger)[^<>]*') | Select-Object -First 8 | ForEach-Object { Say "Log $file`: $(($_.Value -replace '\s+', ' ')[0..500] -join '')" }
+    } catch { }
+}
+
+# 10. What Visual Studio wrote about the extension
 if (Test-Path $activity) {
     try {
         ([xml](Get-Content $activity -Raw)).activity.entry | Where-Object { $_.type -eq 'Error' -or "$($_.description)" -match 'TalosStep' } | Select-Object -First 40 | ForEach-Object { Say "Activity $($_.type): $($_.source) $(("$($_.description)" -split '\r?\n' | Select-Object -First 4) -join ' / ')" }

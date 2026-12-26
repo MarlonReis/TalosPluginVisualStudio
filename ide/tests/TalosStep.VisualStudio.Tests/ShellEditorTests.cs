@@ -402,6 +402,7 @@ public sealed class ShellEditorTests
         TaggedTrackingTextRange<CodeLensTag>[] created = [.. await CreateTagsAsync(tagger, view.Document)];
         Assert.HasCount(2, created);
         TaggedTrackingTextRange<CodeLensTag> tag = created[0];
+        Assert.AreEqual(Strings.NotRun, created[1].Tag.Properties![ScenarioTagger.ResultProperty]);
         Assert.AreEqual((Text.IndexOf("Scenario", StringComparison.Ordinal), "Scenario: save"), (tag.Start, tag.Tag.Description));
         Assert.IsTrue(tag.Tag.DisplayBeforeCreatingCodeLenses);
 

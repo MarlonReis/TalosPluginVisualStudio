@@ -137,14 +137,18 @@ public sealed class PackageTests
     public void RegisteredGrammarFilesExist()
     {
         XNamespace schema = "http://schemas.microsoft.com/developer/vsx-schema/2011";
-        string registration = XDocument.Load(Path.Combine(Project, "source.extension.vsixmanifest"))
-            .Descendants(schema + "Asset").Single(asset => asset.Attribute("Type")!.Value == "Microsoft.VisualStudio.VsPackage").Attribute("Path")!.Value;
-        string[] paths = [.. File.ReadAllLines(Path.Combine(Project, registration))
+        string[] registrations = [.. XDocument.Load(Path.Combine(Project, "source.extension.vsixmanifest"))
+            .Descendants(schema + "Asset")
+            .Where(asset => asset.Attribute("Type")!.Value == "Microsoft.VisualStudio.VsPackage")
+            .Select(asset => asset.Attribute("Path")!.Value)];
+        string[] paths = [.. registrations.SelectMany(file => File.ReadAllLines(Path.Combine(Project, file)))
             .Where(line => line.Contains("$PackageFolder$"))
             .Select(line => line.Split("$PackageFolder$\\")[1].TrimEnd('"'))];
 
-        CollectionAssert.AreEqual(new[] { "Grammars", "gherkin-language-configuration.json" }, paths);
-        foreach (string file in paths.Append("Grammars/gherkin.tmLanguage").Append(registration))
+        CollectionAssert.AreEqual(new[] { "Grammars", "gherkin-language-configuration.json", @"Host\Templates" }, paths);
+
+        // The build copies the template package, and VsixHasTheExpectedContent looks for it.
+        foreach (string file in paths.SkipLast(1).Append("Grammars/gherkin.tmLanguage").Concat(registrations))
         {
             Assert.IsTrue(Path.Exists(Path.Combine(Project, file)), file);
         }
@@ -178,7 +182,7 @@ public sealed class PackageTests
             "extension.vsixmanifest", "icon.png", "LICENSE.txt", ".vsextension/extension.json",
             ".vsextension/pt-BR/string-resources.json", ".vsextension/settingsRegistration.json", "TalosStep.VisualStudio.InProc.dll",
             "OutOfProc/TalosStep.VisualStudio.dll", "OutOfProc/pt-BR/TalosStep.VisualStudio.resources.dll",
-            "gherkin-language-configuration.json", "TalosStep.Grammar.pkgdef", "Grammars/gherkin.tmLanguage",
+            "gherkin-language-configuration.json", "TalosStep.Grammar.pkgdef", "TalosStep.Templates.pkgdef", "Grammars/gherkin.tmLanguage",
             "Host/TalosStep.Ide.Host.dll", "Host/TalosStep.Ide.Host.runtimeconfig.json", "Inspector/TalosStep.Ide.Inspector.dll", "Inspector/TalosStep.Ide.Inspector.runtimeconfig.json", "Host/StreamJsonRpc.dll",
             "Host/pt-BR/TalosStep.Ide.Host.resources.dll", "Host/Templates/TalosStep.Templates.nupkg", "Schemas/talosstep.schema.json",
         ];
@@ -204,6 +208,9 @@ public sealed class PackageTests
             "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11",
             metadata.Element(schema + "Identity")!.Attribute("Id")!.Value);
         Assert.AreEqual("TalosStep", metadata.Element(schema + "DisplayName")!.Value);
+        CollectionAssert.IsSubsetOf(
+            new[] { "TalosStep.Grammar.pkgdef", "TalosStep.Templates.pkgdef" },
+            manifest.Descendants(schema + "Asset").Select(asset => asset.Attribute("Path")!.Value).ToArray());
         Assert.AreEqual("icon.png", metadata.Element(schema + "Icon")!.Value);
         Assert.AreEqual("LICENSE.txt", metadata.Element(schema + "License")!.Value);
         Assert.IsTrue(targets.All(target => target.Attribute("Version")!.Value.Replace(" ", "") == "[17.14,)"));
