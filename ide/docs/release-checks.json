@@ -107,17 +107,17 @@
     "id": "inspector-windows",
     "title": "Tests of TalosStep.Ide.Inspector.Tests on Windows, with the synthetic recording, step 48",
     "status": "Passed",
-    "source": "3744B97EB6A88AA0",
-    "version": "run 51627393989, Windows of GitHub",
-    "date": "2026-12-25"
+    "source": "9B8596A3BEA38A62",
+    "version": "run 51965952955, Windows of GitHub",
+    "date": "2026-12-26"
   },
   {
     "id": "package-windows",
     "title": "The package of the workflow approved by the vsix check",
     "status": "Passed",
-    "source": "3744B97EB6A88AA0",
-    "version": "0.1.0, run 51627393989",
-    "date": "2026-12-25"
+    "source": "9B8596A3BEA38A62",
+    "version": "0.1.0, run 51965952955",
+    "date": "2026-12-26"
   },
   {
     "id": "performance-windows",
@@ -139,7 +139,7 @@
     "id": "packages-published",
     "title": "The TalosStep packages with the changes of prompts 05 and 07 are on NuGet.org",
     "status": "Passed",
-    "source": "3744B97EB6A88AA0",
+    "source": "9B8596A3BEA38A62",
     "version": "0.2.0",
     "date": "2026-12-24"
   }

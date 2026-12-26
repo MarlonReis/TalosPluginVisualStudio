@@ -2,7 +2,7 @@
 
 These steps need Windows and Visual Studio. Do all of them in **Visual Studio 2022 17.14** and in **Visual Studio 2026**, with the same package and with fictional data only.
 
-Nobody has done any of them yet. Every one is **Pending**.
+Nobody has completed them yet. Every one is **Pending**. The workflow `ide-visual-studio.yml` does part of them by itself in both versions, and that does not change this table.
 
 ## Record
 

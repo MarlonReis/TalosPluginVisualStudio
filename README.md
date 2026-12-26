@@ -15,7 +15,7 @@ Write, run and investigate [TalosStep](https://github.com/MarlonReis/Talos) test
 [![.NET](https://img.shields.io/badge/.NET-10-512bd4)](#requirements)
 [![License](https://img.shields.io/badge/license-MIT-blue)](#license)
 
-> **Preview, not published.** Automated tests check the logic, but nobody has used the extension inside Visual Studio yet. [Progress](ide/docs/progress.md) says what is verified and what is pending.
+> **Preview, not published.** Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases, but nobody has completed the manual tests. [Progress](ide/docs/progress.md) says what is verified and what is pending.
 
 ![A feature file with the result above each scenario, next to the list of cases](ide/docs/images/editor.png)
 

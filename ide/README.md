@@ -2,7 +2,7 @@
 
 Write, run and investigate [TalosStep](https://github.com/MarlonReis/Talos) tests without leaving Visual Studio. One package works in Visual Studio 2022 (17.14 or later) and in Visual Studio 2026.
 
-> **Status: 0.1.0, preview, not published.** The logic is tested on macOS. Nobody has checked the extension inside Visual Studio yet, so everything that only happens there is **Pending**. See [progress](docs/progress.md) for each item and [manual tests](docs/manual-tests.md) for the steps.
+> **Status: 0.1.0, preview, not published.** Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases, but nobody has completed the manual tests. What they do not cover is **Pending**. See [progress](docs/progress.md) for each item and [manual tests](docs/manual-tests.md) for the steps.
 
 ![A feature file with the result above each scenario, next to the list of cases](docs/images/editor.png)
 

@@ -6,7 +6,7 @@ Test your Windows applications from start to finish without leaving Visual Studi
 
 *The animations on this page are illustrations made from the layout and the texts of the extension. They are not recordings of Visual Studio.*
 
-> **Preview. Not tested inside Visual Studio yet.** Automated tests check the logic and the package, but nobody has completed the manual tests in Visual Studio 2022 or 2026. Try it on a copy of your project first, and tell us what fails in the [issues on GitHub](https://github.com/MarlonReis/TalosPluginVisualStudio/issues).
+> **Preview. The manual tests are not complete.** Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases, but nobody has completed the manual tests. Try it on a copy of your project first, and tell us what fails in the [issues on GitHub](https://github.com/MarlonReis/TalosPluginVisualStudio/issues).
 
 ## What you can do
 
