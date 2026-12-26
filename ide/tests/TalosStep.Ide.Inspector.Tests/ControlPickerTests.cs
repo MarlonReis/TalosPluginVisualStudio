@@ -78,11 +78,31 @@ public sealed class ControlPickerTests : DesktopTest
         await OverlayAsync();
     }
 
+    /// <summary>The mark of a slow application is still on the last control when the person clicks the next one.</summary>
+    [TestMethod]
+    public async Task AClickChoosesTheControlUnderItInASlowApplication()
+    {
+        string window = await StartTestAppAsync("forms", "Forms");
+        ScreenControl pin = await FindAsync(window, "#pin");
+        (int x, int y) = await MiddleOfAsync(window, "#save");
+        (int pinX, int pinY) = await MiddleOfAsync(window, "#pin");
+        Person.Move(x, y);
+        Task<string?> pick = Screen.PickAsync(window, Token);
+        await Task.Delay(_look, Token);
+        using ManualResetEventSlim release = new();
+        Task<bool> busy = OnWorkerAsync(() => release.Wait(TimeSpan.FromSeconds(30)));
+        Person.Move(pinX, pinY);
+        Person.Click(pinX, pinY);
+        release.Set();
+        Assert.IsTrue(await busy);
+        Assert.AreEqual(pin.Id, await pick.WaitAsync(Token));
+    }
+
     /// <summary>What the picker does not need goes on to the next program.</summary>
     [TestMethod]
     public void OtherInputGoesOn()
     {
-        using ControlPicker picker = new(0, Worker, Overlay);
+        using ControlPicker picker = new(1, Worker, Overlay);
         Assert.AreEqual(0, picker.OnMouse(-1, NativeMethods.LeftButtonDown, 0));
         Assert.AreEqual(0, picker.OnMouse(-1, NativeMethods.LeftButtonUp, 0));
         Assert.AreEqual(0, picker.OnMouse(0, NativeMethods.LeftButtonDown, 0));

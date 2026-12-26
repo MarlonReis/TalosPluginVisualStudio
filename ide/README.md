@@ -126,6 +126,8 @@ Typed text is recorded only when you ask for it, one field at a time. A password
 | **This test sent no live data** | Update the `TalosStep*` packages of the test project |
 | The evidence has no video | Look at the notice in the window. Older runs may have only the picture of the failure |
 | The inspector does not list a window | It may be minimized or run as administrator. Start the application without administrator rights |
+| A window says **Unregistered tool window** | Visual Studio asked a part of the extension that had already ended. Close the window, restart Visual Studio and open it again from the **TalosStep** menu |
+| **The application does not answer** in the inspector | The application did not answer in 45 seconds. Wait until its window is ready, choose **Restart inspector** and read the controls again |
 | A selector finds more than one control | Use the panel that contains the control, or give it an `AutomationId` in the application |
 
 ## Features

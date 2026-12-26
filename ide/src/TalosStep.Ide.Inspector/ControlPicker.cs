@@ -19,7 +19,7 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
 
     private static readonly TimeSpan _limit = TimeSpan.FromMinutes(5);
 
-    private readonly TaskCompletionSource<AutomationElement?> result = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<NativeMethods.Position?> result = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     // Windows calls these from its own code, so they must not be collected.
     private NativeMethods.HookCallback? onMouse;
@@ -27,7 +27,6 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
     private nint mouse;
     private nint keyboard;
     private System.Windows.Forms.Timer? timer;
-    private volatile AutomationElement? current;
     private int isReading;
     private bool isSwallowing;
 
@@ -37,7 +36,11 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
         limit.CancelAfter(_limit);
         using CancellationTokenRegistration registration = limit.Token.Register(() => result.TrySetResult(null));
         overlay.Post(Start);
-        return await result.Task.ConfigureAwait(false);
+
+        // The outline of a slow application can be late, so the click asks again what is at its own place.
+        return await result.Task.ConfigureAwait(false) is { } place
+            ? await worker.InvokeAsync(() => Answers.OrGone(() => ElementReader.ControlAt(place.X, place.Y), null), cancellationToken).ConfigureAwait(false)
+            : null;
     }
 
     public void Dispose()
@@ -65,10 +68,10 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
 
     internal nint OnMouse(int code, nint message, nint data)
     {
-        if (code >= 0 && message == NativeMethods.LeftButtonDown && current is { } element && IsOverWindow())
+        if (code >= 0 && message == NativeMethods.LeftButtonDown && IsOverWindow())
         {
             isSwallowing = true;
-            result.TrySetResult(element);
+            result.TrySetResult(NativeMethods.Pointer());
             return 1;
         }
 
@@ -108,27 +111,23 @@ internal sealed class ControlPicker(nint window, IScreenWorker worker, OverlayTh
         }
 
         // Without an answer, the control under the pointer closed. The next tick asks again.
-        (AutomationElement? element, Rectangle area) = await worker.InvokeAsync(
-            () => Answers.OrGone(ReadPointer, (null, Rectangle.Empty)), CancellationToken.None).ConfigureAwait(false);
+        Rectangle area = await worker.InvokeAsync(() => Answers.OrGone(ReadPointer, Rectangle.Empty), CancellationToken.None).ConfigureAwait(false);
         if (!result.Task.IsCompleted)
         {
-            current = element;
             overlay.Show([area]);
         }
 
         Volatile.Write(ref isReading, 0);
     }
 
-    private (AutomationElement? Element, Rectangle Area) ReadPointer()
+    private Rectangle ReadPointer()
     {
         if (!IsOverWindow())
         {
-            return (null, Rectangle.Empty);
+            return Rectangle.Empty;
         }
 
         NativeMethods.Position position = NativeMethods.Pointer();
-
-        AutomationElement found = ElementReader.ControlOf(AutomationElement.FromPoint(new System.Windows.Point(position.X, position.Y)));
-        return (found, ElementReader.AreaOf(found.Current.BoundingRectangle));
+        return ElementReader.AreaOf(ElementReader.ControlAt(position.X, position.Y).Current.BoundingRectangle);
     }
 }

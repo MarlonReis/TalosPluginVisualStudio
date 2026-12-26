@@ -247,6 +247,7 @@
   <data name="ScreenRefresh" xml:space="preserve"><value>Refresh list</value></data>
   <data name="ScreenRestart" xml:space="preserve"><value>Restart inspector</value></data>
   <data name="ScreenNoAccess" xml:space="preserve"><value>no access</value></data>
+  <data name="ScreenTested" xml:space="preserve"><value>application of the tests</value></data>
   <data name="ScreenNoWindows" xml:space="preserve"><value>No visible window was found.</value></data>
   <data name="ScreenElevated" xml:space="preserve"><value>This application runs as administrator, so Visual Studio cannot read it. Start the application without administrator rights.</value></data>
   <data name="ScreenMasksUnknown" xml:space="preserve"><value>Some hidden controls of the test project are set by code that cannot be read here. Check a picture before you share it.</value></data>

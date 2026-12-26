@@ -27,6 +27,7 @@ public sealed class InspectorModelTests
     private readonly LastCaret caret = new();
     private readonly Dictionary<string, Func<object, object>> answers = [];
     private bool isCertain = true;
+    private string? tested;
 
     public TestContext TestContext { get; set; } = null!;
 
@@ -43,6 +44,18 @@ public sealed class InspectorModelTests
             [new ScreenWindow("w1", "Registration", "PayrollDemo", 5, true), new ScreenWindow("w2", "Admin", "Tool", 6, false)]);
         answers[ProtocolInfo.HighlightMethod] = _ => true;
         answers[ProtocolInfo.ListMasksMethod] = _ => new MaskList(["#Salary"], isCertain);
+        answers[ProtocolInfo.ReadSettingsMethod] = _ => new SettingsResult
+        {
+            Settings =
+            [
+                new SettingInfo
+                {
+                    Name = "application", Kind = SettingValueKind.Executable, Variable = "TALOSSTEP_APPLICATION", Value = tested,
+                    Origin = SettingOrigin.File, Problem = SettingProblem.None,
+                },
+            ],
+            UnknownKeys = [],
+        };
         screen.Answer = code.Answer = (method, request, _) => Task.FromResult(answers[method](request));
     }
 
@@ -76,6 +89,31 @@ public sealed class InspectorModelTests
         await RunAsync(model.RefreshWindows);
         Assert.AreEqual((Strings.ScreenNoWindows, ""), (model.Message, model.SelectedWindow));
         Assert.IsFalse(screen.Requests.Any(item => item.Method is ProtocolInfo.PickMethod or ProtocolInfo.PictureMethod));
+    }
+
+    /// <summary>A folder that is open in Windows can have the name of the application.</summary>
+    [TestMethod]
+    public async Task TheApplicationOfTheTestsComesFirst()
+    {
+        tested = @"C:\RM\Bin\RM.exe";
+        ScreenWindow folder = new("w1", "RM - File Explorer", "explorer", 5, true);
+        ScreenWindow login = new("w2", "TOTVS", "rm", 6, true);
+        answers[ProtocolInfo.ScreenWindowsMethod] = _ => new ScreenWindowList([folder, login]);
+        InspectorModel model = new(Service, shell, caret);
+        await model.OpenAsync(TestContext.CancellationToken);
+        CollectionAssert.AreEqual(
+            new[] { "TOTVS (rm) - application of the tests", "RM - File Explorer (explorer)" }, model.Windows.Select(item => item.Text).ToArray());
+        Assert.AreEqual(("w2", ""), (model.SelectedWindow, model.Message));
+
+        // The choice of the person stays.
+        model.SelectedWindow = "w1";
+        await RunAsync(model.RefreshWindows);
+        Assert.AreEqual("w1", model.SelectedWindow);
+
+        // Nobody can know which one of two windows is meant.
+        answers[ProtocolInfo.ScreenWindowsMethod] = _ => new ScreenWindowList([login, login with { Id = "w3", Title = "Notice" }]);
+        await RunAsync(model.RefreshWindows);
+        Assert.AreEqual((Strings.ScreenChoose, ""), (model.Message, model.SelectedWindow));
     }
 
     [TestMethod]

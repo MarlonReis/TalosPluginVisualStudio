@@ -247,6 +247,7 @@
   <data name="ScreenRefresh" xml:space="preserve"><value>Atualizar lista</value></data>
   <data name="ScreenRestart" xml:space="preserve"><value>Reiniciar inspetor</value></data>
   <data name="ScreenNoAccess" xml:space="preserve"><value>sem acesso</value></data>
+  <data name="ScreenTested" xml:space="preserve"><value>aplicativo dos testes</value></data>
   <data name="ScreenNoWindows" xml:space="preserve"><value>Nenhuma janela visível foi encontrada.</value></data>
   <data name="ScreenElevated" xml:space="preserve"><value>Este aplicativo é executado como administrador, então o Visual Studio não consegue lê-lo. Inicie o aplicativo sem direitos de administrador.</value></data>
   <data name="ScreenMasksUnknown" xml:space="preserve"><value>Alguns controles ocultos do projeto de teste são definidos por código que não pode ser lido aqui. Confira a imagem antes de compartilhá-la.</value></data>

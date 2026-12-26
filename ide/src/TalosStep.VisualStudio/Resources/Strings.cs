@@ -200,6 +200,7 @@ internal static class Strings
     public static string ScreenRefresh => Get(nameof(ScreenRefresh));
     public static string ScreenRestart => Get(nameof(ScreenRestart));
     public static string ScreenNoAccess => Get(nameof(ScreenNoAccess));
+    public static string ScreenTested => Get(nameof(ScreenTested));
     public static string ScreenNoWindows => Get(nameof(ScreenNoWindows));
     public static string ScreenElevated => Get(nameof(ScreenElevated));
     public static string ScreenMasksUnknown => Get(nameof(ScreenMasksUnknown));

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Automation;
@@ -11,6 +12,8 @@ namespace TalosStep.Ide.Inspector;
 internal static class ElementReader
 {
     private const int MostText = 200;
+
+    private static readonly TimeSpan _insideTime = TimeSpan.FromSeconds(2);
 
     private static readonly (AutomationProperty Property, ControlPattern Pattern)[] _patterns =
     [
@@ -91,6 +94,42 @@ internal static class ElementReader
     public static Rectangle AreaOf(System.Windows.Rect area) => area.IsEmpty
         ? Rectangle.Empty
         : Rectangle.FromLTRB((int)Math.Floor(area.Left), (int)Math.Floor(area.Top), (int)Math.Ceiling(area.Right), (int)Math.Ceiling(area.Bottom));
+
+    /// <summary>
+    /// The control at a place of the screen. Some applications answer with a panel, although a control inside it is at that place, so this
+    /// also looks inside.
+    /// </summary>
+    public static AutomationElement ControlAt(int x, int y)
+    {
+        System.Windows.Point place = new(x, y);
+        AutomationElement found = AutomationElement.FromPoint(place);
+        Stopwatch watch = Stopwatch.StartNew();
+        while (found.Current.ControlType == ControlType.Pane && watch.Elapsed < _insideTime && ChildAt(found, place, watch) is { } child)
+        {
+            found = child;
+        }
+
+        return ControlOf(found);
+    }
+
+    /// <summary>The smallest visible child at the place. Only a panel can hide a control, so lists and tables are not searched.</summary>
+    private static AutomationElement? ChildAt(AutomationElement panel, System.Windows.Point place, Stopwatch watch)
+    {
+        CacheRequest request = Request(TreeScope.Element);
+        TreeWalker walker = TreeWalker.ControlViewWalker;
+        AutomationElement? best = null;
+        double least = double.MaxValue;
+        for (AutomationElement? child = walker.GetFirstChild(panel, request); child is not null && watch.Elapsed < _insideTime; child = walker.GetNextSibling(child, request))
+        {
+            System.Windows.Rect area = child.Cached.BoundingRectangle;
+            if (!child.Cached.IsOffscreen && area.Contains(place) && area.Width * area.Height < least)
+            {
+                (best, least) = (child, area.Width * area.Height);
+            }
+        }
+
+        return best;
+    }
 
     /// <summary>The text inside a button is an element too, but a click on it goes to the button.</summary>
     public static AutomationElement ControlOf(AutomationElement element) =>
