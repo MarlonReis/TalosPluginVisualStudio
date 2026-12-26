@@ -118,7 +118,9 @@ $json.application = "$trial\ShopProgram\Shop.exe"
 $json.mainWindow = 'MainWindow'
 $json | ConvertTo-Json | Set-Content $settings
 $added = Get-ChildItem (Join-Path $trial 'Trial.UiTests\Features') -Filter '*.feature' | Select-Object -First 1
-Add-Content $added.FullName "`n  @SAMPLE-003`n  Scenario: Fail on purpose`n    Given the application is open`n    Then I see `"This text does not exist`""
+# One kind of line ending in the whole file, or Visual Studio asks a question that stops everything.
+$lines = @(Get-Content $added.FullName) + '', '  @SAMPLE-003', '  Scenario: Fail on purpose', '    Given the application is open', '    Then I see "This text does not exist"'
+Set-Content $added.FullName $lines
 dotnet new sln -n Trial --format sln | Out-Host
 dotnet sln Trial.sln add Trial.UiTests | Out-Host
 dotnet build Trial.sln | Out-Host
@@ -204,7 +206,9 @@ Start-Sleep 10
 Picture 'window-new-project'
 $texts = All-Texts
 Check 'The dialog of a new project shows its fields' ($dialog -and @($texts | Where-Object { $_ -match 'Title of the main window' }).Count -gt 0)
-[System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+foreach ($window in Windows-Of $program.Id) { if ($window.Current.Name -match '^New TalosStep') { $close = Find-Named $window 'Close' ([System.Windows.Automation.ControlType]::Button); if ($close) { Press $close } } }
+$inside = Find-Named $main 'Title of the main window' ([System.Windows.Automation.ControlType]::Edit)
+if ($inside) { $close = @($main.FindAll($scope::Descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, 'New TalosStep test project'))) | ForEach-Object { Find-Named $_ 'Close' ([System.Windows.Automation.ControlType]::Button) } | Select-Object -First 1; if ($close) { Press $close } }
 Start-Sleep 2
 
 # 7. Run two cases of the list with a real application. The second one must fail and keep its evidence.
@@ -248,6 +252,36 @@ try {
     $texts = All-Texts
     Check 'The evidence of the failed case opens' (@($texts | Where-Object { $_ -eq 'Copy summary' }).Count -gt 0 -and @($texts | Where-Object { $_ -match 'This text does not exist' }).Count -gt 0)
 } catch { Check 'The evidence of the failed case opens' $false $_.Exception.Message }
+
+# 8. Create a project from the menu, as a new user does. It is the last one, because its cases have the same IDs.
+function Fill([string]$label, [string]$value) {
+    foreach ($window in Windows-Of $program.Id) {
+        $box = Find-Named $window $label ([System.Windows.Automation.ControlType]::Edit)
+        if ($box) { $box.SetFocus(); $box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($value); return }
+    }
+    Say "No field: $label"
+}
+try {
+    $null = Choose 'New TalosStep test project...'
+    Start-Sleep 8
+    Fill 'Project name' 'Second.UiTests'
+    Fill 'Application (.exe)' "$trial\ShopProgram\Shop.exe"
+    Fill 'Title of the main window' 'MainWindow'
+    Fill 'Project name' 'Second.UiTests'
+    Picture 'create-filled'
+    foreach ($window in Windows-Of $program.Id) { $create = Find-Named $window 'Create' ([System.Windows.Automation.ControlType]::Button); if ($create) { Press $create; break } }
+    $project = Join-Path $trial 'Second.UiTests\Second.UiTests.csproj'
+    $limit = [DateTime]::UtcNow.AddMinutes(2)
+    while ([DateTime]::UtcNow -lt $limit -and !((Test-Path $project) -and (Get-Content "$trial\Trial.sln" -Raw) -match 'Second.UiTests')) {
+        Start-Sleep 4
+        if ($dte) { try { $dte.ExecuteCommand('File.SaveAll') } catch { } }
+    }
+    Start-Sleep 5
+    Picture 'created'
+    Check 'The menu creates a project in the solution' ((Test-Path $project) -and (Get-Content "$trial\Trial.sln" -Raw) -match 'Second.UiTests')
+    dotnet build $project | Out-Host
+    Check 'The created project builds' ($LASTEXITCODE -eq 0)
+} catch { Check 'The menu creates a project in the solution' $false $_.Exception.Message; Picture 'create-error' }
 if ($dte) {
     try {
         foreach ($pane in $dte.ToolWindows.OutputWindow.OutputWindowPanes) {
@@ -256,7 +290,7 @@ if ($dte) {
     } catch { Say "The output channel was not read: $($_.Exception.Message)" }
 }
 
-# 8. What Visual Studio wrote about the extension
+# 9. What Visual Studio wrote about the extension
 if (Test-Path $activity) {
     try {
         ([xml](Get-Content $activity -Raw)).activity.entry | Where-Object { $_.type -eq 'Error' -or "$($_.description)" -match 'TalosStep' } | Select-Object -First 40 | ForEach-Object { Say "Activity $($_.type): $($_.source) $(("$($_.description)" -split '\r?\n' | Select-Object -First 4) -join ' / ')" }
