@@ -107,8 +107,21 @@ public sealed class InspectorModelTests
 
         // The choice of the person stays.
         model.SelectedWindow = "w1";
+        List<string> sent = [];
+        model.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName == nameof(model.SelectedWindow))
+            {
+                sent.Add(model.SelectedWindow);
+            }
+        };
         await RunAsync(model.RefreshWindows);
-        Assert.AreEqual("w1", model.SelectedWindow);
+        Assert.AreEqual(("w1", 0), (model.SelectedWindow, sent.Count));
+
+        // The list on the screen loses its choice when the items change, so the choice is sent again as a new value.
+        answers[ProtocolInfo.ScreenWindowsMethod] = _ => new ScreenWindowList([folder with { Title = "Bin" }, login]);
+        await RunAsync(model.RefreshWindows);
+        CollectionAssert.AreEqual(new[] { "", "w1" }, sent);
 
         // Nobody can know which one of two windows is meant.
         answers[ProtocolInfo.ScreenWindowsMethod] = _ => new ScreenWindowList([login, login with { Id = "w3", Title = "Notice" }]);

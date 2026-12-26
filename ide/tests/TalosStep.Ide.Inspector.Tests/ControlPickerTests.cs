@@ -48,6 +48,9 @@ public sealed class ControlPickerTests : DesktopTest
         Task<string?> pick = Screen.PickAsync(window, Token);
         Person.Move(x, y);
         await Task.Delay(_look, Token);
+
+        // The person brings the other window forward, because the chosen one can cover it.
+        NativeMethods.Raise(HandleOf(other));
         Person.Click(x, y);
         await UntilAsync(() => Screen.Find(other, "Clicked", []) is { Matches: [var found] } ? found : null);
         Assert.IsFalse(pick.IsCompleted);
@@ -55,6 +58,36 @@ public sealed class ControlPickerTests : DesktopTest
         Person.Type("{ESC}");
         Assert.IsNull(await pick.WaitAsync(Token));
     }
+
+    /// <summary>The button to choose is in Visual Studio, and that window can cover the application.</summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task ACoveredWindowComesForward(bool isTopmost)
+    {
+        string window = await StartDemoAsync("--registration", "Registration");
+        nint handle = HandleOf(window);
+        AutomationElement element = AutomationElement.FromHandle(handle);
+        ((WindowPattern)element.GetCurrentPattern(WindowPattern.Pattern)).WaitForInputIdle(5000);
+        if (isTopmost)
+        {
+            Assert.IsTrue(SetWindowPos(handle, -1, 0, 0, 0, 0, 0x13));
+        }
+
+        string other = await StartTestAppAsync("forms", "Forms");
+        AutomationElement cover = AutomationElement.FromHandle(HandleOf(other));
+        System.Windows.Rect place = element.Current.BoundingRectangle;
+        ((TransformPattern)cover.GetCurrentPattern(TransformPattern.Pattern)).Move(place.X, place.Y);
+        NativeMethods.Raise(HandleOf(other));
+
+        ScreenControl save = await FindAsync(window, "Save", _address);
+        Assert.AreEqual(save.Id, await PickAsync(window, "Save", _address));
+        Assert.AreEqual(isTopmost, (NativeMethods.GetWindowLong(handle, NativeMethods.ExtendedStyle) & NativeMethods.Topmost) != 0);
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
     /// <summary>A slow application makes the mark late. A mark that comes after the end would stay on the screen.</summary>
     [TestMethod]

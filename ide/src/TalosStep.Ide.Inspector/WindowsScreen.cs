@@ -174,6 +174,9 @@ internal sealed class WindowsScreen(IScreenWorker worker, OverlayThread overlay,
     public async Task<string?> PickAsync(string window, CancellationToken cancellationToken)
     {
         nint handle = await worker.InvokeAsync(() => Open(window), cancellationToken).ConfigureAwait(false);
+
+        // The button to choose is in Visual Studio, which can cover the application.
+        NativeMethods.Raise(handle);
         using ControlPicker picker = new(handle, worker, overlay);
         AutomationElement? found = await picker.RunAsync(cancellationToken).ConfigureAwait(false);
         return found is null ? null : await worker.InvokeAsync(

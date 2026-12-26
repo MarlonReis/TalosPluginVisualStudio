@@ -11,6 +11,7 @@ internal static partial class NativeMethods
     public const int OwnerRelation = 4;
     public const int ExtendedStyle = -20;
     public const int ToolWindow = 0x80;
+    public const int Topmost = 8;
     public const int Cloaked = 14;
     public const int KeyboardHook = 13;
     public const int MouseHook = 14;
@@ -22,6 +23,11 @@ internal static partial class NativeMethods
 
     private const uint QueryLimitedInformation = 0x1000;
     private const uint TokenQuery = 8;
+    private const nint FirstOfAll = -1;
+    private const nint FirstOfNormal = -2;
+
+    /// <summary>Keeps the place, the size and the active window.</summary>
+    private const uint OnlyOrder = 0x13;
     private const int TokenElevation = 20;
 
     public delegate bool WindowCallback(nint window, nint argument);
@@ -68,6 +74,17 @@ internal static partial class NativeMethods
     [LibraryImport("kernel32.dll", EntryPoint = "GetModuleHandleW")]
     public static partial nint GetModuleHandle(nint name);
 
+    /// <summary>
+    /// Shows a window over the other ones, without making it active. Windows lets only the active application put a window first, but every
+    /// application can make one stay on top, and end that at once.
+    /// </summary>
+    public static void Raise(nint window)
+    {
+        bool isTopmost = (GetWindowLong(window, ExtendedStyle) & Topmost) != 0;
+        SetWindowPos(window, FirstOfAll, 0, 0, 0, 0, OnlyOrder);
+        SetWindowPos(window, isTopmost ? FirstOfAll : FirstOfNormal, 0, 0, 0, 0, OnlyOrder);
+    }
+
     /// <summary>How long ago the user last used the mouse or the keyboard.</summary>
     public static TimeSpan SinceInput()
     {
@@ -96,6 +113,10 @@ internal static partial class NativeMethods
         GetCursorPos(out Position position);
         return position;
     }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

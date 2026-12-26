@@ -115,13 +115,27 @@ internal abstract class ScreenModel : NotifyPropertyChangedObject
         ScreenWindow[] own = [.. list.Windows.Where(IsTested)];
         Known = [.. own, .. list.Windows.Where(window => !IsTested(window))];
         string kept = selectedWindow;
-        Windows.Clear();
-        Windows.AddRange(Known.Select(window => new FilterChoice(window.Id, string.Concat(
+        FilterChoice[] choices = [.. Known.Select(window => new FilterChoice(window.Id, string.Concat(
             $"{window.Title} ({window.Process})",
             IsTested(window) ? " - " + Strings.ScreenTested : string.Empty,
-            window.IsAccessible ? string.Empty : " - " + Strings.ScreenNoAccess))));
-        SelectedWindow = Known.Any(window => window.Id == kept) ? kept : own is [var only] ? only.Id : string.Empty;
-        RaiseNotifyPropertyChangedEvent(nameof(SelectedWindow));
+            window.IsAccessible ? string.Empty : " - " + Strings.ScreenNoAccess)))];
+        string chosen = Known.Any(window => window.Id == kept) ? kept : own is [var only] ? only.Id : string.Empty;
+
+        // The list loses its choice when its items change, and Visual Studio does not send a value again that did not change.
+        if (!Windows.SequenceEqual(choices))
+        {
+            selectedWindow = string.Empty;
+            RaiseNotifyPropertyChangedEvent(nameof(SelectedWindow));
+            Windows.Clear();
+            Windows.AddRange(choices);
+            selectedWindow = chosen;
+            RaiseNotifyPropertyChangedEvent(nameof(SelectedWindow));
+            if (chosen != kept)
+            {
+                OnWindowChanged();
+            }
+        }
+
         await ReadMasksAsync(cancellationToken);
         Message = list.Windows.Count == 0 ? Strings.ScreenNoWindows : SelectedWindow.Length == 0 ? Strings.ScreenChoose : string.Empty;
     }
