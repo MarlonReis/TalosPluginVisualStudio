@@ -202,8 +202,8 @@ Part 'run' {
         Sort-Object { $_.Current.BoundingRectangle.Y } | Select-Object -First 1
     Say "Lens: $($lens.Current.ControlType.ProgrammaticName) $($lens.Current.BoundingRectangle)"
     if (!(Click-On $lens)) { Click 132 172 }
-    $null = Wait-For '^passed$' 120
-    Start-Sleep 5
+    # Reading the whole window while Visual Studio works can stop for ever
+    Start-Sleep 28
 }
 
 # All cases of the list
