@@ -1,0 +1,123 @@
+20:47:02 Installed: 0
+20:47:28 {
+  "application": "C:\\Samples\\Orders\\App\\Orders.exe",
+  "mainWindow": "Orders",
+  "screenshotOnFailure": true
+}
+
+20:47:47 Options: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\settings.json, there before: True /* Visual Studio Settings File */
+{
+  "environment.visualExperience.enablePerMonitorAwareness": true
+}
+20:47:47 Options: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1Exp\settings.json, there before: True /* Visual Studio Settings File */
+{}
+20:47:52 Press: Skip and add accounts later.
+20:47:54 Press: Start Visual Studio
+20:48:26 Solution: C:\Samples\Orders\Orders.sln
+20:49:07 Button |Connected User Information|1397,0,68,30
+20:49:07 Button Minimize|Minimize|1468,0,44,30
+20:49:07 Button Restore|Restore|1512,0,44,30
+20:49:07 Button Close|Close|1556,0,44,30
+20:49:07 Button ActionButton||1460,33,26,24
+20:49:07 Button DropDownButton||1486,33,24,24
+20:49:07 Button Feedback|Feedback|1512,33,24,24
+20:49:07 Button InfoBadge|Admin|1538,33,55,24
+20:49:07 Button |Navigate Forward|55,33,24,24
+20:49:07 Button |Save Orders.UiTests|170,33,24,24
+20:49:07 Button |Save All|196,33,24,24
+20:49:07 Button ||227,33,24,24
+20:49:07 Button ||269,33,24,24
+20:49:07 Button |Start Without Debugging|611,33,24,24
+20:49:07 Button |Start Window|684,33,24,24
+20:49:07 Button Additional Toolbar Items|Standard Toolbar Options|708,33,24,24
+20:49:07 Button |Create Driver Verification Log...|746,33,24,24
+20:49:07 Button |Configure Devices...|777,33,24,24
+20:49:07 Button |New Test Group|1005,33,24,24
+20:49:07 Button |Edit Test Group|1031,33,24,24
+20:49:07 Button |Run Test|1057,33,24,24
+20:49:07 Button |Stop Test|1285,33,24,24
+20:49:07 Button |Test Group Explorer...|1311,33,24,24
+20:49:07 Button Additional Toolbar Items|Driver Toolbar Options|1335,33,24,24
+20:49:07 Button HeaderDropDown|Window Position (Alt+-)|128,66,24,24
+20:49:07 Button AutoHideButton|Auto Hide|152,66,24,24
+20:49:07 Button HideButton|Close (Shift+Esc)|176,66,24,24
+20:49:07 Button |Run all|15,98,75,23
+20:49:07 Button |Run failed|96,98,75,23
+20:49:07 Button |Run listed|15,127,75,23
+20:49:07 Button |Stop|96,127,75,23
+20:49:07 Button |Refresh|15,156,75,23
+20:49:07 Button |Run|345,291,75,23
+20:49:07 Button |Debug|423,291,75,23
+20:49:07 Button |Open or close the group|13,291,75,23
+20:49:07 Button |Run|345,318,75,23
+20:49:07 Button |Debug|423,318,75,23
+20:49:07 Button |Open or close the group|29,318,75,23
+20:49:07 Button |Run|345,345,75,23
+20:49:07 Button |Debug|423,345,75,23
+20:49:07 Button |Run|345,372,75,23
+20:49:07 Button |Debug|423,372,75,23
+20:49:07 Button |Run|345,399,75,23
+20:49:07 Button |Debug|423,399,75,23
+20:49:07 Button PinButton|Pin Tab|279,66,24,24
+20:49:07 Button HideButton|Close (Ctrl+W)|303,66,24,24
+20:49:07 Button Expander||214,109,24,24
+20:49:07 Button Expander||226,133,24,24
+20:49:07 Button Expander||226,229,24,24
+20:49:07 Button Expander||226,301,24,24
+20:49:07 Button Expander||226,397,24,24
+20:49:07 Button Expander||226,445,24,24
+20:49:07 Button Expander||226,565,24,24
+20:49:07 Button Expander||226,685,24,24
+20:49:07 Button Expander||226,781,24,24
+20:49:07 Button Expander||226,973,24,24
+20:49:07 Button Expander||226,1093,24,24
+20:49:07 Button Expander||226,1189,24,24
+20:49:07 Button PageUp||Empty
+20:49:07 Button PageDown||1323,194,10,594
+20:49:07 Button HeaderDropDown|Window Position (Alt+-)|1522,66,24,24
+20:49:07 Button AutoHideButton|Auto Hide|1546,66,24,24
+20:49:07 Button HideButton|Close (Shift+Esc)|1570,66,24,24
+20:49:07 Button |Solution|1249,93,54,24
+20:49:07 Button |File System|1305,93,69,24
+20:49:07 Button |Switch Between Solutions and Available Views|1376,93,24,24
+20:49:07 Button |Sync with Active Document|1449,93,24,24
+20:49:07 Button |Collapse All|1475,93,24,24
+20:49:07 Button |Show All Files|1501,93,24,24
+20:49:07 Button Additional Toolbar Items|Explorer Toolbar Options|1566,93,24,24
+20:49:07 Button PART_SearchButton|Search|1543,120,24,24
+20:49:07 Button PART_SearchDropdownButton|Dropdown|1567,120,24,24
+20:49:07 Button PublishCompartment|Add to Source Control|1250,828,174,24
+20:49:07 Button CurrentRepositorysSccCompartment|Select Repository|1424,828,146,24
+20:49:07 Button Control_1|New Visual Studio notification from Visual Studio Update Notification
+Visual Studio 2026 update
+Version 18.13.2 is now available.
+Open the Notification tool window for more information
+|1570,828,30,24
+20:49:07 Button |Background tasks (Ctrl+E, Ctrl+T)|0,828,30,24
+20:49:08 
+20:49:08 Options now: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\settings.json /* Visual Studio Settings File */
+{
+  "talosStep.keepPassingVideo": true,
+  "talosStep.warnBeforeRun": false,
+  "talosStep.trustedFolders": "C:\\Samples\\Orders",
+  "languages.webforms.formatting.wrapTag": false,
+  "languages.xml.advanced.schemaCacheLocation": "%VsInstallDir%\\xml\\Schemas",
+  "languages.typescript.formatting.general.importModuleSpecifierPreference": "relative",
+  "languages.typescript.project.noClosedFileDiagnostics": false
+}
+20:49:08 Options now: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1Exp\settings.json {
+  "talosStep.keepPassingVideo": true,
+  "talosStep.warnBeforeRun": false,
+  "talosStep.trustedFolders": "C:\\Samples\\Orders"
+}
+
+20:49:48 Film: run
+20:49:49 Lens: ControlType.Text 123,164,19,15
+20:50:47 Film: cases
+20:51:15 Film: investigate
+20:52:05 Film: evidence
+20:52:47 Film: inspect
+20:52:50 Button of the application: 88,485,103,36
+20:53:26 Film: write
+20:54:07 Active: C:\Samples\Orders\Orders.UiTests\StepDefinitions.cs
+20:54:36 Film: create
