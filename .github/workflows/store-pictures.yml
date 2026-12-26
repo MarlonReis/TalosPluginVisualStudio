@@ -33,13 +33,13 @@ jobs:
         with:
           global-json-file: ide/global.json
 
-      # The run that published 0.1.0
+      # The run that made 0.1.1
       - name: Download the package
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: vsix
           path: package
-          run-id: '51990954485'
+          run-id: '51997197625'
           github-token: ${{ github.token }}
 
       - name: Record

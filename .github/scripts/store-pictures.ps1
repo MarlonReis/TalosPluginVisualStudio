@@ -57,6 +57,7 @@ function Part([string]$name, [scriptblock]$work) {
     Cut; Picture "end-$name"
 }
 function Close-All {
+    Keys '^+s' 2500
     foreach ($window in Windows-Of $program.Id) {
         # Each pane has its own close button, next to its title
         for ($i = 0; $i -lt 8; $i++) {
@@ -196,9 +197,9 @@ Part 'run' {
     $null = Choose 'Run'; Start-Sleep 5; Drag 500 619 500 540; Picture 'run-start'
     Slide 700 480
     Film 'run'
-    $lens = Any '^Run$' $types::Button
-    if (!$lens) { $lens = Any '^Run$' $types::Hyperlink }
-    if (!$lens) { $lens = Any '^Run$' $types::Text }
+    $lens = Windows-Of $program.Id | ForEach-Object { $_.FindAll($scope::Descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, 'Run')) } |
+        Where-Object { $_.Current.ControlType -eq $types::Text -and !$_.Current.IsOffscreen -and $_.Current.BoundingRectangle.X -lt 200 } |
+        Sort-Object { $_.Current.BoundingRectangle.Y } | Select-Object -First 1
     Say "Lens: $($lens.Current.ControlType.ProgrammaticName) $($lens.Current.BoundingRectangle)"
     if (!(Click-On $lens)) { Click 132 172 }
     $null = Wait-For '^passed$' 120
@@ -247,7 +248,6 @@ Part 'inspect' {
     $null = Choose 'Screen inspector'; $null = Wait-For 'Refresh list'; Picture 'inspect-open'
     Drag 1391 400 600 400
     Press (Any '^Read controls$' $types::Button); Start-Sleep 5
-    $null = (New-Object -ComObject WScript.Shell).AppActivate($app.Id); Start-Sleep 1
     Picture 'inspect-start'
     Film 'inspect'
     $null = Click-On (Any '^Pick on screen$' $types::Button)

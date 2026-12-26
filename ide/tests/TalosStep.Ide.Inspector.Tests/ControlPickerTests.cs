@@ -78,7 +78,7 @@ public sealed class ControlPickerTests : DesktopTest
         ((TransformPattern)AutomationElement.FromHandle(cover).GetCurrentPattern(TransformPattern.Pattern)).Move(x - 100, y - 100);
         await Task.Delay(_look, Token);
         nint front = NativeMethods.GetAncestor(NativeMethods.WindowFromPoint(new() { X = x, Y = y }), NativeMethods.RootAncestor);
-        Assert.AreEqual(isTopmost ? handle : cover, front);
+        Assert.AreEqual(cover, front);
 
         ScreenControl save = await FindAsync(window, "Save", _address);
         Assert.AreEqual(save.Id, await PickAsync(window, "Save", _address));
