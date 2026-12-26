@@ -10,7 +10,8 @@
         <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.CheckBoxStyleKey}}">
             <Setter Property="Margin" Value="0,4" />
         </Style>
-        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.TextBlockEnvironmentForegroundStyleKey}}">
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Margin" Value="0,8,0,2" />
         </Style>

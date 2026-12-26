@@ -56,9 +56,42 @@ function Get-Dte {
 }
 function Helpers { @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*TalosStep.Ide.*' -and $_.ProcessId -ne $PID }) }
 
+function Close-Extras {
+    # The first start shows a sign-in page and tips over the window. They are not part of the test.
+    foreach ($window in Windows-Of $program.Id) {
+        foreach ($name in $skip) {
+            foreach ($type in [System.Windows.Automation.ControlType]::Button, [System.Windows.Automation.ControlType]::Hyperlink) {
+                $button = Find-Named $window $name $type
+                if ($button) { Say "Press: $name"; try { Press $button } catch { }; Start-Sleep 2 }
+            }
+        }
+        if ($window.Current.Name -match '^Sign in') { try { $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { } }
+    }
+}
+function Choose([string]$name) {
+    # Another window can take the focus and close the menu, so this tries again.
+    for ($try = 1; $try -le 5; $try++) {
+        try {
+            Close-Extras
+            $menu = $null
+            foreach ($window in Windows-Of $program.Id) { if (!$menu) { $menu = Find-Named $window 'TalosStep' ([System.Windows.Automation.ControlType]::MenuItem) } }
+            $menu.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+            Start-Sleep 2
+            foreach ($window in Windows-Of $program.Id) {
+                $item = Find-Named $window $name ([System.Windows.Automation.ControlType]::MenuItem)
+                if ($item) { if ($name -eq 'About TalosStep') { Picture 'menu' }; Press $item; return $true }
+            }
+        } catch { Say "Menu, try $try`: $($_.Exception.Message)" }
+        Start-Sleep 3
+    }
+    $false
+}
+function All-Texts { @(Windows-Of $program.Id | ForEach-Object { Texts $_ }) }
+
 $studio = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -version "[$major.0,$([int]$major + 1).0)" -format json | ConvertFrom-Json | Select-Object -First 1
 if (!$studio) { throw "Visual Studio $Year is not on this machine." }
 Say "Visual Studio $($studio.catalog.productDisplayVersion) $($studio.productId), $([Environment]::OSVersion.VersionString), package SHA-256 $((Get-FileHash $Package).Hash)"
+try { Set-DisplayResolution -Width 1600 -Height 900 -Force; Start-Sleep 3 } catch { Say "The size of the screen stays: $($_.Exception.Message)" }
 Say "Interactive: $([Environment]::UserInteractive), screen $([System.Windows.Forms.SystemInformation]::VirtualScreen)"
 
 # 1. Install
@@ -77,6 +110,13 @@ New-Item -ItemType Directory -Force $trial | Out-Null
 Push-Location $trial
 dotnet new install TalosStep.Templates@0.2.0 | Out-Host
 dotnet new talosstep-uitest -n Trial.UiTests -o Trial.UiTests | Out-Host
+dotnet new wpf -n Shop -o Shop | Out-Host
+dotnet build Shop -c Release -o "$trial\ShopProgram" | Out-Host
+$settings = Join-Path $trial 'Trial.UiTests\talosstep.json'
+$json = Get-Content $settings -Raw | ConvertFrom-Json
+$json.application = "$trial\ShopProgram\Shop.exe"
+$json.mainWindow = 'MainWindow'
+$json | ConvertTo-Json | Set-Content $settings
 dotnet new sln -n Trial --format sln | Out-Host
 dotnet sln Trial.sln add Trial.UiTests | Out-Host
 dotnet build Trial.sln | Out-Host
@@ -113,63 +153,102 @@ try { $dte = Get-Dte; if ($dte) { Say "Solution: $($dte.Solution.FullName), $($d
 Say "Helper processes before the first command: $((Helpers).Count)"
 
 # 4. About TalosStep starts the helper process and shows four versions
-if ($menu) {
-    try {
-        $menu.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
-        Start-Sleep 3
-        Picture 'menu'
-        $items = @($automation::RootElement.FindAll($scope::Descendants, [System.Windows.Automation.AndCondition]::new(
-            [System.Windows.Automation.PropertyCondition]::new($automation::ProcessIdProperty, $program.Id),
-            [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, [System.Windows.Automation.ControlType]::MenuItem))) | ForEach-Object { $_.Current.Name })
-        Say "Menu items: $($items -join ' | ')"
-        $about = Find-Named $automation::RootElement 'About TalosStep' ([System.Windows.Automation.ControlType]::MenuItem)
-        Check 'The menu has About TalosStep' ([bool]$about)
-        if ($about) {
-            Press $about
-            $answer = @()
-            for ($i = 0; $i -lt 24 -and !$answer; $i++) {
-                Start-Sleep 5
-                $answer = @(Windows-Of $program.Id | ForEach-Object { Texts $_ } | Where-Object { $_ -match '\.NET 10|SDK' })
-            }
-            Picture 'about'
-            $answer | ForEach-Object { Say "About: $_" }
-            Check 'About TalosStep shows the versions' ($answer.Count -gt 0)
-            Helpers | ForEach-Object { Say "Helper: $($_.CommandLine)" }
-            Check 'The helper process runs' ((Helpers).Count -gt 0)
-            [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-        }
-    } catch { Check 'The menu works' $false $_.Exception.Message; Picture 'menu-error' }
+$answer = @()
+if (Choose 'About TalosStep') {
+    for ($i = 0; $i -lt 12 -and !$answer; $i++) {
+        Start-Sleep 5
+        $answer = @(All-Texts | Where-Object { $_ -match 'Helper process: ' })
+    }
+    Picture 'about'
 }
+$answer | ForEach-Object { Say "About: $($_ -replace '\r?\n', ' | ')" }
+Check 'About TalosStep shows the helper process' ("$answer" -match 'Helper process: \d')
+Check 'About TalosStep shows the version of Visual Studio' ("$answer" -match "Visual Studio: $major")
+Check 'The helper process runs' ((Helpers).Count -gt 0)
+foreach ($window in Windows-Of $program.Id) { $close = Find-Named $window 'Close' ([System.Windows.Automation.ControlType]::Button); if ($close -and $answer -and $window.Current.Name -eq 'TalosStep') { Press $close } }
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}')
 
-# 5. A feature file and the list of cases
+# 5. A feature file
 if ($dte) {
     try {
         $feature = Get-ChildItem $trial -Recurse -Filter '*.feature' | Where-Object FullName -NotMatch '\\(bin|obj)\\' | Select-Object -First 1
         $null = $dte.ItemOperations.OpenFile($feature.FullName)
-        Start-Sleep 25
+        Start-Sleep 20
         Picture 'feature'
         Check 'A feature file opens' ($dte.ActiveDocument.Name -eq $feature.Name) $dte.ActiveDocument.Name
-        Helpers | ForEach-Object { Say "Helper: $($_.CommandLine)" }
+        $code = Join-Path $trial 'Trial.UiTests\StepDefinitions.cs'
+        $null = $dte.ItemOperations.OpenFile($code)
+        Start-Sleep 20
+        Picture 'code'
+        Say "Usages above the definitions: $(@(All-Texts | Where-Object { $_ -match 'used by' }) -join ' | ')"
     } catch { Check 'A feature file opens' $false $_.Exception.Message }
 }
-if ($menu) {
+
+# 6. Every window shows its content and not an error
+$expected = [ordered]@{
+    'Evidence' = 'Open evidence folder'; 'Screen inspector' = 'Refresh list'; 'Test recorder' = 'Refresh list'; 'Settings' = 'Open as JSON'
+    'Run' = 'Start a case'; 'Cases' = 'SAMPLE-001'
+}
+foreach ($name in $expected.Keys) {
+    if (!(Choose $name)) { Check "The window $name opens" $false 'no menu item'; continue }
+    $texts = @(); $shown = @()
+    for ($i = 0; $i -lt 6 -and !$shown; $i++) { Start-Sleep 5; $texts = All-Texts; $shown = @($texts | Where-Object { $_ -match [regex]::Escape($expected[$name]) }) }
+    Picture "window-$($name -replace ' ', '-')"
+    $error1 = @($texts | Where-Object { $_ -match 'exception was encountered|XamlParseException' }) | Select-Object -First 1
+    Check "The window $name shows its content" ($shown.Count -gt 0 -and !$error1) $(if ($error1) { $error1.Substring(0, [Math]::Min(500, $error1.Length)) } else { "$($shown | Select-Object -First 1)" })
+}
+$dialog = Choose 'New TalosStep test project...'
+Start-Sleep 10
+Picture 'window-new-project'
+$texts = All-Texts
+Check 'The dialog of a new project shows its fields' ($dialog -and @($texts | Where-Object { $_ -match 'Title of the main window' }).Count -gt 0)
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+Start-Sleep 2
+
+# 7. Run a case of the list with a real application
+try {
+    $null = Choose 'Cases'
+    Start-Sleep 5
+    $run = $null
+    foreach ($window in Windows-Of $program.Id) {
+        $label = @($window.FindAll($scope::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match '^SAMPLE-001' }) | Select-Object -First 1
+        # The button Run is in the same row as the case, so this goes up until a parent has one.
+        for ($row = $label; $row -and !$run; $row = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($row)) {
+            $run = Find-Named $row 'Run' ([System.Windows.Automation.ControlType]::Button)
+        }
+    }
+    if ($run) {
+        Press $run
+        $result = $null
+        $limit = [DateTime]::UtcNow.AddMinutes(4)
+        while ([DateTime]::UtcNow -lt $limit -and !$result) {
+            Start-Sleep 5
+            foreach ($window in Windows-Of $program.Id) {
+                $go = Find-Named $window 'Continue and do not show again' ([System.Windows.Automation.ControlType]::Button)
+                if ($go) { Picture 'run-warning'; Press $go }
+            }
+            $result = @(All-Texts | Where-Object { $_ -match '^(passed|failed|did not compile|no result|no test found|skipped|cancelled)' }) | Select-Object -First 1
+        }
+        Picture 'run'
+        Check 'A case runs from the list and passes' ("$result" -match '^passed') "$result"
+        $null = Choose 'Run'
+        Start-Sleep 5
+        Picture 'run-window'
+        Say "Run window: $(@(All-Texts | Where-Object { $_ -match 'application is open|picture of the window|Live view|live data' }) -join ' | ')"
+    } else { Check 'A case runs from the list and passes' $false 'no button Run' }
+} catch { Check 'A case runs from the list and passes' $false $_.Exception.Message; Picture 'run-error' }
+if ($dte) {
     try {
-        $menu = Find-Named $main 'TalosStep' ([System.Windows.Automation.ControlType]::MenuItem)
-        $menu.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
-        Start-Sleep 2
-        Press (Find-Named $automation::RootElement 'Cases' ([System.Windows.Automation.ControlType]::MenuItem))
-        Start-Sleep 25
-        Picture 'cases'
-        $cases = @(Texts $main | Where-Object { $_ -match 'SAMPLE-00' })
-        Check 'The list shows the cases of the solution' ($cases.Count -gt 0) ($cases -join ' | ')
-    } catch { Check 'The list of cases opens' $false $_.Exception.Message; Picture 'cases-error' }
+        foreach ($pane in $dte.ToolWindows.OutputWindow.OutputWindowPanes) {
+            if ($pane.Name -like '*TalosStep*') { $document = $pane.TextDocument; $start = $document.StartPoint.CreateEditPoint(); Set-Content (Join-Path $Output 'output.txt') $start.GetText($document.EndPoint) }
+        }
+    } catch { Say "The output channel was not read: $($_.Exception.Message)" }
 }
 
-# 6. What Visual Studio wrote about the extension
+# 8. What Visual Studio wrote about the extension
 if (Test-Path $activity) {
-    Copy-Item $activity (Join-Path $Output 'activity-copy.xml') -ErrorAction SilentlyContinue
     try {
-        ([xml](Get-Content $activity -Raw)).activity.entry | Where-Object { $_.type -eq 'Error' -or "$($_.description)" -match 'TalosStep' } | Select-Object -First 40 | ForEach-Object { Say "Activity $($_.type): $($_.source) $($_.description)" }
+        ([xml](Get-Content $activity -Raw)).activity.entry | Where-Object { $_.type -eq 'Error' -or "$($_.description)" -match 'TalosStep' } | Select-Object -First 40 | ForEach-Object { Say "Activity $($_.type): $($_.source) $(("$($_.description)" -split '\r?\n' | Select-Object -First 4) -join ' / ')" }
     } catch { Say "The activity log was not read: $($_.Exception.Message)" }
 }
 if (!$program.HasExited) { $null = $program.CloseMainWindow(); if (!$program.WaitForExit(60000)) { Say 'Visual Studio did not close by itself.'; $program.Kill($true) } }

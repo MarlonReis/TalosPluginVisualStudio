@@ -1,6 +1,6 @@
 name: Inside Visual Studio
 
-# Installs a package that is already built, opens it in both versions of Visual Studio and keeps pictures of what happened.
+# Builds the package, installs it, opens every window in both versions of Visual Studio and keeps pictures of what happened.
 # It publishes nothing in the store, and it changes no check of ide/docs/release-checks.json.
 on:
   push:
@@ -16,16 +16,20 @@ concurrency:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
-  # The run whose package is tested: the one that was offered for the store on 2026-12-25.
-  PACKAGE_RUN: '51868692609'
 
 jobs:
+  build:
+    name: Build and test
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ide.yml
+
   open:
     name: Visual Studio ${{ matrix.year }}
+    needs: build
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     permissions:
-      actions: read
       contents: read
     strategy:
       fail-fast: false
@@ -51,8 +55,6 @@ jobs:
         with:
           name: vsix
           path: package
-          run-id: ${{ env.PACKAGE_RUN }}
-          github-token: ${{ github.token }}
 
       - name: Install and open
         shell: pwsh

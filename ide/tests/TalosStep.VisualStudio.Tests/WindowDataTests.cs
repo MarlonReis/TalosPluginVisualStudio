@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Metadata;
 using System.Runtime.Serialization;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -52,6 +53,34 @@ public sealed partial class WindowDataTests
         Assert.IsEmpty(wrong, string.Join(Environment.NewLine, wrong));
     }
 
+    /// <summary>Visual Studio shows an error instead of the window when a style or a color does not exist.</summary>
+    [TestMethod]
+    public void EveryStyleAndColorExistsInVisualStudio()
+    {
+        string shell = System.IO.Path.Combine(
+            HostProcessTests.Metadata("InProcFolder"), "bin", HostProcessTests.Metadata("Configuration"), "vs17_14", "Microsoft.VisualStudio.Shell.15.0.dll");
+        using System.Reflection.PortableExecutable.PEReader file = new(System.IO.File.OpenRead(shell));
+        MetadataReader library = file.GetMetadataReader();
+        HashSet<string> known = [];
+        foreach (TypeDefinition type in library.TypeDefinitions.Select(library.GetTypeDefinition))
+        {
+            string name = library.GetString(type.Name) + ".";
+            known.UnionWith(type.GetProperties().Select(item => name + library.GetString(library.GetPropertyDefinition(item).Name)));
+            known.UnionWith(type.GetFields().Select(item => name + library.GetString(library.GetFieldDefinition(item).Name)));
+        }
+
+        List<string> used = [];
+        foreach (string window in Extension.GetManifestResourceNames().Where(name => name.EndsWith(".xaml", StringComparison.Ordinal)))
+        {
+            using System.IO.StreamReader reader = new(Extension.GetManifestResourceStream(window)!);
+            used.AddRange(StaticNames().Matches(reader.ReadToEnd()).Select(match => match.Groups[1].Value));
+        }
+
+        Assert.IsNotEmpty(used);
+        string[] wrong = [.. used.Distinct().Where(name => !known.Contains(name))];
+        Assert.IsEmpty(wrong, string.Join(Environment.NewLine, wrong));
+    }
+
     [TestMethod]
     public async Task EveryWindowOpensWithItsTexts()
     {
@@ -96,4 +125,7 @@ public sealed partial class WindowDataTests
 
     [GeneratedRegex(@"\{Binding (?:Path=)?(?:DataContext\.|Selected(?:Item|Value)\b\.?)?(\w*)")]
     private static partial Regex Bindings();
+
+    [GeneratedRegex(@"\{x:Static \w+:(\w+\.\w+)\}")]
+    private static partial Regex StaticNames();
 }

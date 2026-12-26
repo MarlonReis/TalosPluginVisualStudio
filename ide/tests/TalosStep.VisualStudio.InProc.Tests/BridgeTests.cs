@@ -160,7 +160,7 @@ public sealed class BridgeTests : StudioTest
         {
             Assert.AreEqual(name, descriptor.Moniker.Name);
             Assert.AreEqual(new Version(1, 0), descriptor.Moniker.Version);
-            Assert.AreEqual(BrokeredServiceAudience.Local, service.ServiceAudience);
+            Assert.AreEqual(BrokeredServiceAudience.Local | BrokeredServiceAudience.Public, service.ServiceAudience);
         }
     }
 

@@ -9,7 +9,8 @@
             <Setter Property="Margin" Value="0,0,6,6" />
         </Style>
         <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.ComboBoxStyleKey}}" />
-        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.TextBlockEnvironmentForegroundStyleKey}}">
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <BooleanToVisibilityConverter x:Key="Visible" />
