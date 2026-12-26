@@ -15,7 +15,7 @@ Write, run and investigate [TalosStep](https://github.com/MarlonReis/Talos) test
 [![.NET](https://img.shields.io/badge/.NET-10-512bd4)](#requirements)
 [![License](https://img.shields.io/badge/license-MIT-blue)](#license)
 
-> **Preview, not published.** Automated tests check the logic, but nobody has used the extension inside Visual Studio yet. [Progress](ide/docs/progress.md) says what is verified and what is pending.
+> **Preview, not published.** Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases, but nobody has completed the manual tests. [Progress](ide/docs/progress.md) says what is verified and what is pending.
 
 ![A feature file with the result above each scenario, next to the list of cases](ide/docs/images/editor.png)
 
@@ -60,7 +60,7 @@ Close Visual Studio and open the `.vsix` file in `ide/src/TalosStep.VisualStudio
 
 ### 1. Create a project
 
-Choose **TalosStep > New TalosStep test project...**, and give the name, the folder and the application to test. The new project has a feature file, its step definitions and a `talosstep.json`.
+Choose **TalosStep > New TalosStep test project...** (or search for **TalosStep** in **Create a new project**), and give the name, the folder and the application to test. The new project has a feature file, its step definitions and a `talosstep.json`.
 
 ![A new test project is created from a dialog](ide/docs/images/create.gif)
 

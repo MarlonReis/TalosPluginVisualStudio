@@ -2,7 +2,7 @@
 
 Write, run and investigate [TalosStep](https://github.com/MarlonReis/Talos) tests without leaving Visual Studio. One package works in Visual Studio 2022 (17.14 or later) and in Visual Studio 2026.
 
-> **Status: 0.1.0, preview, not published.** The logic is tested on macOS. Nobody has checked the extension inside Visual Studio yet, so everything that only happens there is **Pending**. See [progress](docs/progress.md) for each item and [manual tests](docs/manual-tests.md) for the steps.
+> **Status: 0.1.0, preview, not published.** Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases, but nobody has completed the manual tests. What they do not cover is **Pending**. See [progress](docs/progress.md) for each item and [manual tests](docs/manual-tests.md) for the steps.
 
 ![A feature file with the result above each scenario, next to the list of cases](docs/images/editor.png)
 
@@ -32,7 +32,7 @@ To disable or remove it, use **Extensions > Manage Extensions**.
 
 ## 2. Create a project
 
-1. Choose **TalosStep > New TalosStep test project...**.
+1. Choose **TalosStep > New TalosStep test project...**, or search for **TalosStep** in **Create a new project**.
 2. Give the name, the folder and the application to test.
 3. Accept the options and create it. The project has a feature file, its step definitions and a `talosstep.json`.
 
@@ -109,6 +109,10 @@ Typed text is recorded only when you ask for it, one field at a time. A password
 - TalosStep does not record what a failed check found, so the evidence shows only what was expected.
 - Shortcuts are only suggested. Choose yours in **Tools > Options > Keyboard**.
 
+## One server for all tests
+
+`BeforeLaunch` and `AfterExit` run for every case. To start a server once before all tests and stop it once after them, use `[AssemblyInitialize]` and `[AssemblyCleanup]` of MSTest in a `[TestClass]` of the test project. MSTest calls the cleanup also when a test fails. Do not wait for the end of a script that stays open: wait until the server answers. Each **Run** in **Cases** is a new test process, so it starts and stops the server again.
+
 ## Troubleshooting
 
 | What you see | What to do |
@@ -118,9 +122,12 @@ Typed text is recorded only when you ask for it, one field at a time. A password
 | The colors appear, but a step has no definition | Look at the project in **Cases**. A reference that is only known after an evaluation needs its folder in **Folders to evaluate with MSBuild** |
 | Another extension also changes the feature files | Turn one of them off. In TalosStep: **Use the TalosStep editor for feature files** |
 | No case runs, or the result is missing | Build the project first and read the build output. A missing result file is never shown as a success |
+| The case failed before anything started | A file of the attempt is missing or has a type that TalosStep does not run. `BeforeLaunch` and `AfterExit` accept `.exe` files. Run a `.bat` file with `.Run(@"C:\Windows\System32\cmd.exe", "/d", "/c", @"cd /d C:\Folder && call Script.bat")` |
 | **This test sent no live data** | Update the `TalosStep*` packages of the test project |
 | The evidence has no video | Look at the notice in the window. Older runs may have only the picture of the failure |
 | The inspector does not list a window | It may be minimized or run as administrator. Start the application without administrator rights |
+| A window says **Unregistered tool window** | Visual Studio asked a part of the extension that had already ended. Close the window, restart Visual Studio and open it again from the **TalosStep** menu |
+| **The application does not answer** in the inspector | The application did not answer in 45 seconds. Wait until its window is ready, choose **Restart inspector** and read the controls again |
 | A selector finds more than one control | Use the panel that contains the control, or give it an `AutomationId` in the application |
 
 ## Features

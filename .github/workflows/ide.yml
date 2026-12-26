@@ -4,7 +4,7 @@ name: Visual Studio extension
 # It never publishes: that is the manual workflow ci.yml.
 on:
   push:
-    branches: [main]
+    branches: [main, visual-studio-tests]
     paths: ['ide/**', '.github/**']
   pull_request:
     branches: [main]

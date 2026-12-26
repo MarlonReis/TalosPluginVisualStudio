@@ -3,7 +3,7 @@ name: Release the Visual Studio extension
 # The trusted publishing policy of the Marketplace names this exact file. Do not rename it without changing the policy.
 # Manual only. The rehearsal, which is the default, builds, tests and checks everything and publishes nothing.
 # "publish" needs every check of ide/docs/release-checks.json to be "Passed" for these sources. "publish-preview" publishes with
-# pending checks and lists them. It accepts only a package that is marked as a preview, with a store page that says what nobody tested.
+# pending checks and lists them. It accepts only a package that is marked as a preview, with a store page that says that the manual tests are not complete.
 # Both use the environment "marketplace", and wait for its approval when it has reviewers. There is no stored credential: see ide/docs/publishing.md.
 on:
   workflow_dispatch:
@@ -79,8 +79,8 @@ jobs:
             echo '::error::The package is not marked as a preview.'
             exit 1
           fi
-          if ! grep -q 'Not tested inside Visual Studio yet' ide/marketplace/overview.md; then
-            echo '::error::The page of the store does not say that nobody tested the package inside Visual Studio.'
+          if ! grep -q 'The manual tests are not complete' ide/marketplace/overview.md; then
+            echo '::error::The page of the store does not say that the manual tests are not complete.'
             exit 1
           fi
 
@@ -129,20 +129,35 @@ jobs:
           name: marketplace
           path: marketplace
 
-      # The publisher tool of Microsoft. It is newer than the one that builds the extension, because the trusted publishing of 18.11 and
-      # 18.12 sends no api-version and the Marketplace refuses it. The hash stops a different file.
+      # The publisher tool of Microsoft. Later versions do not publish: 18.12.1606 cannot load Microsoft.Identity.Client, and 18.13.1091
+      # gets VS30063 for each upload (https://github.com/madskristensen/publish-marketplace/issues/4). The hash stops a different file.
       - name: Get the publisher tool
         shell: pwsh
         env:
-          TOOL_SHA512: 87c7323bd42d571e2ef095551f65ae6f008de5ca924f03d9c25582144525b24d538d848093a80f4a58e20e021d29c5dc202c5722c38edd6ccb42c87123a08baf
+          TOOL_SHA512: e0266cf45d9c0bf8afb86303954389cd0d858022b5861cfd447700b7d19cbcd7ebbf5f8169147021f44e9d0a0ed65927dd004852a64a13b4d8b3c76d995811ee
         run: |
-          Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.vssdk.buildtools/18.13.1091/microsoft.vssdk.buildtools.18.13.1091.nupkg' -OutFile tool.zip
+          Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.vssdk.buildtools/18.11.1098/microsoft.vssdk.buildtools.18.11.1098.nupkg' -OutFile tool.zip
           if ((Get-FileHash tool.zip -Algorithm SHA512).Hash -ne $env:TOOL_SHA512) { Write-Output '::error::Unexpected publisher tool.'; exit 1 }
           Expand-Archive tool.zip tool
 
-      # -oidc exchanges the identity of this run for a token that lasts a short time. The Marketplace accepts it because of its trusted publishing policy.
+      # The identity of this run becomes a credential that lasts some minutes. The Marketplace gives it because of its trusted publishing policy.
+      # The tool can do this with -oidc, but it sends no api-version and the Marketplace refuses it (https://github.com/microsoft/vsmarketplace/issues/2310).
       - name: Publish
         shell: pwsh
         run: |
-          & tool/tools/VSSDK/bin/VsixPublisher.exe publish -payload vsix/TalosStep.VisualStudio.vsix -publishManifest marketplace/publish.json -oidc
+          $ErrorActionPreference = 'Stop'
+          $publisher = (Get-Content marketplace/publish.json -Raw | ConvertFrom-Json).publisher
+          $identity = Invoke-RestMethod -Uri "$env:ACTIONS_ID_TOKEN_REQUEST_URL&audience=marketplace.visualstudio.com" -Headers @{ Authorization = "Bearer $env:ACTIONS_ID_TOKEN_REQUEST_TOKEN" }
+          Write-Output "::add-mask::$($identity.value)"
+          try {
+            $answer = Invoke-RestMethod -Method Post -Uri 'https://marketplace.visualstudio.com/_apis/gallery/token?api-version=7.2-preview.1' `
+              -Headers @{ Authorization = "FederatedToken $($identity.value)"; Accept = 'application/json'; 'X-Market-CI-Provider' = 'github-actions' } `
+              -ContentType 'application/json' -Body (@{ publisherName = $publisher } | ConvertTo-Json)
+          } catch {
+            Write-Output "::error::The Marketplace did not accept the identity of this run. Check the trusted publishing policy of the publisher $publisher. $($_.Exception.Message)"
+            exit 1
+          }
+          if (-not $answer.credential) { Write-Output '::error::The Marketplace gave no credential.'; exit 1 }
+          Write-Output "::add-mask::$($answer.credential)"
+          & tool/tools/VSSDK/bin/VsixPublisher.exe publish -payload vsix/TalosStep.VisualStudio.vsix -publishManifest marketplace/publish.json -personalAccessToken $answer.credential
           exit $LASTEXITCODE

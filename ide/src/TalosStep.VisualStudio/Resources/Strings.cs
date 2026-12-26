@@ -139,6 +139,8 @@ internal static class Strings
     public static string MarkRun => Get(nameof(MarkRun));
     public static string RunTitle => Get(nameof(RunTitle));
     public static string LiveCase => Get(nameof(LiveCase));
+    public static string LiveNotLaunched => Get(nameof(LiveNotLaunched));
+
     public static string LiveNothing => Get(nameof(LiveNothing));
     public static string LiveLost => Get(nameof(LiveLost));
     public static string LiveLostCompleted => Get(nameof(LiveLostCompleted));
@@ -198,6 +200,7 @@ internal static class Strings
     public static string ScreenRefresh => Get(nameof(ScreenRefresh));
     public static string ScreenRestart => Get(nameof(ScreenRestart));
     public static string ScreenNoAccess => Get(nameof(ScreenNoAccess));
+    public static string ScreenTested => Get(nameof(ScreenTested));
     public static string ScreenNoWindows => Get(nameof(ScreenNoWindows));
     public static string ScreenElevated => Get(nameof(ScreenElevated));
     public static string ScreenMasksUnknown => Get(nameof(ScreenMasksUnknown));

@@ -402,6 +402,7 @@ public sealed class ShellEditorTests
         TaggedTrackingTextRange<CodeLensTag>[] created = [.. await CreateTagsAsync(tagger, view.Document)];
         Assert.HasCount(2, created);
         TaggedTrackingTextRange<CodeLensTag> tag = created[0];
+        Assert.AreEqual(Strings.NotRun, created[1].Tag.Properties![ScenarioTagger.ResultProperty]);
         Assert.AreEqual((Text.IndexOf("Scenario", StringComparison.Ordinal), "Scenario: save"), (tag.Start, tag.Tag.Description));
         Assert.IsTrue(tag.Tag.DisplayBeforeCreatingCodeLenses);
 
@@ -417,11 +418,11 @@ public sealed class ShellEditorTests
             using CodeLens lens = (await provider.TryCreateCodeLensAsync(scenario, place, Token))!;
             labels.Add((await lens.GetLabelAsync(place, Token)).Text);
             labels.Add((await lens.GetLabelAsync(empty, Token)).Text);
-            if (lens is InvokableCodeLens action)
-            {
-                await action.ExecuteAsync(empty, studio.Context(), Token);
-                await action.ExecuteAsync(place, studio.Context(), Token);
-            }
+
+            // Visual Studio refuses a lens that only derives from CodeLens.
+            InvokableCodeLens action = Assert.IsInstanceOfType<InvokableCodeLens>(lens);
+            await action.ExecuteAsync(empty, studio.Context(), Token);
+            await action.ExecuteAsync(place, studio.Context(), Token);
         }
 
         CollectionAssert.AreEqual(new[] { "passed", string.Empty, Strings.RunAction, Strings.RunAction, Strings.DebugAction, Strings.DebugAction }, labels);

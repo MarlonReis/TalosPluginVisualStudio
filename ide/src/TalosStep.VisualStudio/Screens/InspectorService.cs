@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TalosStep.Ide.Protocol;
+using TalosStep.VisualStudio.Configuration;
 using TalosStep.VisualStudio.Hosting;
 using TalosStep.VisualStudio.Shell;
 
@@ -32,6 +34,24 @@ internal sealed class InspectorService(InspectorHost inspector, HostService host
         }
 
         return new MaskList([.. found.SelectMany(list => list.Ids).Distinct(StringComparer.Ordinal)], found.All(list => list.IsCertain));
+    }
+
+    /// <summary>The process names of the applications that the test projects of the solution start.</summary>
+    public async Task<IReadOnlyList<string>> ListApplicationsAsync(CancellationToken cancellationToken)
+    {
+        List<string> found = [];
+        foreach (string project in await shell.ListTestProjectsAsync(cancellationToken))
+        {
+            ReadSettingsRequest request = new() { Path = Path.Combine(Path.GetDirectoryName(project)!, SettingsFinder.FileName) };
+            SettingsResult settings = await host.InvokeAsync<SettingsResult>(ProtocolInfo.ReadSettingsMethod, request, cancellationToken);
+            string? application = settings.Settings.FirstOrDefault(item => item.Name == "application")?.Value;
+            if (application is not null)
+            {
+                found.Add(Path.GetFileNameWithoutExtension(application.Split('\\', '/')[^1]));
+            }
+        }
+
+        return found;
     }
 
     /// <summary>Starts the inspector again after it failed too many times.</summary>

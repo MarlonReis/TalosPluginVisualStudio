@@ -369,6 +369,10 @@ internal sealed class LiveModel : NotifyPropertyChangedObject, IDisposable
         }
     }
 
+    /// <summary>The framework checks the files of the attempt first. When one is wrong it starts nothing and writes no evidence.</summary>
+    private static bool FailedBeforeLaunch(LiveCase item) =>
+        item is { Outcome: CaseOutcome.Failed, EvidenceFolder: null, Processes.Count: 0 } && item.Steps.All(step => step.Commands.Count == 0);
+
     private static bool IsActive(LiveCase item) => item is { View: LiveView.Live, IsFinished: false };
 
     private void OnRunChanged(RunInfo run)
@@ -413,7 +417,7 @@ internal sealed class LiveModel : NotifyPropertyChangedObject, IDisposable
             : item.View == LiveView.Waiting && runs.StateOf(item.CaseId) is { } waiting ? UsageText.Of(waiting)
             : Strings.LiveRunning;
         Message = LiveTexts.View(item is { View: LiveView.Live or LiveView.Waiting, IsFinished: false } && isOver ? item with { View = LiveView.Lost } : item, isDone);
-        Cause = LiveTexts.Cause(item.Cause) ?? string.Empty;
+        Cause = LiveTexts.Cause(item.Cause) ?? (isDone && FailedBeforeLaunch(item) ? Strings.LiveNotLaunched : string.Empty);
         HasEvidence = item is { Outcome: not (null or CaseOutcome.Passed), EvidenceFolder: not null };
         TimeSpan next = nodes.Any(node => node.State == LiveState.Running) ? _interval : Timeout.InfiniteTimeSpan;
         timer.Change(next, next);

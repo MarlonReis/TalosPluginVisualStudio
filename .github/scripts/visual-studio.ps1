@@ -127,6 +127,34 @@ dotnet build Trial.sln | Out-Host
 Check 'The trial solution builds outside Visual Studio' ($LASTEXITCODE -eq 0)
 Pop-Location
 
+# The documented way to run a .bat file before and after the application. A .bat by itself is refused before anything starts.
+$scripts = Join-Path $env:RUNNER_TEMP 'With scripts'
+New-Item -ItemType Directory -Force $scripts | Out-Null
+Set-Content "$scripts\Before.bat" '@echo before> before.txt'
+Set-Content "$scripts\After.bat" '@echo after> after.txt'
+Push-Location $env:RUNNER_TEMP
+dotnet new talosstep-uitest -n Scripts.UiTests -o Scripts.UiTests --lifecycle true --application "$trial\ShopProgram\Shop.exe" --windowTitle MainWindow | Out-Host
+$setup = Join-Path $env:RUNNER_TEMP 'Scripts.UiTests\ApplicationSetup.cs'
+$template = Get-Content $setup -Raw
+function Run-Scripts([string]$before, [string]$after) {
+    Remove-Item "$scripts\*.txt" -ErrorAction SilentlyContinue
+    Set-Content $setup ($template -replace '// \.BeforeLaunch.*', ".BeforeLaunch(setup => setup.Run($before))" -replace '// \.AfterExit.*', ".AfterExit(after => after.Run($after))")
+    $output = dotnet run --project Scripts.UiTests -- --filter 'TestCategory=SAMPLE-001' 2>&1 | Out-String
+    Write-Host $output
+    [pscustomobject]@{ Code = $LASTEXITCODE; Output = $output; Before = Test-Path "$scripts\before.txt"; After = Test-Path "$scripts\after.txt" }
+}
+$cmd = '@"C:\Windows\System32\cmd.exe", "/d", "/c", @"cd /d ' + $scripts + ' && call '
+$result = Run-Scripts "$($cmd)Before.bat`"" "$($cmd)After.bat`""
+Check 'A .bat file runs before and after the application through cmd.exe' ($result.Code -eq 0 -and $result.Before -and $result.After) "exit code $($result.Code), before $($result.Before), after $($result.After)"
+$result = Run-Scripts "@`"$scripts\Before.bat`"" "@`"$scripts\After.bat`""
+Check 'A .bat file by itself is refused with its reason in the output' ($result.Code -ne 0 -and !$result.Before -and $result.Output -match 'extension is not supported') "exit code $($result.Code), before $($result.Before)"
+Pop-Location
+
+# Visual Studio also shows the templates of dotnet new. Without this, the test could not tell that the extension brings its own.
+dotnet new uninstall TalosStep.Templates | Out-Host
+$others = dotnet new list talosstep 2>&1 | Out-String
+Check 'Only the extension has the template' ($others -notmatch 'talosstep-uitest')
+
 # 3. Open it
 $activity = Join-Path $Output 'activity.xml'
 $program = Start-Process (Join-Path $studio.installationPath 'Common7\IDE\devenv.exe') -ArgumentList "`"$trial\Trial.sln`"", '/NoSplash', '/Log', "`"$activity`"" -PassThru
@@ -184,6 +212,9 @@ if ($dte) {
         $null = $dte.ItemOperations.OpenFile($code)
         Start-Sleep 20
         Picture 'code'
+        foreach ($pane in $dte.ToolWindows.OutputWindow.OutputWindowPanes) {
+            if ($pane.Name -match 'Talos') { $area = $pane.TextDocument; Say "Output of $($pane.Name): $($area.StartPoint.CreateEditPoint().GetText($area.EndPoint))" }
+        }
         Say "Usages above the definitions: $(@(All-Texts | Where-Object { $_ -match 'used by' }) -join ' | ')"
     } catch { Check 'A feature file opens' $false $_.Exception.Message }
 }
@@ -290,7 +321,60 @@ if ($dte) {
     } catch { Say "The output channel was not read: $($_.Exception.Message)" }
 }
 
-# 9. What Visual Studio wrote about the extension
+# 9. The template in the standard dialog, where most users look for it
+function Find-Anywhere([string]$pattern, $type) {
+    $condition = [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $type)
+    foreach ($window in Windows-Of $program.Id) {
+        $found = @($window.FindAll($scope::Descendants, $condition)) | Where-Object { $_.Current.Name -match $pattern -and $_.Current.IsEnabled } | Select-Object -First 1
+        if ($found) { return $found }
+    }
+}
+try {
+    $main.SetFocus()
+    [System.Windows.Forms.SendKeys]::SendWait('^+n')
+    Start-Sleep 15
+    $search = Find-Anywhere 'Search for templates' ([System.Windows.Automation.ControlType]::Edit)
+    if ($search) { $search.SetFocus() } else { Say 'No search box'; [System.Windows.Forms.SendKeys]::SendWait('%s') }
+    Start-Sleep 1
+    [System.Windows.Forms.SendKeys]::SendWait('TalosStep')
+    Start-Sleep 12
+    Picture 'template'
+    $item = Find-Anywhere 'TalosStep UI Test Project' ([System.Windows.Automation.ControlType]::ListItem)
+    Check 'Create a new project shows the TalosStep template' ($null -ne $item)
+    if ($item) {
+        $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        $started = Get-Date
+        foreach ($page in 1..4) {
+            Start-Sleep 5
+            Picture "template-page-$page"
+            $create = Find-Anywhere '^Create$' ([System.Windows.Automation.ControlType]::Button)
+            if ($create) { Press $create; break }
+            $next = Find-Anywhere '^Next$' ([System.Windows.Automation.ControlType]::Button)
+            if ($next) { Press $next }
+        }
+        Start-Sleep 60
+        Picture 'template-created'
+        $made = Get-ChildItem "$env:USERPROFILE\source", $trial -Recurse -Filter talosstep.json -ErrorAction SilentlyContinue | Where-Object { $_.CreationTime -gt $started -and $_.FullName -notmatch '\\(bin|obj)\\' } | Select-Object -First 1
+        Check 'The template of the standard dialog creates a project' ($null -ne $made) $made.FullName
+        if ($made) {
+            Get-ChildItem $made.DirectoryName | ForEach-Object { Say "  $($_.Name)" }
+            Say (Get-Content $made.FullName -Raw)
+            dotnet build $made.DirectoryName | Out-Host
+            Check 'That project builds' ($LASTEXITCODE -eq 0)
+        }
+    }
+} catch { Check 'Create a new project shows the TalosStep template' $false $_.Exception.Message; Picture 'template-error' }
+
+# The log of the process of the extension
+Get-ChildItem "$env:TEMP\VSLogs", "$env:LOCALAPPDATA\Temp\VSLogs" -File -ErrorAction SilentlyContinue | Sort-Object FullName -Unique | ForEach-Object {
+    $file = $_.Name
+    try {
+        $stream = [IO.File]::Open($_.FullName, 'Open', 'Read', 'ReadWrite'); $text = [IO.StreamReader]::new($stream).ReadToEnd(); $stream.Close()
+        [regex]::Matches($text, '[^<>]*(TalosStep|talosStep\.)[^<>]*(Exception|Error|ailed to)[^<>]*') | Select-Object -First 8 | ForEach-Object { Say "Log $file`: $(($_.Value -replace '\s+', ' ')[0..500] -join '')" }
+    } catch { }
+}
+
+# 10. What Visual Studio wrote about the extension
 if (Test-Path $activity) {
     try {
         ([xml](Get-Content $activity -Raw)).activity.entry | Where-Object { $_.type -eq 'Error' -or "$($_.description)" -match 'TalosStep' } | Select-Object -First 40 | ForEach-Object { Say "Activity $($_.type): $($_.source) $(("$($_.description)" -split '\r?\n' | Select-Object -First 4) -join ' / ')" }

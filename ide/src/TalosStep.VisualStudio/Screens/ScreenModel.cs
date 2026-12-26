@@ -103,16 +103,24 @@ internal abstract class ScreenModel : NotifyPropertyChangedObject
     /// <summary>Reads the windows when the user opens this one.</summary>
     public Task OpenAsync(CancellationToken cancellationToken) => RunAsync(ListWindowsAsync, cancellationToken);
 
-    /// <summary>Reads the windows. An application of the administrator is listed, but it cannot be read.</summary>
+    /// <summary>
+    /// Reads the windows. The application of the tests comes first, and it is chosen when it has one window. An application of the
+    /// administrator is listed, but it cannot be read.
+    /// </summary>
     public async Task ListWindowsAsync(CancellationToken cancellationToken)
     {
         ScreenWindowList list = await Service.InvokeAsync<ScreenWindowList>(ProtocolInfo.ScreenWindowsMethod, new EmptyRequest(), cancellationToken);
-        Known = list.Windows;
+        IReadOnlyList<string> tested = await Service.ListApplicationsAsync(cancellationToken);
+        bool IsTested(ScreenWindow window) => tested.Contains(window.Process, StringComparer.OrdinalIgnoreCase);
+        ScreenWindow[] own = [.. list.Windows.Where(IsTested)];
+        Known = [.. own, .. list.Windows.Where(window => !IsTested(window))];
         string kept = selectedWindow;
         Windows.Clear();
-        Windows.AddRange(list.Windows.Select(window => new FilterChoice(
-            window.Id, $"{window.Title} ({window.Process}){(window.IsAccessible ? string.Empty : " - " + Strings.ScreenNoAccess)}")));
-        SelectedWindow = list.Windows.Any(window => window.Id == kept) ? kept : string.Empty;
+        Windows.AddRange(Known.Select(window => new FilterChoice(window.Id, string.Concat(
+            $"{window.Title} ({window.Process})",
+            IsTested(window) ? " - " + Strings.ScreenTested : string.Empty,
+            window.IsAccessible ? string.Empty : " - " + Strings.ScreenNoAccess))));
+        SelectedWindow = Known.Any(window => window.Id == kept) ? kept : own is [var only] ? only.Id : string.Empty;
         RaiseNotifyPropertyChangedEvent(nameof(SelectedWindow));
         await ReadMasksAsync(cancellationToken);
         Message = list.Windows.Count == 0 ? Strings.ScreenNoWindows : SelectedWindow.Length == 0 ? Strings.ScreenChoose : string.Empty;

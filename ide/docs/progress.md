@@ -13,7 +13,7 @@ Last verification: 2026-12-23, macOS (arm64), .NET SDK 10.0.404, `Release`.
 | 1. Review of the 15 features | See **Review of the features** | macOS | Gaps fixed and gaps left | Verified by reading, Pending in Visual Studio |
 | 2. `ide/production.json` and `TalosStep.Quality modules`. A project outside the manifest fails | `ExtensionGateTests` (Q) | macOS | `module-coverage.json` of the run below | Verified |
 | 3. Mutation of the portable modules | `AssemblyCampaignTests` (Q), campaign | macOS | See **Mutation** | Verified on macOS, Linux and Windows |
-| 4. Tests in an experimental instance | None | Windows | Not written, because no Windows was available to try them. [manual-tests.md](manual-tests.md) has the steps | Pending |
+| 4. Tests in a real Visual Studio | `ide-visual-studio.yml`: installs the package, opens the windows, creates a project and runs cases | Windows, 2022 (17.14.46) and 2026 (18.13.0) | Run 51965953002: 0 failed checks. [manual-tests.md](manual-tests.md) has the steps for a person | Verified for what the workflow does, the rest Pending |
 | 5. Performance | `PerformanceTests`, `CasesTests.TwoThousandCasesAreFast` (VS), one hour of use | macOS | [performance.md](performance.md) | Verified outside Visual Studio |
 | 5. Activation, drawing and the inspector | Manual test, step 46 | Windows | None | Pending |
 | 6. Opening a malicious solution runs nothing of it | `SecurityTests`, `AboutServiceTests.ASolutionCannotChooseTheProgramBehindDotnet` (VS) | macOS | A sample that runs a command in each place that MSBuild offers | Verified |
@@ -48,7 +48,7 @@ Gaps that are left:
 
 | Feature | Gap |
 |---|---|
-| All | Nothing was ever opened in Visual Studio. Every window, menu, color and icon is Pending |
+| All | `ide-visual-studio.yml` opens the windows in Visual Studio 2022 and 2026. No person has completed the manual tests, so colors, icons, keyboard and screen reader are Pending |
 | 3 | Which CodeLens place works in C# of 17.14 is not known |
 | 5 | An "Invalid step argument" is not found while typing |
 | 5 | The Visual Studio packages of 17.14 have no documented way to ask if a solution is in a trusted location, so the user writes the folders again in the TalosStep options |

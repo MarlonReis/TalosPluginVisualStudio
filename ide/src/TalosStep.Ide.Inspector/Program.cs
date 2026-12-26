@@ -13,7 +13,7 @@ internal static class Program
     private static readonly TimeSpan _connectTimeout = TimeSpan.FromSeconds(30);
 
     /// <summary>A step of a test polls for much longer, but an application that needs this time for one question hangs.</summary>
-    private static readonly TimeSpan _callLimit = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan _callLimit = TimeSpan.FromSeconds(45);
 
     [MTAThread]
     internal static int Main(string[] args)
