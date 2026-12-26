@@ -129,13 +129,14 @@ jobs:
           name: marketplace
           path: marketplace
 
-      # The publisher tool of Microsoft, the same version that builds the extension. The hash stops a different file.
+      # The publisher tool of Microsoft. It is newer than the one that builds the extension, because the trusted publishing of 18.11 and
+      # 18.12 sends no api-version and the Marketplace refuses it. The hash stops a different file.
       - name: Get the publisher tool
         shell: pwsh
         env:
-          TOOL_SHA512: e0266cf45d9c0bf8afb86303954389cd0d858022b5861cfd447700b7d19cbcd7ebbf5f8169147021f44e9d0a0ed65927dd004852a64a13b4d8b3c76d995811ee
+          TOOL_SHA512: 87c7323bd42d571e2ef095551f65ae6f008de5ca924f03d9c25582144525b24d538d848093a80f4a58e20e021d29c5dc202c5722c38edd6ccb42c87123a08baf
         run: |
-          Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.vssdk.buildtools/18.11.1098/microsoft.vssdk.buildtools.18.11.1098.nupkg' -OutFile tool.zip
+          Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.vssdk.buildtools/18.13.1091/microsoft.vssdk.buildtools.18.13.1091.nupkg' -OutFile tool.zip
           if ((Get-FileHash tool.zip -Algorithm SHA512).Hash -ne $env:TOOL_SHA512) { Write-Output '::error::Unexpected publisher tool.'; exit 1 }
           Expand-Archive tool.zip tool
 
