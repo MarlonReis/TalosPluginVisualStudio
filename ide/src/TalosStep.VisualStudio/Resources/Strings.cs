@@ -139,6 +139,8 @@ internal static class Strings
     public static string MarkRun => Get(nameof(MarkRun));
     public static string RunTitle => Get(nameof(RunTitle));
     public static string LiveCase => Get(nameof(LiveCase));
+    public static string LiveNotLaunched => Get(nameof(LiveNotLaunched));
+
     public static string LiveNothing => Get(nameof(LiveNothing));
     public static string LiveLost => Get(nameof(LiveLost));
     public static string LiveLostCompleted => Get(nameof(LiveLostCompleted));

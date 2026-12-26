@@ -251,6 +251,33 @@ public sealed class LiveModelTests
         Assert.AreEqual("A-1", model.Selected);
     }
 
+    /// <summary>For example, a .bat file in BeforeLaunch. The framework refuses it and starts nothing.</summary>
+    [TestMethod]
+    public async Task ACaseThatFailsBeforeTheLaunchSaysWhatToCheck()
+    {
+        LiveCase failed = Case(Step(1, LiveState.NotRun)) with { Outcome = CaseOutcome.Failed };
+        await SendAsync(failed);
+        Assert.AreEqual(string.Empty, model.Cause);
+        failed = failed with { IsFinished = true };
+        await SendAsync(failed);
+        Assert.AreEqual((Strings.Failed, Strings.LiveNotLaunched), (model.State, model.Cause));
+        StringAssert.Contains(model.Cause, "cmd.exe");
+
+        LiveProcess application = new() { Phase = LifecyclePhase.Application, Order = 1, State = "Started" };
+        LiveCase[] started =
+        [
+            failed with { Outcome = CaseOutcome.Passed },
+            failed with { EvidenceFolder = "/evidence" },
+            failed with { Processes = [application] },
+            failed with { Steps = [Step(1, LiveState.Failed, Command(1, "Click", LiveState.Failed))] },
+        ];
+        foreach (LiveCase item in started)
+        {
+            await SendAsync(item);
+            Assert.AreEqual(string.Empty, model.Cause);
+        }
+    }
+
     [TestMethod]
     public async Task TheLifecycleHasFourColumns()
     {

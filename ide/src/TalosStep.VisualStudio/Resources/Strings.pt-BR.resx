@@ -187,6 +187,7 @@
   <data name="MarkRun" xml:space="preserve"><value>Executar {0}: {1}</value></data>
   <data name="RunTitle" xml:space="preserve"><value>Execução do TalosStep</value></data>
   <data name="LiveCase" xml:space="preserve"><value>Caso</value></data>
+  <data name="LiveNotLaunched" xml:space="preserve"><value>O caso falhou antes de iniciar qualquer coisa. Confira se a aplicação e cada arquivo em BeforeLaunch e AfterExit existem. Um comando precisa ser um arquivo .exe, ou um .sh com UseBash. Para executar um .bat ou .cmd, chame C:\Windows\System32\cmd.exe com /c. O erro completo está na janela Saída, em TalosStep.</value></data>
   <data name="LiveNothing" xml:space="preserve"><value>Inicie um caso para ver os passos aqui.</value></data>
   <data name="LiveLost" xml:space="preserve"><value>Visualização ao vivo perdida. O teste continua, e os passos que faltam aparecem quando ele terminar.</value></data>
   <data name="LiveLostCompleted" xml:space="preserve"><value>Visualização ao vivo perdida. Os passos foram completados com os arquivos de evidência.</value></data>

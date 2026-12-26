@@ -118,6 +118,7 @@ Typed text is recorded only when you ask for it, one field at a time. A password
 | The colors appear, but a step has no definition | Look at the project in **Cases**. A reference that is only known after an evaluation needs its folder in **Folders to evaluate with MSBuild** |
 | Another extension also changes the feature files | Turn one of them off. In TalosStep: **Use the TalosStep editor for feature files** |
 | No case runs, or the result is missing | Build the project first and read the build output. A missing result file is never shown as a success |
+| The case failed before anything started | A file of the attempt is missing or has a type that TalosStep does not run. `BeforeLaunch` and `AfterExit` accept `.exe` files. Run a `.bat` file with `.Run(@"C:\Windows\System32\cmd.exe", "/d", "/c", @"cd /d C:\Folder && call Script.bat")` |
 | **This test sent no live data** | Update the `TalosStep*` packages of the test project |
 | The evidence has no video | Look at the notice in the window. Older runs may have only the picture of the failure |
 | The inspector does not list a window | It may be minimized or run as administrator. Start the application without administrator rights |
