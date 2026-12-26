@@ -1,0 +1,1483 @@
+12/26/2026 8:16:04 PM - Microsoft VSIX Installer
+12/26/2026 8:16:04 PM - -------------------------------------------
+12/26/2026 8:16:04 PM - vsixinstaller.exe version:
+12/26/2026 8:16:04 PM - 18.13.1091+41185ac8f5
+12/26/2026 8:16:04 PM - -------------------------------------------
+12/26/2026 8:16:04 PM - Command line parameters:
+12/26/2026 8:16:04 PM - C:\Program Files (x86)\Microsoft Visual Studio\Installer\resources\app\ServiceHub\Services\Microsoft.VisualStudio.Setup.Service\VsixInstaller\VSIXInstaller.exe,/quiet,/instanceIds:5a125ac1,/logFile:TalosStep-install-2026.log,D:\a\TalosPluginVisualStudio\TalosPluginVisualStudio\package\TalosStep.VisualStudio.vsix
+12/26/2026 8:16:04 PM - -------------------------------------------
+12/26/2026 8:16:04 PM - Microsoft VSIX Installer
+12/26/2026 8:16:04 PM - -------------------------------------------
+12/26/2026 8:16:07 PM - Initializing Install...
+12/26/2026 8:16:08 PM - Found installed product - Visual Studio Enterprise 2026
+12/26/2026 8:16:09 PM - Failed to get 'IVsAppCommandLine' service
+12/26/2026 8:16:09 PM - Local compatibility list path: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml - Timestamp: 134416762903253466
+12/26/2026 8:16:09 PM - Installed compatibility list path: C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\Shell\CompatibilityList.xml - Timestamp: 134416738581727459
+12/26/2026 8:16:09 PM - Using local compatibility list file at 'C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml'.
+12/26/2026 8:16:09 PM - Try downloading compatibility list file.
+12/26/2026 8:16:09 PM - Visual Studio Version: 18.13.12503.80
+12/26/2026 8:16:09 PM - Parsing compatibility list file - C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - SolutionErrorVisualizer.a392f96b-6b33-4b53-b4bb-3376a05f986c
+Extension Version - (,2.1)
+Extension Action - Disable
+Product Version - [15.0,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - 5fb7364d-2e8c-44a4-95eb-2a382e30fec9
+Extension Version - (,2.9)
+Extension Action - Disable
+Product Version - [14.0.25420.1,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - 3a012d4e-6057-4e7c-8123-6d4be1d4723c-RC
+Extension Version - (,1.0)
+Extension Action - Disable
+Product Version - [14.0.22528,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - 3a012d4e-6057-4e7c-8123-6d4be1d4723c
+Extension Version - (,42.42.42.42)
+Extension Action - Disable
+Product Version - (,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - DeploymentProject.14.0.VSIX.42D3833A-56C3-440E-8127-558CCE16AE00
+Extension Version - (,2.6)
+Extension Action - Warning
+Product Version - [14.0.23010,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - 177DDE05-53AD-4611-A5A7-1D52F75AA3F0
+Extension Version - (,2.6)
+Extension Action - Warning
+Product Version - [14.0.23010,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - VSColorThemeEditor.26c6a2c2-1956-480f-845d-c32d9a14e1b4
+Extension Version - (,)
+Extension Action - Warning
+Product Version - [16.0.28608.199,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - Microsoft.VisualStudio.EdgeDevTools
+Extension Version - [17.2.25.21968,)
+Extension Action - Disable
+Product Version - [17.5.33209.295,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - GitHub.Copilot
+Extension Version - [0.0.1,)
+Extension Action - Disable
+Product Version - [17.10.34720,)
+Disable During Update Configuration - True
+Incompatible Reason - Copilot Transition
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - VS.GitHub.Copilot
+Extension Version - [0.0.1,)
+Extension Action - Disable
+Product Version - [17.10.34720,)
+Disable During Update Configuration - True
+Incompatible Reason - Copilot Transition
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - VS.GitHub.Copilot.Service
+Extension Version - [0.0.1,)
+Extension Action - Disable
+Product Version - [17.10.34720,)
+Disable During Update Configuration - True
+Incompatible Reason - Copilot Transition
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - NuGetSolver.ecccc3de-a53e-4834-8b5d-7f07b8633436
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - Microsoft.NET.UpgradeAssistant
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11018.21,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - Microsoft.AppCAT
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11018.21,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - Microsoft.GitHub.Copilot.Upgrade.NET
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11018.21,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - AppModernizationForDotNet
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11026.187,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - Microsoft.VisualStudio.LiveShare.2022
+Extension Version - (,)
+Extension Action - Disable
+Product Version - [18.11.12403.381,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Found extension in incompatibility list
+Extension ID - TimeStampMargin2022.255e8b14-4a53-4eb7-89a7-7ab741c1f612
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.3.11304.161,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:09 PM - Compatibility list file in server is different from local path.
+12/26/2026 8:16:09 PM - Compatibility list file downloaded - C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml
+12/26/2026 8:16:09 PM - Using AlwaysInvalidCacheInvalidationHandler for VSIXInstaller host.
+12/26/2026 8:16:10 PM - User extensions root: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions
+12/26/2026 8:16:10 PM - Application extensions root: C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Retaining extension 'Microsoft.Modernization.MigrateToAzure' between cache rebuilds.
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Running extension locator 'PerUserExtensionLocator' because the per-user invalidation handler was invalidated
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Running extension locator 'PerMachineExtensionLocator' because the per-instance invalidation handler was invalidated
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Running extension locator 'PerUserSdkExtensionLocator' because the current cache was invalidated.
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Running extension locator 'PerMachineSdkExtensionLocator' because the current cache was invalidated.
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Running extension locator 'VisualStudioExtensibilityExtensionStartupLocator+PerMachine' because the per-instance invalidation handler was invalidated
+12/26/2026 8:16:11 PM - Cache invalidated by 'AlwaysInvalidCacheInvalidationHandler'
+12/26/2026 8:16:11 PM - Running extension locator 'VisualStudioExtensibilityExtensionStartupLocator+PerUser' because the per-user invalidation handler was invalidated
+12/26/2026 8:16:11 PM - Capping recursion at 5 directories in each extension root 'C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions' due to 'default limit behavior'.
+12/26/2026 8:16:11 PM - Capping recursion at 5 directories in each extension root 'C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions' due to 'default limit behavior'.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\0eljws52.30y\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\13asu3as.ldj\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\2djmdj1a.qs1\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\3jrhpadu.t3w\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\4blpmlax.e3w\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\52jryu5k.13l\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\a13rb3tq.l1x\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\awdstdg5.zla\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\c1fdqost.uo1\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\cxg0bzpu.gtq\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\djmzbqxj.smx\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\du2paapp.mrg\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\eddogg0w.sk2\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\eqahidlq.vvr\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\frxn04uo.emo\extension.vsixmanifest.
+12/26/2026 8:16:11 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\gjkup0ol.iwi\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\glw4rmma.ojw\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\h4g0r0d4.l4v\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\jh2p1m04.ol3\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft.Vsix.TemplatesPackage\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\oy0h1gjl.1jk\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\pihg5p3e.01g\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\pmzwt5ad.vrq\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\rx4ok5yd.izf\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\tbs1tv2p.ce1\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\TestPlatform\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\tsqzxs1t.il3\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\uill130r.pzb\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\v3elbbla.l1z\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\vqtbay22.1dd\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\VSSDK\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\w2i3qdaz.311\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\WDK\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\.NetNative\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\AppCAT\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Aspire\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\ClickOnce\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\ConnectedServices\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Cookiecutter\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Copilot\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\CopilotUpgradeAgent\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\DebugAdapterHost\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\DebuggerServices\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\IntelliCode\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\IntelliCode.CSharp\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\JavaScript\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\ManagedProjectSystem\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Portable Library Tools\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Publish\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\ResourceExplorer\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\TailoredProjectServices\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\TemplateEngine\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\TSModernizer\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\UpgradeAssistant\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Visual Studio Tools for Unity\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\WCF Connected Service\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web Tools\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web Tools JSON\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web Tools Languages Shared\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web Tools Shared\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\VSSDK\ProjectSystem\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\ADL Tools\2.6.5000.0\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\AppInsights\Contracts\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\AppInsights\Core\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Architecture Tools\ArchitectureExplorerPackage\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Architecture Tools\GraphDocumentPackage\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Architecture Tools\Repository\extension.vsixmanifest.
+12/26/2026 8:16:12 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\CodeSense\Framework\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Graphics\Debugger\Extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Maui\Android.Designer\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Maui\AndroidDeviceManager\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Maui\AndroidSdkManager\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Maui\Designer\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Maui\Forms.Previewer\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Maui\Maui.VisualStudio\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Modeling\18.0\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\NodeJsTools\NodeJsTools\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\NodeJsTools\TestAdapter\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Python\Core\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Python\Django\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Python\Profiling\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SQLDB\SSDTUpdate\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SQLDB\Vsix\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SQLEditor\Vsix\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\TestTools\Fakes\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Unit Test Explorer\TestWIExtension\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\VC\ClassWizard\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web\Mvc\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web Tools\Azure\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web Tools\Library Manager\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Windows Azure Tools\SnapshotViewer\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Workflow Manager\1.0\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\DSL SDK\Designer Wizard\18.0\extension.vsixmanifest.
+12/26/2026 8:16:13 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\DSL SDK\DSL Designer\18.0\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\BCS\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\BDC\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\Bootstrapper\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\ControlsIntelliSense\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\Explorer\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\ListDesigner\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\Project\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\RemoteCommands\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\WFDesignerSupport\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web\Mvc\Scaffolding\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web Tools\Azure\Package\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\Web Tools\Azure\WebJobs\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\Microsoft\SharePoint\Extensions\V5\Explorer\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Capping recursion at 5 directories in each extension root 'C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions' due to 'default limit behavior'.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\DataDesign\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\AnalyzeCodeCoverage\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Asal\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\BIShared\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CallHierarchy\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ClientDiagnostics\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CodeAnalysis\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\DesignTools\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\DesktopBridge\extension.vsixmanifest.
+12/26/2026 8:16:14 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\EBF\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Editor\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ErrorList\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ExtensibilityDiagnostics\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ExtensibilityProject\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharp\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\FSharpTemplates\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\HotReload\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Identity\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\IdentityGS\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\IntelliTrace\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Interactive\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\InteractiveWindow\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\LanguageServer\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Markdown\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Microsoft.VisualStudio.Copilot.Contracts\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ModelBuilder\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\NavigateTo\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\NuGet\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\NuGetRecommender\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\OpenFolder\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Performance Tools\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Project\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ProjectServices\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ProjectSystemQuery\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\RazorLanguageServices\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ReferenceManager\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Search\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\SSAS\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\SSIS\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\SSRS\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TextMate\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TS7\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TSServer\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TypeScript\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\UniversalFlavor\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VSI\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Windows.Forms\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\WorkflowDesigner\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\WorkflowDesignerColors\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\XamlDiagnostics\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\XamlLanguageService\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\XamlTaskList\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\BenchmarkDotNet\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\CppBuildInsights\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\CPUSampling\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\Database\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\Debugger\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\DiagnosticsHub\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\DotNetAsync\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\DotNetCounters\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\DotNetObjectAlloc\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\EventsViewer\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\ExtensionManager\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\FileIO\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\Instrumentation\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\ParallelDebugger\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\PerfMarkers\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\Shell\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\TreeNavigation\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\UserMarks\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\GraphProviderPackage\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ASRExtensions\SharePoint\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\ClientDiagnostics\AppResponsiveness\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Client\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Linux\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\CMake\Linux.TestAdapter\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\EBF\TestExplorer\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Editorconfig\Command\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Editorconfig\Wizard\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\JSDiagnostics\Debugger\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Linux\Linux\extension.vsixmanifest.
+12/26/2026 8:16:15 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Linux\Shared\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\NuGet\MCP\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\RazorLanguageServices\ServiceHubCore\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\SCC Code Lenses\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TestWindow\Profiler\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VBCSharp\ExpressionEvaluators\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VBCSharp\LanguageServices\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VBCSharp\LiveUnitTesting\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VBCSharp\SourceBasedTestDiscovery\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\BlueprintConcordExtension\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\CodeLens\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\Copilot\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\Debugger\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\LanguageServer\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\Project\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\UnrealEngineTools\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\UnrealEngineToolsCodeLens\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VisualStudio\Editors\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\XamlDiagnostics\Maui\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\CppBuildInsights\Collector\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\Debugger\Visualizers\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\Providers\Analyzers\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\Providers\AssemblyMetadata\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\Providers\Core\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\Providers\ManagedProvider\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\Providers\NativeBinary\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\Providers\NativeCode\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\Providers\NativeProgressiveReveal\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\Providers\ProgressiveReveal\extension.vsixmanifest.
+12/26/2026 8:16:16 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Architecture Tools\Providers\Solution\extension.vsixmanifest.
+12/26/2026 8:16:17 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\extension.vsixmanifest.
+12/26/2026 8:16:17 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VBCSharp\LanguageServices\Core\extension.vsixmanifest.
+12/26/2026 8:16:17 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\VC\IDE\Unreal.Workspace\extension.vsixmanifest.
+12/26/2026 8:16:17 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\Web\Razor\v3.0\extension.vsixmanifest.
+12/26/2026 8:16:18 PM - Found extension manifest at C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\SSAS\Extensions\Microsoft\DaxEditor\extension.vsixmanifest.
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Cache.Service' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension 'Microsoft.VisualStudio.Cache.Service' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension '48FAED45-39EF-4C17-AC18-B3875ADAD266' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension '48FAED45-39EF-4C17-AC18-B3875ADAD266' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension '3DF0B260-1070-43D7-AEC0-EE83BC78EE66' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension '3DF0B260-1070-43D7-AEC0-EE83BC78EE66' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Copilot.Testing.UI' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension 'Microsoft.VisualStudio.Copilot.Testing.UI' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension 'Microsoft.SingleProjectMSIXPackagingTools.Dev17' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension 'Microsoft.SingleProjectMSIXPackagingTools.Dev17' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension '90B6AE2E-9BDC-4D22-A670-78978E6AE4DF' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension '90B6AE2E-9BDC-4D22-A670-78978E6AE4DF' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension 'mstestProjectTemplate' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension 'mstestProjectTemplate' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Package.ContainersTools' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension 'Microsoft.VisualStudio.Package.ContainersTools' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension 'Microsoft.Windows.CppWinRT.Dev17' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension 'Microsoft.Windows.CppWinRT.Dev17' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Package.NodeJs.9ecec6f7-3c09-4cb4-ab9c-54b1e65defee' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension 'Microsoft.VisualStudio.Package.NodeJs.9ecec6f7-3c09-4cb4-ab9c-54b1e65defee' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.AzureAgent.VS.Dev18' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension 'Microsoft.VisualStudio.AzureAgent.VS.Dev18' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:18 PM - Setting discovered per-machine extension '82e81c51-04b7-4681-91bb-87b6cf7c516b' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:18 PM - Extension '82e81c51-04b7-4681-91bb-87b6cf7c516b' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'Microsoft.TypeScript.3105e3af-f2c4-4ddc-be8e-d065c00a5be1' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'Microsoft.TypeScript.3105e3af-f2c4-4ddc-be8e-d065c00a5be1' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'Microsoft.WindowsAppSDK.Cs.Dev17' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'Microsoft.WindowsAppSDK.Cs.Dev17' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'MSTestDesktopVB.Microsoft.c6c7fff6-20cb-405d-9ad4-a60a6d0c55d9' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'MSTestDesktopVB.Microsoft.c6c7fff6-20cb-405d-9ad4-a60a6d0c55d9' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Tools.Applications.amd64' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'Microsoft.VisualStudio.Tools.Applications.amd64' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Copilot.Build.Analyzer' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'Microsoft.VisualStudio.Copilot.Build.Analyzer' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'GoogleTestAdapterVSIX.d3b8e668-8582-4be9-ab42-aaf872704ef3' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'GoogleTestAdapterVSIX.d3b8e668-8582-4be9-ab42-aaf872704ef3' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'WixToolset.VisualStudioExtension.Schemas3' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'WixToolset.VisualStudioExtension.Schemas3' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'Microsoft.Vsix.TemplatesPackage' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'Microsoft.Vsix.TemplatesPackage' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Templates.AssemblyInfo.Wizard' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'Microsoft.VisualStudio.Templates.AssemblyInfo.Wizard' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Containers.Tools.Extensions' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'Microsoft.VisualStudio.Containers.Tools.Extensions' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension 'EdgeDriverTest.0b43ac6b-e6ff-4afc-a5f6-286d41c046a6' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension 'EdgeDriverTest.0b43ac6b-e6ff-4afc-a5f6-286d41c046a6' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:19 PM - Setting discovered per-machine extension '462692d0-f184-44d2-b5d5-569566a551c8' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:19 PM - Extension '462692d0-f184-44d2-b5d5-569566a551c8' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'BoostUnitTestAdapter.95183667-1f65-419b-9cac-c9fbbed28f8b' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'BoostUnitTestAdapter.95183667-1f65-419b-9cac-c9fbbed28f8b' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'Microsoft.TestPlatform.VSIX.Microsoft.0e51abf6-9f5f-401e-a812-4043b87acabf' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'Microsoft.TestPlatform.VSIX.Microsoft.0e51abf6-9f5f-401e-a812-4043b87acabf' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Debugger.VsDbg.Integration.7B06A237-37E6-4260-A5D5-BC8C5BFC851D' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'Microsoft.VisualStudio.Debugger.VsDbg.Integration.7B06A237-37E6-4260-A5D5-BC8C5BFC851D' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'ef918f69-be54-4b44-b381-81d6cecef939' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'ef918f69-be54-4b44-b381-81d6cecef939' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'EdgeDriverTestDotNetCore.047a6d51-9322-4a4c-825b-5fe6cd48494c' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'EdgeDriverTestDotNetCore.047a6d51-9322-4a4c-825b-5fe6cd48494c' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'WixToolset.VisualStudioExtension.Dev17' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'WixToolset.VisualStudioExtension.Dev17' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.SDK' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'Microsoft.VisualStudio.SDK' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'HLSLTools-GameDev-dev17' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'HLSLTools-GameDev-dev17' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'Microsoft.Windows.DriverKit' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'Microsoft.Windows.DriverKit' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension '.NetNative.Microsoft.76F163D5-4A7A-47F7-9F5D-AA1743525C3F' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension '.NetNative.Microsoft.76F163D5-4A7A-47F7-9F5D-AA1743525C3F' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'Microsoft.Modernization.AppCAT' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'Microsoft.Modernization.AppCAT' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'E639B534-6B03-4AE9-B708-9162340B7D1B' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'E639B534-6B03-4AE9-B708-9162340B7D1B' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'ClickOnceProvider.13ff266c-3231-421f-870e-f31a8ca48395' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'ClickOnceProvider.13ff266c-3231-421f-870e-f31a8ca48395' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'ConnectedServices.897486C9-63BD-48D3-8A33-CB770FBD0723' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'ConnectedServices.897486C9-63BD-48D3-8A33-CB770FBD0723' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension '7B469DDE-BFCC-4975-9C6E-154583ED3672' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension '7B469DDE-BFCC-4975-9C6E-154583ED3672' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:22 PM - Setting discovered per-machine extension 'VisualStudio.GitHub.Copilot' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:22 PM - Extension 'VisualStudio.GitHub.Copilot' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'Microsoft.Modernization.UpgradeAgent' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'Microsoft.Modernization.UpgradeAgent' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Debugger.VSCodeDebuggerHost.Microsoft.42741dc7-574b-4d5b-b8d7-02b7d23cbc85' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'Microsoft.VisualStudio.Debugger.VSCodeDebuggerHost.Microsoft.42741dc7-574b-4d5b-b8d7-02b7d23cbc85' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Debugger.BrokeredServices' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'Microsoft.VisualStudio.Debugger.BrokeredServices' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'IntelliCode.VSIX.598224b2-b987-401b-8509-f568d0c0b946' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'IntelliCode.VSIX.598224b2-b987-401b-8509-f568d0c0b946' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.IntelliCode.CSharp' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'Microsoft.VisualStudio.IntelliCode.CSharp' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.JavaScript.ProjectSystem' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'Microsoft.VisualStudio.JavaScript.ProjectSystem' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'EDDCB5BE-3C18-444E-8E50-AE06CD345872' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'EDDCB5BE-3C18-444E-8E50-AE06CD345872' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension '10143FCD-81D4-434C-8360-6557F1C053E9' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension '10143FCD-81D4-434C-8360-6557F1C053E9' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'E9E7F832-34FD-43F8-BACF-39D21037E93A' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'E9E7F832-34FD-43F8-BACF-39D21037E93A' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ResourceExplorer' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'Microsoft.VisualStudio.ResourceExplorer' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'AC685232-AFCD-4F95-B058-7D4AAAC6E8B6' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'AC685232-AFCD-4F95-B058-7D4AAAC6E8B6' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.TailoredProjectServices.Debugger.dll' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'Microsoft.VisualStudio.TailoredProjectServices.Debugger.dll' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension '3B5EAFB3-87E4-4986-8924-D24DF860D894' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension '3B5EAFB3-87E4-4986-8924-D24DF860D894' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'TSModernizer.VisualStudio' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'TSModernizer.VisualStudio' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'Microsoft.Modernization.UpgradeAssistant' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'Microsoft.Modernization.UpgradeAssistant' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'VSTU18.0.b6546c9c-e5fe-4095-8d39-c080d9bd6a85' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'VSTU18.0.b6546c9c-e5fe-4095-8d39-c080d9bd6a85' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'WCFSVCREF.4E55C53D-1367-4057-9DA7-2507AFF68A55' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'WCFSVCREF.4E55C53D-1367-4057-9DA7-2507AFF68A55' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension '1D7A611D-F1E7-4E23-91D6-C64426EBE6B5' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension '1D7A611D-F1E7-4E23-91D6-C64426EBE6B5' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:23 PM - Setting discovered per-machine extension 'A7E9F2C1-8B4D-4F5E-9A3C-7D6E5F8A9B2C' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:23 PM - Extension 'A7E9F2C1-8B4D-4F5E-9A3C-7D6E5F8A9B2C' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension 'F8C3E2D1-9A6B-4F3E-8C7D-2E5F1A9B3C4E' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension 'F8C3E2D1-9A6B-4F3E-8C7D-2E5F1A9B3C4E' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension 'E8105105-1014-4688-9F62-52186FEBF19B' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension 'E8105105-1014-4688-9F62-52186FEBF19B' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Sdk.ProjectSystem' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension 'Microsoft.VisualStudio.Sdk.ProjectSystem' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension '1e906ff5-9da8-4091-a299-5c253c55fdc9' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension '1e906ff5-9da8-4091-a299-5c253c55fdc9' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension '7B66689B-28BD-4D2E-96CD-A76F120CA567' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension '7B66689B-28BD-4D2E-96CD-A76F120CA567' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension '6784BA9A-FE1E-4000-8357-DC3D9B2C27F9' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension '6784BA9A-FE1E-4000-8357-DC3D9B2C27F9' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension '1fafd918-ae4a-4602-8efa-bdb72a1d9f6c' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension '1fafd918-ae4a-4602-8efa-bdb72a1d9f6c' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension 'f95678de-1f4d-44ca-8307-c6e8c23b776e' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension 'f95678de-1f4d-44ca-8307-c6e8c23b776e' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension '2bf593c7-1727-49ba-85a0-f6a73ba6caee' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension '2bf593c7-1727-49ba-85a0-f6a73ba6caee' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension '157a4c97-f489-4efd-8700-3b50d586fa58' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension '157a4c97-f489-4efd-8700-3b50d586fa58' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension 'CDA2D886-5BCE-406D-BB46-08B20D3B3E96' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension 'CDA2D886-5BCE-406D-BB46-08B20D3B3E96' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:24 PM - Setting discovered per-machine extension 'Xamarin.VisualStudio.Android.Designer' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:24 PM - Extension 'Xamarin.VisualStudio.Android.Designer' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:26 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Android.DeviceManager' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:26 PM - Extension 'Microsoft.VisualStudio.Android.DeviceManager' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:26 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Android.SdkManager' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:26 PM - Extension 'Microsoft.VisualStudio.Android.SdkManager' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:26 PM - Setting discovered per-machine extension 'Xamarin.VisualStudio.Designer' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:26 PM - Extension 'Xamarin.VisualStudio.Designer' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:26 PM - Setting discovered per-machine extension 'Xamarin.VisualStudio.Forms.Editor' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:26 PM - Extension 'Xamarin.VisualStudio.Forms.Editor' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:26 PM - Setting discovered per-machine extension 'Xamarin.VisualStudio' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:26 PM - Extension 'Xamarin.VisualStudio' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:26 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Modeling.Extension' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:26 PM - Extension 'Microsoft.VisualStudio.Modeling.Extension' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:26 PM - Setting discovered per-machine extension 'FE8A8C3D-328A-476D-99F9-2A24B75F8C7F' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:26 PM - Extension 'FE8A8C3D-328A-476D-99F9-2A24B75F8C7F' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '{69795897-7116-44CA-B20F-958C56A5399C}' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '{69795897-7116-44CA-B20F-958C56A5399C}' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '96492FC7-7BC6-46F7-8559-66BB4E09FD1E' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '96492FC7-7BC6-46F7-8559-66BB4E09FD1E' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'a8637c34-aa55-46e2-973c-9c3e09afc17b' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'a8637c34-aa55-46e2-973c-9c3e09afc17b' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '81da0100-e6db-4783-91ea-c38c3fa1b81e' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '81da0100-e6db-4783-91ea-c38c3fa1b81e' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'C4D3BC8D-48FB-495D-BCA3-9539975C0B18' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'C4D3BC8D-48FB-495D-BCA3-9539975C0B18' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Data.Tools' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.Data.Tools' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Data.Tools.SqlEditor' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.Data.Tools.SqlEditor' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Fakes.Microsoft.7f7ad6f1-9647-4e72-bd6d-0222abbadf01' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Fakes.Microsoft.7f7ad6f1-9647-4e72-bd6d-0222abbadf01' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '6e008c95-9cf6-47cd-9ecd-cfdf33277f8c' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '6e008c95-9cf6-47cd-9ecd-cfdf33277f8c' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VCClassWizard.ClassWizardPackage' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VCClassWizard.ClassWizardPackage' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'EB5FC179-25CB-4644-A84A-DED3D3F8590B' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'EB5FC179-25CB-4644-A84A-DED3D3F8590B' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '614747DE-4215-4F0B-B663-DAC4DB7E44F8' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '614747DE-4215-4F0B-B663-DAC4DB7E44F8' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.Web.LibraryManager' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.Web.LibraryManager' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.SnapshotDebugger.03cacfb4-a900-400a-8545-e2be7f835124' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.SnapshotDebugger.03cacfb4-a900-400a-8545-e2be7f835124' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '62D8A625-1533-44DB-81C7-EC0CD2BA48BF' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '62D8A625-1533-44DB-81C7-EC0CD2BA48BF' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '3e55345b-039e-47c9-bb59-f8fe309200a1' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '3e55345b-039e-47c9-bb59-f8fe309200a1' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'd6803737-b58c-4e09-b555-edabe498debb' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'd6803737-b58c-4e09-b555-edabe498debb' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'CFD22C88-1369-4E6D-9AF0-215C70DDE97D' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'CFD22C88-1369-4E6D-9AF0-215C70DDE97D' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.SharePoint.Project.Extensions.BDC' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.SharePoint.Project.Extensions.BDC' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'F970C3F8-6E8A-43AF-BCA4-41B814B5A4A8' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'F970C3F8-6E8A-43AF-BCA4-41B814B5A4A8' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '3BFA0675-110A-42B9-BFB5-2A0445EB74CC' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '3BFA0675-110A-42B9-BFB5-2A0445EB74CC' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.SharePoint.Explorer.Extensions' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.SharePoint.Explorer.Extensions' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '9edcc1af-8aa7-481e-a39d-0515a4f22707' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '9edcc1af-8aa7-481e-a39d-0515a4f22707' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.SharePoint.Project.Extensions' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.SharePoint.Project.Extensions' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.SharePoint.Remote.Commands' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.SharePoint.Remote.Commands' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'AEF1EBE8-BA63-4163-92B9-71B526E37D5E' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'AEF1EBE8-BA63-4163-92B9-71B526E37D5E' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.AspNet.Scaffolding.Mvc.5.0' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.AspNet.Scaffolding.Mvc.5.0' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension '8B566E37-A2E1-4020-9D1A-1FEFFCFA9253' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension '8B566E37-A2E1-4020-9D1A-1FEFFCFA9253' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Web.AzureFunctions' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.Web.AzureFunctions' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.SharePoint.Explorer.Extensions.V5' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.SharePoint.Explorer.Extensions.V5' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.DataDesign' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.DataDesign' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'CodeCoverage.Microsoft.f47a268a-bba9-442d-ac61-eef97f906458' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'CodeCoverage.Microsoft.f47a268a-bba9-442d-ac61-eef97f906458' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:27 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.KeychainCredentialHelper' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:27 PM - Extension 'Microsoft.VisualStudio.KeychainCredentialHelper' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:28 PM - Setting discovered per-machine extension 'c38f38c8-d545-467c-b30f-2a021690d56b' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:28 PM - Extension 'c38f38c8-d545-467c-b30f-2a021690d56b' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:28 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Platform.CallHierarchy' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:28 PM - Extension 'Microsoft.VisualStudio.Platform.CallHierarchy' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:28 PM - Setting discovered per-machine extension 'ClientDiagnostics..ac2d8bbe-fced-4277-8f61-24cecafa06b6' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:28 PM - Extension 'ClientDiagnostics..ac2d8bbe-fced-4277-8f61-24cecafa06b6' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:28 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.CMake.VC.526FBDAA-5C95-4044-8131-A5B7057781B1' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:28 PM - Extension 'Microsoft.VisualStudio.CMake.VC.526FBDAA-5C95-4044-8131-A5B7057781B1' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.CodeAnalysis' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.CodeAnalysis' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.DesignTools.XamlDesignerHost' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.DesignTools.XamlDesignerHost' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.DesktopBridge.ProjectSystem.dll' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.DesktopBridge.ProjectSystem.dll' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Workspace.ExternalBuildFramework.F3641056-6B12-4C85-A36F-77736BEA3FC9' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.Workspace.ExternalBuildFramework.F3641056-6B12-4C85-A36F-77736BEA3FC9' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Platform.Editor' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.Platform.Editor' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ErrorList' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.ErrorList' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Extensibility.Diagnostics.91188533-639b-46e5-b9a9-7bb0b9cedbdb' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.Extensibility.Diagnostics.91188533-639b-46e5-b9a9-7bb0b9cedbdb' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Extensibility.Project' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.Extensibility.Project' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'VisualFSharp' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'VisualFSharp' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'VisualFSharpTemplates' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'VisualFSharpTemplates' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.HotReload' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.HotReload' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Identity' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.Identity' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.Developer.IdentityServiceGS' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.Developer.IdentityServiceGS' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'IntellitraceVsix.Microsoft.854B8E02-AB96-457B-9366-88FAE9C6AF84' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'IntellitraceVsix.Microsoft.854B8E02-AB96-457B-9366-88FAE9C6AF84' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'd5009e66-baab-4459-8792-31b287e829ba' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'd5009e66-baab-4459-8792-31b287e829ba' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension '1F42C6D0-F876-4AF0-8185-1BEB0A325BB2' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension '1F42C6D0-F876-4AF0-8185-1BEB0A325BB2' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.LanguageServer' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.LanguageServer' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Platform.Markdown' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.Platform.Markdown' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Copilot.Contracts' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'Microsoft.VisualStudio.Copilot.Contracts' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:29 PM - Setting discovered per-machine extension 'A274A0E2-E41E-40CC-A694-8D5D14BBD2D0' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:29 PM - Extension 'A274A0E2-E41E-40CC-A694-8D5D14BBD2D0' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Platform.NavigateTo' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'Microsoft.VisualStudio.Platform.NavigateTo' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'NuGet.72c5d240-f742-48d4-a0f1-7016671e405b' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'NuGet.72c5d240-f742-48d4-a0f1-7016671e405b' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'NuGetRecommender.1c74c0d3-19bc-4e51-a0f1-5258a3023d2b' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'NuGetRecommender.1c74c0d3-19bc-4e51-a0f1-5258a3023d2b' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.AnyCode' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'Microsoft.VisualStudio.AnyCode' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.PerformanceTools.EditorIntegration' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'Microsoft.VisualStudio.PerformanceTools.EditorIntegration' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ProjectSystem' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'Microsoft.VisualStudio.ProjectSystem' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ProjectServices' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'Microsoft.VisualStudio.ProjectServices' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ProjectSystem.Query' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'Microsoft.VisualStudio.ProjectSystem.Query' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.RazorExtension' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'Microsoft.VisualStudio.RazorExtension' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ReferenceManager' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'Microsoft.VisualStudio.ReferenceManager' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Platform.Search' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension 'Microsoft.VisualStudio.Platform.Search' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:30 PM - Setting discovered per-machine extension '89387616-73c8-4223-a360-f36c90a01f6b' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:30 PM - Extension '89387616-73c8-4223-a360-f36c90a01f6b' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:31 PM - Setting discovered per-machine extension '193F609A-0084-45AA-AA5D-33BCBFAFC11E' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:31 PM - Extension '193F609A-0084-45AA-AA5D-33BCBFAFC11E' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:33 PM - Setting discovered per-machine extension 'c908b653-e610-447e-9f48-fda740e2b498' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:33 PM - Extension 'c908b653-e610-447e-9f48-fda740e2b498' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:34 PM - Setting discovered per-machine extension 'TestWindow.Microsoft.0771d463-d74d-4e95-aac2-39d3c7ec1f97' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:34 PM - Extension 'TestWindow.Microsoft.0771d463-d74d-4e95-aac2-39d3c7ec1f97' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:34 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.TextMateGrammars' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:34 PM - Extension 'Microsoft.VisualStudio.TextMateGrammars' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:34 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Package.TypeScript.TSServer.b6fe773c-24c4-428e-9557-0883d0cbe5b4' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:34 PM - Extension 'Microsoft.VisualStudio.Package.TypeScript.TSServer.b6fe773c-24c4-428e-9557-0883d0cbe5b4' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:34 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Package.TypeScript.TSServer.b6fe773c-24c4-428e-9557-0883d0cbe5b4' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:34 PM - Extension 'Microsoft.VisualStudio.Package.TypeScript.TSServer.b6fe773c-24c4-428e-9557-0883d0cbe5b4' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:34 PM - Discovered extension with id "Microsoft.VisualStudio.Package.TypeScript.TSServer.b6fe773c-24c4-428e-9557-0883d0cbe5b4" at path "C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TSServer\". An extension with the same identifer and version was already discoverd at path "C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Microsoft\TS7\". The conflict cannot be resolved.
+12/26/2026 8:16:34 PM - Discovered another extension with id "Microsoft.VisualStudio.Package.TypeScript.TSServer.b6fe773c-24c4-428e-9557-0883d0cbe5b4". We couldn't handle it, so we are not adding either copy to the cache.
+12/26/2026 8:16:34 PM - Setting discovered per-machine extension 'Microsoft.TypeScript.3D12078A-1A3F-4AFF-8B70-0037C0F580CD' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:34 PM - Extension 'Microsoft.TypeScript.3D12078A-1A3F-4AFF-8B70-0037C0F580CD' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:34 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.UniversalLibrary.dll' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:34 PM - Extension 'Microsoft.VisualStudio.UniversalLibrary.dll' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:34 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.VC' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:34 PM - Extension 'Microsoft.VisualStudio.VC' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'VSInstallerProjects2022' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'VSInstallerProjects2022' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'ACD83F93-440C-4EDD-B086-436F5852F4E1' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'ACD83F93-440C-4EDD-B086-436F5852F4E1' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Activities.CSharp' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.Activities.CSharp' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'BEC88BA6-0F08-44EB-A533-0ACED7840557' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'BEC88BA6-0F08-44EB-A533-0ACED7840557' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.DesignTools.Diagnostics' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.DesignTools.Diagnostics' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.DesignTools.XamlLanguageService' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.DesignTools.XamlLanguageService' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.DesignTools.XamlTaskList' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.DesignTools.XamlTaskList' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'BenchmarkDotNet.Microsoft Corp..b880d9be-372a-40bf-9aec-0801dd3a2b5d' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'BenchmarkDotNet.Microsoft Corp..b880d9be-372a-40bf-9aec-0801dd3a2b5d' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'CppBuildInsights.Microsoft Corp..8332E269-72A4-4020-B678-0AAA2A6562F5' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'CppBuildInsights.Microsoft Corp..8332E269-72A4-4020-B678-0AAA2A6562F5' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'CpuSampling.Microsoft Corp..7cdb3050-b7a1-4c26-8480-0769a8432ee7' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'CpuSampling.Microsoft Corp..7cdb3050-b7a1-4c26-8480-0769a8432ee7' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'DatabaseTool.Microsoft Corp..94b63a54-1218-4d29-adff-ae2f856c67f4' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'DatabaseTool.Microsoft Corp..94b63a54-1218-4d29-adff-ae2f856c67f4' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'VsDebugPresentationPackage' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'VsDebugPresentationPackage' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension '22512d50-40bc-4dea-89b1-21d70bb4218e' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension '22512d50-40bc-4dea-89b1-21d70bb4218e' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'DotNetAsync.Microsoft Corp..b880d9be-372a-40bf-9aec-0801dd3a2b5d' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'DotNetAsync.Microsoft Corp..b880d9be-372a-40bf-9aec-0801dd3a2b5d' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'DotNetCountersTool.Microsoft Corp..0ec7bae7-c2b8-4df3-87ed-47dccb4d0192' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'DotNetCountersTool.Microsoft Corp..0ec7bae7-c2b8-4df3-87ed-47dccb4d0192' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'DotNetObjectAllocation.Microsoft Corp..2205b5d8-e06d-453d-80b8-dcea82c6dd5b' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'DotNetObjectAllocation.Microsoft Corp..2205b5d8-e06d-453d-80b8-dcea82c6dd5b' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'EventsViewerTool.Microsoft Corp..01FAD7C8-77EC-4E88-9F80-C88FA0055252' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'EventsViewerTool.Microsoft Corp..01FAD7C8-77EC-4E88-9F80-C88FA0055252' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ExtensionManager.Implementation' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.ExtensionManager.Implementation' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'FileIO.Microsoft Corp..96f6ae6f-3915-41b7-aadb-bcf77c540729' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'FileIO.Microsoft Corp..96f6ae6f-3915-41b7-aadb-bcf77c540729' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Instrumentation.Microsoft Corp..7cdb3050-b7a1-4c26-8480-0769a8432ee7' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Instrumentation.Microsoft Corp..7cdb3050-b7a1-4c26-8480-0769a8432ee7' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'ParallelDebugPackage' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'ParallelDebugPackage' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'PerfMarkers.Microsoft Corporation.5f945160-e23d-49c5-8997-e05932baa944' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'PerfMarkers.Microsoft Corporation.5f945160-e23d-49c5-8997-e05932baa944' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Platform' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.Platform' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.TreeNavigation' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.TreeNavigation' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'UserMarksTool.Microsoft Corp..27656D46-B6EC-4B37-85FA-32C6C90ADCE5' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'UserMarksTool.Microsoft Corp..27656D46-B6EC-4B37-85FA-32C6C90ADCE5' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension '5F2E5E42-4192-4D79-A0D8-1D881E808829' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension '5F2E5E42-4192-4D79-A0D8-1D881E808829' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.SharePoint.AddServiceReference' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.SharePoint.AddServiceReference' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'AppResponsiveness..D57E4960-6C0D-4336-AFEF-CB2FAD5E97AD' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'AppResponsiveness..D57E4960-6C0D-4336-AFEF-CB2FAD5E97AD' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.CMake.VC.3DA3EDC9-446F-467A-82C0-260057228811' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.CMake.VC.3DA3EDC9-446F-467A-82C0-260057228811' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Linux.CMake.VC.10F84D6A-F5B4-4FB8-9988-352ED3051200' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.Linux.CMake.VC.10F84D6A-F5B4-4FB8-9988-352ED3051200' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Linux.CMake.VC.TestAdapter.460F03F1-7738-4500-B95E-68CBB470E0E4' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.Linux.CMake.VC.TestAdapter.460F03F1-7738-4500-B95E-68CBB470E0E4' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'MS.VS.Workspace.EBF.TestProvider.E7C2F617-305E-4EFE-A0AB-46C392988EAF' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'MS.VS.Workspace.EBF.TestProvider.E7C2F617-305E-4EFE-A0AB-46C392988EAF' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Templates.Editorconfig.Command' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.Templates.Editorconfig.Command' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Templates.Editorconfig.Wizard.Setup' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.Templates.Editorconfig.Wizard.Setup' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.JavaScript.DebugAdapter.cde3ffb3-2b8d-4776-b1d9-ff645a8f11ca' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.JavaScript.DebugAdapter.cde3ffb3-2b8d-4776-b1d9-ff645a8f11ca' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Linux.VC.53CDC963-411A-4C4D-921C-DE3B5A78025F' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.Linux.VC.53CDC963-411A-4C4D-921C-DE3B5A78025F' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Linux.Shared' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.Linux.Shared' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.NuGet.Mcp.Server' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.NuGet.Mcp.Server' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.RazorExtension.ServiceHub.x64' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.RazorExtension.ServiceHub.x64' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension '48b91649-5e6b-4981-806e-3d7cef9db07c' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension '48b91649-5e6b-4981-806e-3d7cef9db07c' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:35 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.TeamFoundation.TeamExplorer.Extensions' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:35 PM - Extension 'Microsoft.VisualStudio.TeamFoundation.TeamExplorer.Extensions' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:36 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.TestWindow.Profiler.0e4de14d-16c3-43b8-a5a4-e8d19fd1a8bc' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:36 PM - Extension 'Microsoft.VisualStudio.TestWindow.Profiler.0e4de14d-16c3-43b8-a5a4-e8d19fd1a8bc' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:36 PM - Setting discovered per-machine extension '21BAC26D-2935-4D0D-A282-AD647E2592B5' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:36 PM - Extension '21BAC26D-2935-4D0D-A282-AD647E2592B5' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:36 PM - Setting discovered per-machine extension '0b5e8ddb-f12d-4131-a71d-77acc26a798f' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:36 PM - Extension '0b5e8ddb-f12d-4131-a71d-77acc26a798f' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension '0ba71bc1-9d85-43ee-b3b7-8079c8a19b08' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension '0ba71bc1-9d85-43ee-b3b7-8079c8a19b08' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension '100cce4d-b061-4215-8fcd-9cb9334929b3' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension '100cce4d-b061-4215-8fcd-9cb9334929b3' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.VC.BlueprintConcordExtension' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.VC.BlueprintConcordExtension' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.VC.CodeLens' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.VC.CodeLens' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.VC.Copilot' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.VC.Copilot' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'CppDebug' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'CppDebug' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.VC.LanguageServer' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.VC.LanguageServer' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Project.VisualC' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.Project.VisualC' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.VC.UnrealEngineTools.a53e8e01-b345-4407-85f1-0db083778984' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.VC.UnrealEngineTools.a53e8e01-b345-4407-85f1-0db083778984' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.VC.UnrealEngineTools.CodeLens' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.VC.UnrealEngineTools.CodeLens' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'F6B5EACA-7FA1-4591-8D40-A38234763621' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'F6B5EACA-7FA1-4591-8D40-A38234763621' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.DesignTools.Diagnostics.Maui' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.DesignTools.Diagnostics.Maui' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'CppBuildInsightsCollector.218bbdca-4b88-4917-8ca6-22fce8e5303b' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'CppBuildInsightsCollector.218bbdca-4b88-4917-8ca6-22fce8e5303b' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.DebuggerVisualizers.Package' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.DebuggerVisualizers.Package' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Progression.Analyzers' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.Progression.Analyzers' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ArchitectureTools.AssemblyMetadataProvider' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.ArchitectureTools.AssemblyMetadataProvider' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Progression.CoreProviders' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.Progression.CoreProviders' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Progression.LanguageService.ManagedProvider' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.Progression.LanguageService.ManagedProvider' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Progression.Native.BinaryProvider' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.Progression.Native.BinaryProvider' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Progression.Native.CodeProvider' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.Progression.Native.CodeProvider' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ArchitectureTools.NativePRProvider' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.ArchitectureTools.NativePRProvider' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.ArchitectureTools.ProgressiveRevealProvider' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.ArchitectureTools.ProgressiveRevealProvider' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.Progression.VSProvider' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.Progression.VSProvider' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.VisualStudio.TeamFoundation.TeamExplorer.MinGit' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.VisualStudio.TeamFoundation.TeamExplorer.MinGit' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension '77E1B4B1-51C4-4B24-9CA2-3CFAC4943DFF' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension '77E1B4B1-51C4-4B24-9CA2-3CFAC4943DFF' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension '49C45F51-F066-4AA3-AD6D-D598748CD65E' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension '49C45F51-F066-4AA3-AD6D-D598748CD65E' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.WebTools.Languages.Razor.3' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.WebTools.Languages.Razor.3' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.AnalysisServices.DaxEditor' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.AnalysisServices.DaxEditor' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Capping recursion at 5 directories in each extension root 'C:\Program Files (x86)\Common Files\Microsoft\ExtensionManager\Extensions' due to 'default limit behavior'.
+12/26/2026 8:16:37 PM - Found extension manifest at C:\Program Files (x86)\Common Files\Microsoft\ExtensionManager\Extensions\Microsoft\Windows Kits\10\Desktop SDK\extension.vsixmanifest.
+12/26/2026 8:16:37 PM - Found extension manifest at C:\Program Files (x86)\Common Files\Microsoft\ExtensionManager\Extensions\Microsoft\Windows Kits\10\Windows Store SDK\extension.vsixmanifest.
+12/26/2026 8:16:37 PM - Capping recursion at 5 directories in each extension root 'C:\Program Files (x86)\Common Files\Microsoft\ExtensionManager\Extensions' due to 'default limit behavior'.
+12/26/2026 8:16:37 PM - Found extension manifest at C:\Program Files (x86)\Common Files\Microsoft\ExtensionManager\Extensions\Microsoft\Windows Kits\10\Desktop SDK\extension.vsixmanifest.
+12/26/2026 8:16:37 PM - Found extension manifest at C:\Program Files (x86)\Common Files\Microsoft\ExtensionManager\Extensions\Microsoft\Windows Kits\10\Windows Store SDK\extension.vsixmanifest.
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.Windows.DevelopmentKit.Desktop' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.Windows.DevelopmentKit.Desktop' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.Windows.DevelopmentKit.WindowsStore' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.Windows.DevelopmentKit.WindowsStore' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.Windows.DevelopmentKit.Desktop' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.Windows.DevelopmentKit.Desktop' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Discovered extension with identifier 'Microsoft.Windows.DevelopmentKit.Desktop' at 'C:\Program Files (x86)\Common Files\Microsoft\ExtensionManager\Extensions\Microsoft\Windows Kits\10\Desktop SDK\' is already in the cache.
+12/26/2026 8:16:37 PM - Discovered extension 'Microsoft.Windows.DevelopmentKit.Desktop' is already in the cache. Skipping it.
+12/26/2026 8:16:37 PM - Setting discovered per-machine extension 'Microsoft.Windows.DevelopmentKit.WindowsStore' initial state to InitialExtensionState { State = Enabled, Reason = Per-machine extension enabled by default }
+12/26/2026 8:16:37 PM - Extension 'Microsoft.Windows.DevelopmentKit.WindowsStore' initial state set to 'Enabled' because 'Per-machine extension enabled by default'
+12/26/2026 8:16:37 PM - Discovered extension with identifier 'Microsoft.Windows.DevelopmentKit.WindowsStore' at 'C:\Program Files (x86)\Common Files\Microsoft\ExtensionManager\Extensions\Microsoft\Windows Kits\10\Windows Store SDK\' is already in the cache.
+12/26/2026 8:16:37 PM - Discovered extension 'Microsoft.Windows.DevelopmentKit.WindowsStore' is already in the cache. Skipping it.
+12/26/2026 8:16:37 PM - Extension 'Microsoft.Modernization.MigrateToAzure' initial state set to 'Enabled'
+12/26/2026 8:16:37 PM - Discovered extension with identifier 'Microsoft.Modernization.MigrateToAzure' at 'C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\VSExtensions\Microsoft\AppModernizationForDotNet\' is already in the cache.
+12/26/2026 8:16:37 PM - Discovered extension 'Microsoft.Modernization.MigrateToAzure' is already in the cache. Skipping it.
+12/26/2026 8:16:37 PM - Extension 'Microsoft.Modernization.MigrateToAzure' initial state set to 'Enabled'
+12/26/2026 8:16:37 PM - The extension with ID 'TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11' is not installed to Visual Studio Enterprise 2026.
+12/26/2026 8:16:37 PM - Extension Details...
+12/26/2026 8:16:37 PM - 	Identifier         : TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11
+12/26/2026 8:16:37 PM - 	Name               : TalosStep
+12/26/2026 8:16:37 PM - 	Author             : TalosStep
+12/26/2026 8:16:37 PM - 	Version            : 0.1.1
+12/26/2026 8:16:37 PM - 	Description        : Write, run and investigate TalosStep tests: Gherkin editor, case explorer, live run, evidence with synchronized video, screen inspector and test recorder.
+12/26/2026 8:16:37 PM - 	Locale             : en-US
+12/26/2026 8:16:37 PM - 	MoreInfoURL        : https://github.com/MarlonReis/TalosPluginVisualStudio
+12/26/2026 8:16:37 PM - 	InstalledByMSI     : False
+12/26/2026 8:16:37 PM - 	SupportedFrameworkVersionRange : [0.0,2147483647.2147483647]
+12/26/2026 8:16:37 PM - 	SignatureState     : Unsigned
+12/26/2026 8:16:37 PM - 	Supported Products : 
+12/26/2026 8:16:37 PM - 		Microsoft.VisualStudio.Community
+12/26/2026 8:16:37 PM - 			Version : [17.14,)
+12/26/2026 8:16:37 PM - 			ProductArchitecture : amd64
+12/26/2026 8:16:37 PM - 		Microsoft.VisualStudio.Community
+12/26/2026 8:16:37 PM - 			Version : [17.14,)
+12/26/2026 8:16:37 PM - 			ProductArchitecture : arm64
+12/26/2026 8:16:37 PM - 	References         : 
+12/26/2026 8:16:37 PM - 	Prerequisites      : 
+12/26/2026 8:16:37 PM - 		-------------------------------------------------------
+12/26/2026 8:16:37 PM - 		Identifier   : Microsoft.VisualStudio.Component.CoreEditor
+12/26/2026 8:16:37 PM - 		Name         : Visual Studio core editor
+12/26/2026 8:16:37 PM - 		Version      : [17.14,)
+12/26/2026 8:16:37 PM - Signature Details...
+12/26/2026 8:16:37 PM - 	Extension is not signed.
+12/26/2026 8:16:37 PM - BEGIN: Processing extension pack
+12/26/2026 8:16:37 PM - END: Processing extension pack
+12/26/2026 8:16:37 PM - Initializing Install...
+12/26/2026 8:16:37 PM - Found installed product - Visual Studio Enterprise 2026
+12/26/2026 8:16:37 PM - Failed to get 'IVsAppCommandLine' service
+12/26/2026 8:16:37 PM - Local compatibility list path: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml - Timestamp: 134427897696957438
+12/26/2026 8:16:37 PM - Installed compatibility list path: C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\Shell\CompatibilityList.xml - Timestamp: 134416738581727459
+12/26/2026 8:16:37 PM - Using local compatibility list file at 'C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml'.
+12/26/2026 8:16:37 PM - Compatibility list file is not stale. It is 0 days old. Skipping download.
+12/26/2026 8:16:37 PM - Visual Studio Version: 18.13.12503.80
+12/26/2026 8:16:37 PM - Parsing compatibility list file - C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - SolutionErrorVisualizer.a392f96b-6b33-4b53-b4bb-3376a05f986c
+Extension Version - (,2.1)
+Extension Action - Disable
+Product Version - [15.0,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - 5fb7364d-2e8c-44a4-95eb-2a382e30fec9
+Extension Version - (,2.9)
+Extension Action - Disable
+Product Version - [14.0.25420.1,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - 3a012d4e-6057-4e7c-8123-6d4be1d4723c-RC
+Extension Version - (,1.0)
+Extension Action - Disable
+Product Version - [14.0.22528,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - 3a012d4e-6057-4e7c-8123-6d4be1d4723c
+Extension Version - (,42.42.42.42)
+Extension Action - Disable
+Product Version - (,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - DeploymentProject.14.0.VSIX.42D3833A-56C3-440E-8127-558CCE16AE00
+Extension Version - (,2.6)
+Extension Action - Warning
+Product Version - [14.0.23010,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - 177DDE05-53AD-4611-A5A7-1D52F75AA3F0
+Extension Version - (,2.6)
+Extension Action - Warning
+Product Version - [14.0.23010,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - VSColorThemeEditor.26c6a2c2-1956-480f-845d-c32d9a14e1b4
+Extension Version - (,)
+Extension Action - Warning
+Product Version - [16.0.28608.199,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.VisualStudio.EdgeDevTools
+Extension Version - [17.2.25.21968,)
+Extension Action - Disable
+Product Version - [17.5.33209.295,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - GitHub.Copilot
+Extension Version - [0.0.1,)
+Extension Action - Disable
+Product Version - [17.10.34720,)
+Disable During Update Configuration - True
+Incompatible Reason - Copilot Transition
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - VS.GitHub.Copilot
+Extension Version - [0.0.1,)
+Extension Action - Disable
+Product Version - [17.10.34720,)
+Disable During Update Configuration - True
+Incompatible Reason - Copilot Transition
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - VS.GitHub.Copilot.Service
+Extension Version - [0.0.1,)
+Extension Action - Disable
+Product Version - [17.10.34720,)
+Disable During Update Configuration - True
+Incompatible Reason - Copilot Transition
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - NuGetSolver.ecccc3de-a53e-4834-8b5d-7f07b8633436
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.NET.UpgradeAssistant
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11018.21,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.AppCAT
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11018.21,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.GitHub.Copilot.Upgrade.NET
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11018.21,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - AppModernizationForDotNet
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11026.187,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.VisualStudio.LiveShare.2022
+Extension Version - (,)
+Extension Action - Disable
+Product Version - [17.14.38014.5,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - TimeStampMargin2022.255e8b14-4a53-4eb7-89a7-7ab741c1f612
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.3.11304.161,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - The extension with ID 'TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11' is not installed to Visual Studio Enterprise 2026.
+12/26/2026 8:16:37 PM - Extension Details...
+12/26/2026 8:16:37 PM - 	Identifier         : TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11
+12/26/2026 8:16:37 PM - 	Name               : TalosStep
+12/26/2026 8:16:37 PM - 	Author             : TalosStep
+12/26/2026 8:16:37 PM - 	Version            : 0.1.1
+12/26/2026 8:16:37 PM - 	Description        : Write, run and investigate TalosStep tests: Gherkin editor, case explorer, live run, evidence with synchronized video, screen inspector and test recorder.
+12/26/2026 8:16:37 PM - 	Locale             : en-US
+12/26/2026 8:16:37 PM - 	MoreInfoURL        : https://github.com/MarlonReis/TalosPluginVisualStudio
+12/26/2026 8:16:37 PM - 	InstalledByMSI     : False
+12/26/2026 8:16:37 PM - 	SupportedFrameworkVersionRange : [0.0,2147483647.2147483647]
+12/26/2026 8:16:37 PM - 	SignatureState     : Unsigned
+12/26/2026 8:16:37 PM - 	Supported Products : 
+12/26/2026 8:16:37 PM - 		Microsoft.VisualStudio.Community
+12/26/2026 8:16:37 PM - 			Version : [17.14,)
+12/26/2026 8:16:37 PM - 			ProductArchitecture : amd64
+12/26/2026 8:16:37 PM - 		Microsoft.VisualStudio.Community
+12/26/2026 8:16:37 PM - 			Version : [17.14,)
+12/26/2026 8:16:37 PM - 			ProductArchitecture : arm64
+12/26/2026 8:16:37 PM - 	References         : 
+12/26/2026 8:16:37 PM - 	Prerequisites      : 
+12/26/2026 8:16:37 PM - 		-------------------------------------------------------
+12/26/2026 8:16:37 PM - 		Identifier   : Microsoft.VisualStudio.Component.CoreEditor
+12/26/2026 8:16:37 PM - 		Name         : Visual Studio core editor
+12/26/2026 8:16:37 PM - 		Version      : [17.14,)
+12/26/2026 8:16:37 PM - Signature Details...
+12/26/2026 8:16:37 PM - 	Extension is not signed.
+12/26/2026 8:16:37 PM - Initializing Install...
+12/26/2026 8:16:37 PM - Found installed product - Visual Studio Enterprise 2026
+12/26/2026 8:16:37 PM - Failed to get 'IVsAppCommandLine' service
+12/26/2026 8:16:37 PM - Local compatibility list path: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml - Timestamp: 134427897696957438
+12/26/2026 8:16:37 PM - Installed compatibility list path: C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\CommonExtensions\Platform\Shell\CompatibilityList.xml - Timestamp: 134416738581727459
+12/26/2026 8:16:37 PM - Using local compatibility list file at 'C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml'.
+12/26/2026 8:16:37 PM - Compatibility list file is not stale. It is 0 days old. Skipping download.
+12/26/2026 8:16:37 PM - Visual Studio Version: 18.13.12503.80
+12/26/2026 8:16:37 PM - Parsing compatibility list file - C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\CompatibilityList.xml
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - SolutionErrorVisualizer.a392f96b-6b33-4b53-b4bb-3376a05f986c
+Extension Version - (,2.1)
+Extension Action - Disable
+Product Version - [15.0,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - 5fb7364d-2e8c-44a4-95eb-2a382e30fec9
+Extension Version - (,2.9)
+Extension Action - Disable
+Product Version - [14.0.25420.1,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - 3a012d4e-6057-4e7c-8123-6d4be1d4723c-RC
+Extension Version - (,1.0)
+Extension Action - Disable
+Product Version - [14.0.22528,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - 3a012d4e-6057-4e7c-8123-6d4be1d4723c
+Extension Version - (,42.42.42.42)
+Extension Action - Disable
+Product Version - (,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - DeploymentProject.14.0.VSIX.42D3833A-56C3-440E-8127-558CCE16AE00
+Extension Version - (,2.6)
+Extension Action - Warning
+Product Version - [14.0.23010,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - 177DDE05-53AD-4611-A5A7-1D52F75AA3F0
+Extension Version - (,2.6)
+Extension Action - Warning
+Product Version - [14.0.23010,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - VSColorThemeEditor.26c6a2c2-1956-480f-845d-c32d9a14e1b4
+Extension Version - (,)
+Extension Action - Warning
+Product Version - [16.0.28608.199,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.VisualStudio.EdgeDevTools
+Extension Version - [17.2.25.21968,)
+Extension Action - Disable
+Product Version - [17.5.33209.295,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - GitHub.Copilot
+Extension Version - [0.0.1,)
+Extension Action - Disable
+Product Version - [17.10.34720,)
+Disable During Update Configuration - True
+Incompatible Reason - Copilot Transition
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - VS.GitHub.Copilot
+Extension Version - [0.0.1,)
+Extension Action - Disable
+Product Version - [17.10.34720,)
+Disable During Update Configuration - True
+Incompatible Reason - Copilot Transition
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - VS.GitHub.Copilot.Service
+Extension Version - [0.0.1,)
+Extension Action - Disable
+Product Version - [17.10.34720,)
+Disable During Update Configuration - True
+Incompatible Reason - Copilot Transition
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - NuGetSolver.ecccc3de-a53e-4834-8b5d-7f07b8633436
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0,)
+Disable During Update Configuration - False
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.NET.UpgradeAssistant
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11018.21,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.AppCAT
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11018.21,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.GitHub.Copilot.Upgrade.NET
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11018.21,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - AppModernizationForDotNet
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.0.11026.187,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - Microsoft.VisualStudio.LiveShare.2022
+Extension Version - (,)
+Extension Action - Disable
+Product Version - [17.14.38014.5,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - Found extension in incompatibility list
+Extension ID - TimeStampMargin2022.255e8b14-4a53-4eb7-89a7-7ab741c1f612
+Extension Version - [0.1,)
+Extension Action - Disable
+Product Version - [18.3.11304.161,)
+Disable During Update Configuration - True
+Incompatible Reason - 
+12/26/2026 8:16:37 PM - The extension with ID 'TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11' is not installed to Visual Studio Enterprise 2026.
+12/26/2026 8:16:37 PM - Extension Details...
+12/26/2026 8:16:37 PM - 	Identifier         : TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11
+12/26/2026 8:16:37 PM - 	Name               : TalosStep
+12/26/2026 8:16:37 PM - 	Author             : TalosStep
+12/26/2026 8:16:37 PM - 	Version            : 0.1.1
+12/26/2026 8:16:37 PM - 	Description        : Write, run and investigate TalosStep tests: Gherkin editor, case explorer, live run, evidence with synchronized video, screen inspector and test recorder.
+12/26/2026 8:16:37 PM - 	Locale             : en-US
+12/26/2026 8:16:37 PM - 	MoreInfoURL        : https://github.com/MarlonReis/TalosPluginVisualStudio
+12/26/2026 8:16:37 PM - 	InstalledByMSI     : False
+12/26/2026 8:16:37 PM - 	SupportedFrameworkVersionRange : [0.0,2147483647.2147483647]
+12/26/2026 8:16:37 PM - 	SignatureState     : Unsigned
+12/26/2026 8:16:37 PM - 	Supported Products : 
+12/26/2026 8:16:37 PM - 		Microsoft.VisualStudio.Community
+12/26/2026 8:16:37 PM - 			Version : [17.14,)
+12/26/2026 8:16:37 PM - 			ProductArchitecture : amd64
+12/26/2026 8:16:37 PM - 		Microsoft.VisualStudio.Community
+12/26/2026 8:16:37 PM - 			Version : [17.14,)
+12/26/2026 8:16:37 PM - 			ProductArchitecture : arm64
+12/26/2026 8:16:37 PM - 	References         : 
+12/26/2026 8:16:37 PM - 	Prerequisites      : 
+12/26/2026 8:16:37 PM - 		-------------------------------------------------------
+12/26/2026 8:16:37 PM - 		Identifier   : Microsoft.VisualStudio.Component.CoreEditor
+12/26/2026 8:16:37 PM - 		Name         : Visual Studio core editor
+12/26/2026 8:16:37 PM - 		Version      : [17.14,)
+12/26/2026 8:16:37 PM - Signature Details...
+12/26/2026 8:16:37 PM - 	Extension is not signed.
+12/26/2026 8:16:37 PM - Blocking processes:
+12/26/2026 8:16:37 PM - Beginning to install extension to Visual Studio Enterprise 2026...
+12/26/2026 8:16:37 PM - Beginning installation of extension: 'TalosStep' Identifier 'TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11' Version '0.1.1' InstallFlags: IsSilent PerMachine: False.
+12/26/2026 8:16:37 PM - Install path does not exist: C:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\IDE\Extensions\j2fyr53y.onh\
+12/26/2026 8:16:37 PM - Beginning Setup Engine install for extension TalosStep with identifier TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11 and version 0.1.1.
+12/26/2026 8:16:37 PM - Instantiate download manager silently: True
+12/26/2026 8:16:42 PM - Windows Installer found the package 'Microsoft.VisualCpp.RuntimeDebug.14.ARM64,version=14.52.37029,chip=x64,machinearch=arm64' superseded but corresponding compatible package information was not found. Attempts to repair will be skipped and that to uninstall may leave the cache behind.
+12/26/2026 8:16:42 PM - Windows Installer found the package 'Microsoft.VisualStudio.WorkflowManagerTools.Msi,version=17.10.40808.0,chip=x86' superseded but corresponding compatible package information was not found. Attempts to repair will be skipped and that to uninstall may leave the cache behind.
+12/26/2026 8:16:42 PM - Beginning legacy install for extension 'TalosStep' with identifier 'TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11' and version '0.1.1'. PerMachine: False.
+12/26/2026 8:16:42 PM - Install path does not exist: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\
+12/26/2026 8:16:43 PM - Installed extension TalosStep to D:\a\TalosPluginVisualStudio\TalosPluginVisualStudio\package\TalosStep.VisualStudio.vsix using legacy install.
+12/26/2026 8:16:43 PM - Beginning commit transaction. To install (1): ['TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11'@0.1.1]. To uninstall (0): []. 
+12/26/2026 8:16:43 PM - Extension "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11", located at "C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\" has been committed to the 'VisualStudioExtensionCache' cache with an 'Install' change type.
+12/26/2026 8:16:43 PM - Extension "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11", located at "C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\" has been committed to the 'PerUserEnabledExtensionsCache' cache with an 'Install' change type.
+12/26/2026 8:16:43 PM - Saved 'PerUserEnabledExtensionsCache' cache after installing extension "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11".
+12/26/2026 8:16:43 PM - Saved 'VisualStudioExtensionCache' cache after installing extension "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11".
+12/26/2026 8:16:43 PM - Enabling extension from 'C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\' (isInstalling=False, recursive=True).
+12/26/2026 8:16:43 PM - Extension at 'C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\' does not require enabling (already in target state).
+12/26/2026 8:16:43 PM - Install to Visual Studio Enterprise 2026 completed successfully. The extension has been installed to C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\
+12/26/2026 8:16:43 PM - Beginning commit transaction. To install (1): ['TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11'@0.1.1]. To uninstall (0): []. 
+12/26/2026 8:16:43 PM - Extension "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11", located at "C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\" has been committed to the 'VisualStudioExtensionCache' cache with an 'State' change type.
+12/26/2026 8:16:43 PM - Extension "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11", located at "C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\" has been committed to the 'PerUserEnabledExtensionsCache' cache with an 'State' change type.
+12/26/2026 8:16:43 PM - Invalidating Microsoft.VisualStudio.Extension.Management.AlwaysInvalidCacheInvalidationHandler
+12/26/2026 8:16:43 PM - Saved 'PerUserEnabledExtensionsCache' cache after updating state of extension "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11".
+12/26/2026 8:16:43 PM - Saved 'VisualStudioExtensionCache' cache after updating state of extension "TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11".
+12/26/2026 8:16:43 PM - Enabling extension from 'C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\' (isInstalling=False, recursive=True).
+12/26/2026 8:16:43 PM - Extension at 'C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy\' does not require enabling (already in target state).

@@ -1,0 +1,59 @@
+20:15:51 Visual Studio 18.13.0 Microsoft.VisualStudio.Product.Enterprise, Microsoft Windows NT 10.0.26100.0, package SHA-256 74B83A04ABB4FA9219985D4272F5DC193B7F3A6CA546EAEF6019431451F1298B
+20:15:58 Interactive: True, screen {X=0,Y=0,Width=1600,Height=900}
+20:18:33 PASSED The package installs: exit code 0
+20:18:34 PASSED The files of the extension are on the disk: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\Extensions\mml5t20a.4vy
+20:19:24 PASSED The trial solution builds outside Visual Studio
+20:19:32 PASSED A .bat file runs before and after the application through cmd.exe: exit code 0, before True, after True
+20:19:35 PASSED A .bat file by itself is refused with its reason in the output: exit code 2, before False
+20:19:37 PASSED Only the extension has the template
+20:19:43 Window: Microsoft Visual Studio [Window]
+20:19:43 Press: Skip and add accounts later.
+20:19:46 Press: Start Visual Studio
+20:20:15 Window:  [Popup]
+20:20:19 Window: Trial - Microsoft Visual Studio (Administrator) [Window]
+20:20:32 PASSED Visual Studio opens and keeps running
+20:20:32 PASSED The TalosStep menu is in the main window
+20:20:33 Solution: D:\a\_temp\Trial\Trial.sln, 1 project(s)
+20:20:33 Helper processes before the first command: 0
+20:20:50 About: Extension: 0.1.1.0 | Helper process: 0.1.1 (.NET 10.0.16) | Visual Studio: 18.13.12503.80 stable | .NET SDK: 11.0.101
+20:20:50 PASSED About TalosStep shows the helper process
+20:20:50 PASSED About TalosStep shows the version of Visual Studio
+20:20:50 PASSED The helper process runs
+20:21:13 PASSED A feature file opens: MainWindow.feature
+20:21:34 Usages above the definitions: I see "(.+)": used by 1 case | used by 1 case | I click "(.+)": used by 0 cases | used by 0 cases | I fill "(.+)" with "(.*)": used by 0 cases | I keep a picture of the window: used by 2 cases | used by 2 cases | the application is open: used by 3 cases | used by 3 cases
+20:21:48 PASSED The window Evidence shows its content: Open evidence folder
+20:21:59 PASSED The window Screen inspector shows its content: Refresh list
+20:22:12 PASSED The window Test recorder shows its content: Refresh list
+20:22:25 PASSED The window Settings shows its content: Open as JSON
+20:22:41 PASSED The window Run shows its content: Start a case to see its steps here.
+20:22:58 PASSED The window Cases shows its content: SAMPLE-001  Open the application, not run
+20:23:23 PASSED The dialog of a new project shows its fields
+20:24:01 PASSED SAMPLE-001 runs from the list: passed: SAMPLE-001  Open the application, passed
+20:25:02 PASSED SAMPLE-003 runs from the list: failed: SAMPLE-003  Fail on purpose, failed
+20:25:33 PASSED The evidence of the failed case opens
+20:26:01 PASSED The menu creates a project in the solution
+20:26:01 PASSED The created project builds
+20:26:31 PASSED Create a new project shows the TalosStep template
+20:27:50 PASSED The template of the standard dialog creates a project: C:\Users\runneradmin\source\repos\UITests1\UITests1\talosstep.json
+20:27:50   bin
+20:27:50   Features
+20:27:50   obj
+20:27:50   DesktopSuite.cs
+20:27:50   StepDefinitions.cs
+20:27:50   talosstep.json
+20:27:50   UITests1.csproj
+20:27:50 {
+  "application": "C:\\Path\\To\\YourApplication.exe",
+  "mainWindow": "Your application",
+  "screenshotOnFailure": true
+}
+
+20:27:51 PASSED That project builds
+20:27:52 Activity Information: ContextRuleMonitorService Begin registering rule: ContextRuleMetadata: [identifier='c592548bed484601ad3217d3bc1061f5', expression='c0', terms='ClientContext:Shell.ActiveSelectionFileName=^talosstep\.json$']
+20:27:52 Activity Information: ContextRuleMonitorService Creating new context rule: ContextRuleMetadata: [identifier='c592548bed484601ad3217d3bc1061f5', expression='c0', terms='ClientContext:Shell.ActiveSelectionFileName=^talosstep\.json$']
+20:27:52 Activity Error: SccDisplayInformation.SolutionOptions Unable to load solution user option 'SccProvider.Solution.LoadCount'
+20:27:52 Activity Error: SccDisplayInformation.SolutionOptions Unable to load solution user option 'SccProvider.Solution.LastBranch'
+20:27:52 Activity Error: GlobalBrokeredServiceContainer Service 'Microsoft.VisualStudio.Copilot.Interactions (0.3)' has already been registered with conflicting data. Skipping duplicate registration.
+20:27:52 Activity Information: AggregateTemplatePackageProvider.FinalizePackages Templates to install: C:\Program Files\dotnet\templates\11.0.1\microsoft.dotnet.common.itemtemplates.11.0.101.nupkg,C:\Program Files\dotnet\templates\10.0.16\microsoft.dotnet.common.projecttemplates.10.0.10.0.405.nupkg,C:\Program Files\dotnet\templates\10.0.16\microsoft.dotnet.web.itemtemplates.10.0.10.0.16.nupkg,C:\Program Files\dotnet\templates\10.0.16\microsoft.dotnet.web.projecttemplates.10.0.10.0.16.nupkg,C:\Program Files\dotnet\templates\11.0.1\microsoft.dotnet.winforms.projecttemplates.11.0.1-servicing.26569.104.nupkg,C:\Program Files\dotnet\templates\11.0.1\microsoft.dotnet.wpf.projecttemplates.11.0.1-servicing.26569.104.nupkg,C:\Program Files\dotnet\templates\10.0.16\microsoft.mcpserver.projecttemplates.10.0.10.0.16.nupkg,C:\Program Files\dotnet\templates\11.0.1\microsoft.dotnet.common.projecttemplates.11.0.11.0.101.nupkg,C:\Program Files\dotnet\templates\11.0.1\microsoft.dotnet.web.itemtemplates.11.0.11.0.1.nupkg,C:\Program Files\dotnet\templates\11.0.1\microsoft.dotnet.web.projecttemplates.11.0.11.0.1.nupkg,C:\Program Files\dotnet\templates\11.0.1\microsoft.mcpserver.projecttemplates.11.0.11.0.1.nupkg,C:\Program Files\dotnet\templates\8.0.34\microsoft.dotnet.common.projecttemplates.8.0.8.0.428.nupkg,C:\Program Files\dotnet\templates\8.0.34\microsoft.dotnet.test.projecttemplates.8.0.1.1.0-rc.24059.1.nupkg,C:\Program Files\dotnet\templates\8.0.34\microsoft.dotnet.web.itemtemplates.8.0.8.0.34.nupkg,C:\Program Files\dotnet\templates\8.0.34\microsoft.dotnet.web.projecttemplates.8.0.8.0.34.nupkg,C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.common.projecttemplates.9.0.9.0.124.nupkg,C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.test.projecttemplates.9.0.1.1.0-rtm.25262.1.nupkg,C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.web.itemtemplates.9.0.9.0.23.nupkg,C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.web.projecttemplates.9.0.9.0.23.nupkg,C:\Program Files\dotnet\template-packs\microsoft.android.templates.37.2.31.nupkg,C:\Program Files\dotnet\template-packs\microsoft.ios.templates.27.2.11039.nupkg,C:\Program Files\dotnet\template-packs\microsoft.maccatalyst.templates.27.2.11039.nupkg,C:\Program Files\dotnet\template-packs\microsoft.maui.templates.net11.11.0.0.nupkg,C:\Program Files\dotnet\template-packs\microsoft.maui.templates.net10.10.0.110.nupkg,C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\18.0_5a125ac1\TemplateEngineHost\UpdatedTemplatePacks\Aspire.ProjectTemplates.17.0.2.nupkg,c:\program files\microsoft visual studio\18\enterprise\common7\ide\extensions\microsoft\web tools\azure\templates\Microsoft.Azure.WebJobs.CSharp.18.0.20.nupkg,c:\program files\microsoft visual studio\18\enterprise\common7\ide\extensions\microsoft\web tools\azure\templates\Microsoft.Azure.WebJobs.VisualBasic.18.0.20.nupkg,c:\program files\microsoft visual studio\18\enterprise\common7\ide\extensions\microsoft\web tools\azure\templates\Microsoft.WebTools.Http.Template.18.0.20.nupkg,c:\program files\microsoft visual studio\18\enterprise\common7\ide\commonextensions\platform\benchmarkdotnet\templates\Microsoft.DiagnosticsHub.BenchmarkProjectTemplate.nupkg,c:\users\runneradmin\appdata\local\microsoft\visualstudio\18.0_5a125ac1\extensions\mml5t20a.4vy\Host\Templates\TalosStep.Templates.nupkg,c:\program files\microsoft visual studio\18\enterprise\common7\ide\extensions\microsoft.vsix.templatespackage\dotnettemplates\Microsoft.VisualStudio.Sdk.Templates.18.13.1091.nupkg,c:\program files\microsoft visual studio\18\enterprise\common7\ide\extensions\microsoft\templateengine\Microsoft.VisualStudio.TemplateEngine.FallbackHostData.18.13.47.nupkg
+20:27:58 PASSED No helper process stays after Visual Studio closes
+20:27:58 0 check(s) failed

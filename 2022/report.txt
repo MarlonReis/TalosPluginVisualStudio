@@ -1,0 +1,92 @@
+20:15:50 Visual Studio 17.14.46 Microsoft.VisualStudio.Product.Enterprise, Microsoft Windows NT 10.0.20348.0, package SHA-256 74B83A04ABB4FA9219985D4272F5DC193B7F3A6CA546EAEF6019431451F1298B
+20:15:58 Interactive: True, screen {X=0,Y=0,Width=1600,Height=900}
+20:19:06 PASSED The package installs: exit code 0
+20:19:13 PASSED The files of the extension are on the disk: C:\Users\runneradmin\AppData\Local\Microsoft\VisualStudio\17.0_a2dbe8bd\Extensions\hok0tuir.imp
+20:19:51 PASSED The trial solution builds outside Visual Studio
+20:19:59 PASSED A .bat file runs before and after the application through cmd.exe: exit code 0, before True, after True
+20:20:02 PASSED A .bat file by itself is refused with its reason in the output: exit code 2, before False
+20:20:03 PASSED Only the extension has the template
+20:20:16 Window: GlowBorder [Window]
+20:20:17 Window:  [Image]
+20:20:17 Window: Sign in to Visual Studio [TextBlock]
+20:20:17 Window: Use a Microsoft account to sync your settings, collaborate in real time, and access Azure services. Use a GitHub account to manage repositories and use services like GitHub Copilot. [TextBlock]
+20:20:17 Window: Close [Button]
+20:20:17 Window:  [FirstLaunchSignIn]
+20:20:17 Press: Skip and add accounts later.
+20:20:25 Window: Microsoft Visual Studio [Window]
+20:20:26 Press: Start Visual Studio
+20:21:06 Window: Trial - Microsoft Visual Studio (Administrator) [Window]
+20:21:17 PASSED Visual Studio opens and keeps running
+20:21:17 PASSED The TalosStep menu is in the main window
+20:21:21 Solution: D:\a\_temp\Trial\Trial.sln, 1 project(s)
+20:21:21 Helper processes before the first command: 0
+20:21:35 About: Extension: 0.1.1.0 | Helper process: 0.1.1 (.NET 10.0.16) | Visual Studio: 17.14.37930.15 d17.14 | .NET SDK: 11.0.101
+20:21:35 PASSED About TalosStep shows the helper process
+20:21:35 PASSED About TalosStep shows the version of Visual Studio
+20:21:35 PASSED The helper process runs
+20:22:01 PASSED A feature file opens: MainWindow.feature
+20:22:23 Usages above the definitions: I see "(.+)": used by 1 case | used by 1 case | I click "(.+)": used by 0 cases | used by 0 cases | I fill "(.+)" with "(.*)": used by 0 cases | I keep a picture of the window: used by 2 cases | used by 2 cases | the application is open: used by 3 cases | used by 3 cases
+20:22:35 PASSED The window Evidence shows its content: Open evidence folder
+20:22:47 PASSED The window Screen inspector shows its content: Refresh list
+20:22:59 PASSED The window Test recorder shows its content: Refresh list
+20:23:12 PASSED The window Settings shows its content: Open as JSON
+20:23:27 PASSED The window Run shows its content: Start a case to see its steps here.
+20:23:42 PASSED The window Cases shows its content: SAMPLE-001  Open the application, not run
+20:24:04 PASSED The dialog of a new project shows its fields
+20:24:41 PASSED SAMPLE-001 runs from the list: passed: SAMPLE-001  Open the application, passed
+20:25:32 PASSED SAMPLE-003 runs from the list: failed: SAMPLE-003  Fail on purpose, failed
+20:26:01 PASSED The evidence of the failed case opens
+20:26:28 PASSED The menu creates a project in the solution
+20:26:29 PASSED The created project builds
+20:26:59 PASSED Create a new project shows the TalosStep template
+20:28:18 PASSED The template of the standard dialog creates a project: C:\Users\runneradmin\source\repos\UITests1\UITests1\talosstep.json
+20:28:18   bin
+20:28:18   Features
+20:28:18   obj
+20:28:18   DesktopSuite.cs
+20:28:18   StepDefinitions.cs
+20:28:18   talosstep.json
+20:28:18   UITests1.csproj
+20:28:18 {
+  "application": "C:\\Path\\To\\YourApplication.exe",
+  "mainWindow": "Your application",
+  "screenshotOnFailure": true
+}
+
+20:28:19 PASSED That project builds
+20:28:19 Activity Error: Extension Manager Unable to load DLL 'PkgDefMgmt.dll' or one of its dependencies: The specified module could not be found. (0x8007007E) 
+20:28:19 Activity Error: VisualStudio Loading UI library
+20:28:19 Activity Error: VisualStudio Error loading UI library for package MsixProjectExtensionsPackage. HrLoadNativeUILibrary failed with 0x800a006f.
+20:28:19 Activity Error: VisualStudio Loading UI library
+20:28:19 Activity Error: VisualStudio Error loading UI library for package FormsPreviewerPackage. HrLoadNativeUILibrary failed with 0x800a006f.
+20:28:19 Activity Error: VisualStudio Loading UI library
+20:28:19 Activity Error: VisualStudio Error loading UI library for package Microsoft.VisualStudio.LanguageServices.TypeScript.TypeScriptPackage, Microsoft.VisualStudio.LanguageServices.TypeScript, Version=17.0.0.0, Culture=neutral. HrLoadNativeUILibrary failed with 0x800a006f.
+20:28:19 Activity Error: VisualStudio Loading UI library
+20:28:19 Activity Error: VisualStudio Error loading UI library for package CSharpVsInteractiveWindowPackage. HrLoadNativeUILibrary failed with 0x800a006f.
+20:28:19 Activity Error: VisualStudio Failed to find CTMENU resource '#1000' in loaded UI library.
+20:28:19 Activity Error: VisualStudio Loading UI library
+20:28:19 Activity Error: VisualStudio Error loading UI library for package Windows Forms Remote Designer Hosting Package. HrLoadNativeUILibrary failed with 0x800a006f.
+20:28:19 Activity Error: VisualStudio Loading UI library
+20:28:19 Activity Error: VisualStudio Error loading UI library for package XamlLanguagePackage. HrLoadNativeUILibrary failed with 0x800a006f.
+20:28:19 Activity Error: VisualStudio Failed to read UserProjectTemplatesLocation.  The system cannot find the file specified.
+20:28:19 Activity Error: Microsoft.VisualStudio.ComponentModelHost.VsShellComponentModelHost Still unable to load MEF component DLL: Could not load file or assembly 'Microsoft.VisualStudio.LiveShare.WebEditors, Version=3.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' or one of its dependencies. The system cannot find the file specified.
+20:28:19 Activity Error: SccDisplayInformation.SolutionOptions Unable to load solution user option 'SccProvider.Solution.LoadCount'
+20:28:19 Activity Error: SccDisplayInformation.SolutionOptions Unable to load solution user option 'SccProvider.Solution.LastBranch'
+20:28:19 Activity Error: VisualStudio Loading UI library
+20:28:19 Activity Information: ContextRuleMonitorService Begin registering rule: ContextRuleMetadata: [identifier='c592548bed484601ad3217d3bc1061f5', expression='c0', terms='ClientContext:Shell.ActiveSelectionFileName=^talosstep\.json$']
+20:28:19 Activity Information: ContextRuleMonitorService Creating new context rule: ContextRuleMetadata: [identifier='c592548bed484601ad3217d3bc1061f5', expression='c0', terms='ClientContext:Shell.ActiveSelectionFileName=^talosstep\.json$']
+20:28:19 Activity Error: vs/extensionmanager/packageerror StreamJsonRpc.RemoteInvocationException: Unable to load DLL 'PkgDefMgmt.dll' or one of its dependencies: The specified module could not be found. (0x8007007E) /    at StreamJsonRpc.JsonRpc.<InvokeCoreAsync>d__156`1.MoveNext() / --- End of stack trace from previous location where exception was thrown --- /    at System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
+20:28:19 Activity Error: vs/editor/gladstone/texviewtracker System.AggregateException: One or more errors occurred. ---> StreamJsonRpc.RemoteInvocationException: Cannot subscribe to document, document is not open ---> StreamJsonRpc.RemoteInvocationException: Cannot subscribe to document, document is not open /    at StreamJsonRpc.JsonRpc.InvokeCoreAsync[TResult](RequestId id, String targetName, IReadOnlyList`1 arguments, IReadOnlyList`1 positionalArgumentDeclaredTypes, IReadOnlyDictionary`2 namedArgumentDeclaredTypes, CancellationToken cancellationToken, Boolean isParameterObject) /    at Microsoft.VisualStudio.Extensibility.EditorHostService.EditorHostServiceImpl.CreateDocumentObserverAsync(ITextEditorSynchronizationServiceContract syncService, Uri documentUri, Int32 version, CancellationToken cancellationToken) /    at Microsoft.VisualStudio.Extensibility.EditorHostService.EditorHostServiceImpl.GetOrCreateTextDocumentObserverAsync(Uri documentUri, Int32 version, CancellationToken cancellationToken)
+20:28:19 Activity Information: AggregateTemplatePackageProvider.FinalizePackages Templates to install: C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.common.itemtemplates.9.0.321.nupkg,C:\Program Files\dotnet\templates\8.0.34\microsoft.dotnet.common.projecttemplates.8.0.8.0.428.nupkg,C:\Program Files\dotnet\templates\8.0.34\microsoft.dotnet.test.projecttemplates.8.0.1.1.0-rc.24059.1.nupkg,C:\Program Files\dotnet\templates\8.0.34\microsoft.dotnet.web.itemtemplates.8.0.8.0.34.nupkg,C:\Program Files\dotnet\templates\8.0.34\microsoft.dotnet.web.projecttemplates.8.0.8.0.34.nupkg,C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.winforms.projecttemplates.9.0.23-servicing.26522.7.nupkg,C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.wpf.projecttemplates.9.0.23-rtm.26522.16.nupkg,C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.common.projecttemplates.9.0.9.0.321.nupkg,C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.web.itemtemplates.9.0.9.0.23.nupkg,C:\Program Files\dotnet\templates\9.0.23\microsoft.dotnet.web.projecttemplates.9.0.9.0.23.nupkg,C:\Program Files\dotnet\template-packs\microsoft.maui.templates.net9.9.0.111.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\microsoft\web tools\aspire\Aspire.ProjectTemplates.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\microsoft\web tools\azure\templates\Microsoft.Azure.WebJobs.CSharp.17.11.2.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\microsoft\web tools\azure\templates\Microsoft.Azure.WebJobs.VisualBasic.17.11.2.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\microsoft\web tools\azure\templates\Microsoft.WebTools.Http.Template.17.11.2.nupkg,c:\users\runneradmin\appdata\local\microsoft\visualstudio\17.0_a2dbe8bd\extensions\hok0tuir.imp\Host\Templates\TalosStep.Templates.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\xamarin\templates\Templates\Xamarin.Templates.Android.17.13.0.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\xamarin\templates\Templates\Xamarin.Templates.iOS.17.13.0.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\xamarin\templates\Templates\Xamarin.Templates.Multiplatform.17.13.0.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\xamarin\templates\Templates\Xamarin.Templates.tvOS.17.13.0.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\xamarin\templates\Templates\Xamarin.Templates.watchOS.17.13.0.nupkg,c:\program files\microsoft visual studio\2022\enterprise\common7\ide\extensions\microsoft\templateengine\Microsoft.VisualStudio.TemplateEngine.FallbackHostData.17.14.156.nupkg
+20:28:19 Activity Error: VisualStudio Template probing path provided by 'TypeScript' is rejected because it is not a relative path: '\.\NullPath'
+20:28:19 Activity Error: VisualStudio Template probing path provided by 'Xamarin.tvOSExtensions' is rejected because it is not a relative path: '\..\NullPath'
+20:28:19 Activity Error: VisualStudio Template probing path provided by 'JavaScript' is rejected because it is not a relative path: '\.\NullPath'
+20:28:19 Activity Error: VisualStudio Template probing path provided by 'PowerShell' is rejected because it is not a relative path: '\ProjectTemplates\PowerShell'
+20:28:19 Activity Error: VisualStudio Template probing path provided by 'Android APK projects (*.apk)' is rejected because it is not a relative path: '\.\NullPath'
+20:28:19 Activity Error: VisualStudio Template probing path provided by 'Visual F#' is rejected because it is not a relative path: '\.\NullPath'
+20:28:19 Activity Error: VisualStudio Template probing path provided by 'Xamarin.Mac Bindings' is rejected because it is not a relative path: '\..\NullPath'
+20:28:20 Activity Error: VisualStudio Template probing path provided by 'C# Items' is rejected because it is not a relative path: '\\'
+20:28:20 Activity Error: VisualStudio Template probing path provided by 'Common Items' is rejected because it is not a relative path: '\\'
+20:28:20 Activity Error: VisualStudio Template probing path provided by 'Visual F# Items' is rejected because it is not a relative path: '\.\NullPath'
+20:28:26 PASSED No helper process stays after Visual Studio closes
+20:28:26 0 check(s) failed
