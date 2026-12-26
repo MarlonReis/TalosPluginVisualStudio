@@ -17,11 +17,21 @@ New-Item -ItemType Directory -Force $frames | Out-Null
 
 function Film([string]$name) { Set-Content "$frames/film" $name; Say "Film: $name"; Start-Sleep -Milliseconds 700 }
 function Cut { Start-Sleep 1; Set-Content "$frames/film" ''; Start-Sleep -Milliseconds 500 }
-function Move([double]$x, [double]$y) {
+function Slide([double]$x, [double]$y) {
     $from = [System.Windows.Forms.Cursor]::Position
     foreach ($i in 1..8) { $null = [Native.Mouse]::SetCursorPos([int]($from.X + ($x - $from.X) * $i / 8), [int]($from.Y + ($y - $from.Y) * $i / 8)); Start-Sleep -Milliseconds 60 }
 }
-function Click([double]$x, [double]$y) { Move $x $y; Start-Sleep -Milliseconds 300; [Native.Mouse]::mouse_event(2, 0, 0, 0, 0); [Native.Mouse]::mouse_event(4, 0, 0, 0, 0) }
+function Click([double]$x, [double]$y) { Slide $x $y; Start-Sleep -Milliseconds 300; [Native.Mouse]::mouse_event(2, 0, 0, 0, 0); [Native.Mouse]::mouse_event(4, 0, 0, 0, 0) }
+function Drag([int]$x, [int]$y, [int]$toX, [int]$toY) {
+    Slide $x $y; Start-Sleep -Milliseconds 400; [Native.Mouse]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 300
+    Slide $toX $toY; Start-Sleep -Milliseconds 300; [Native.Mouse]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 2
+}
+function Studio([scriptblock]$work) {
+    # Visual Studio refuses a call while it is busy
+    for ($try = 1; $true; $try++) { try { return & $work } catch { if ($try -ge 10) { throw }; Start-Sleep 2 } }
+}
+function Open-File([string]$path, [int]$wait = 8) { $null = Studio { $dte.ItemOperations.OpenFile($path) }; Start-Sleep $wait }
+function Text-File([string]$path, [string]$text) { [IO.File]::WriteAllText($path, ($text -replace "`r?`n", "`r`n") + "`r`n") }
 function Click-On($element) {
     if (!$element) { return $false }
     $place = $element.Current.BoundingRectangle
@@ -46,17 +56,19 @@ function Part([string]$name, [scriptblock]$work) {
     try { & $work } catch { Say "Part $name stopped: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
     Cut; Picture "end-$name"
 }
-function Pane([string]$caption) { foreach ($window in $dte.Windows) { if ($window.Caption -eq $caption) { return $window } } }
 function Close-All {
-    foreach ($caption in 'TalosStep Cases', 'TalosStep Run', 'TalosStep Evidence', 'TalosStep Inspector', 'Solution Explorer', 'Git Changes', "What's New", "What's new") { $pane = Pane $caption; if ($pane) { try { $pane.Close() } catch { } } }
+    foreach ($window in Windows-Of $program.Id) {
+        # Each pane has its own close button, next to its title
+        for ($i = 0; $i -lt 8; $i++) {
+            $close = @($window.FindAll($scope::Descendants, [System.Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, 'HideButton'))) | Where-Object { !$_.Current.IsOffscreen } | Select-Object -First 1
+            if (!$close) { break }
+            try { Press $close } catch { break }
+            Start-Sleep 1
+        }
+    }
+    try { $dte.ExecuteCommand('File.SaveAll') } catch { }
     try { $dte.ExecuteCommand('Window.CloseAllDocuments') } catch { }
     Start-Sleep 2
-}
-function Size([string]$caption, [int]$width, [int]$height) {
-    $pane = Pane $caption
-    if (!$pane) { Say "No window $caption"; return }
-    try { if ($width) { $pane.Width = $width }; if ($height) { $pane.Height = $height } } catch { Say "Size of $caption`: $($_.Exception.Message)" }
-    Say "$caption is $($pane.Width) x $($pane.Height)"
 }
 
 $studio = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -version '[18.0,19.0)' -format json | ConvertFrom-Json | Select-Object -First 1
@@ -118,7 +130,7 @@ public partial class MainWindow : Window
 dotnet build Orders -c Release -o App | Out-Host
 $feature = "$home1\Orders.UiTests\Features\Orders.feature"
 Get-ChildItem Orders.UiTests\Features -Filter *.feature | Remove-Item
-Set-Content $feature @'
+Text-File $feature @'
 Feature: Orders
 
   @Smoke @ORDER-001
@@ -172,7 +184,7 @@ if (Choose 'About TalosStep') { $null = Wait-For 'Helper process: '; Keys '{ESC}
 
 Part 'warm' {
     $null = Choose 'Cases'; $null = Wait-For 'ORDER-001'; Picture 'cases-first'
-    foreach ($window in $dte.Windows) { Say "Window: $($window.Caption) | $($window.Kind) | $($window.Width) x $($window.Height)" }
+    foreach ($window in Windows-Of $program.Id) { $window.FindAll($scope::Descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Button)) | ForEach-Object { "$($_.Current.AutomationId)|$($_.Current.Name)|$($_.Current.BoundingRectangle)" } | Select-Object -Unique | ForEach-Object { Say "Button $_" } }
     Say ((All-Texts | Where-Object { $_ -match 'could not be' }) -join ' | ')
     Get-ChildItem "$env:LOCALAPPDATA\Microsoft\VisualStudio" -Recurse -Filter 'settings.json' -ErrorAction SilentlyContinue | ForEach-Object { Say "Options now: $($_.FullName) $(Get-Content $_.FullName -Raw)" }
 }
@@ -180,16 +192,15 @@ Part 'warm' {
 # Run a case from the text above the scenario, while the steps appear below
 Part 'run' {
     Close-All
-    $null = $dte.ItemOperations.OpenFile($feature); Start-Sleep 12
-    $null = Choose 'Run'; Start-Sleep 5
-    Size 'TalosStep Run' 0 300; Start-Sleep 3
-    Move 700 480
+    Open-File $feature 12
+    $null = Choose 'Run'; Start-Sleep 5; Drag 500 619 500 540; Picture 'run-start'
+    Slide 700 480
     Film 'run'
     $lens = Any '^Run$' $types::Button
     if (!$lens) { $lens = Any '^Run$' $types::Hyperlink }
     if (!$lens) { $lens = Any '^Run$' $types::Text }
     Say "Lens: $($lens.Current.ControlType.ProgrammaticName) $($lens.Current.BoundingRectangle)"
-    $null = Click-On $lens
+    if (!(Click-On $lens)) { Click 132 172 }
     $null = Wait-For '^passed$' 120
     Start-Sleep 5
 }
@@ -197,9 +208,9 @@ Part 'run' {
 # All cases of the list
 Part 'cases' {
     Close-All
-    $null = $dte.ItemOperations.OpenFile($feature)
-    $null = Choose 'Cases'; $null = Wait-For 'ORDER-001'
-    Size 'TalosStep Cases' 620 0; Start-Sleep 3
+    Open-File $feature
+    $null = Choose 'Cases'; $null = Wait-For 'ORDER-001'; Start-Sleep 2
+    Drag 203 400 640 400; Picture 'cases-start'
     Film 'cases'
     $null = Click-On (Any '^Run all$' $types::Button)
     $null = Wait-For '3 passed' 180
@@ -209,7 +220,7 @@ Part 'cases' {
 # The application has a mistake now. The case that passed fails, and the evidence says why.
 Part 'investigate' {
     Set-Content "$home1\mistake.txt" 'yes'
-    $null = Choose 'Run'; Start-Sleep 4; Size 'TalosStep Run' 0 260; Start-Sleep 2
+    $null = Choose 'Run'; Start-Sleep 4; Picture 'investigate-start'
     Film 'investigate'
     $row = Any '^ORDER-002' $types::ListItem
     $null = Click-On (Find-Named $row 'Run' $types::Button)
@@ -219,8 +230,8 @@ Part 'investigate' {
     $null = Wait-For '^Copy summary$'
     Start-Sleep 6
     Cut
-    foreach ($caption in 'TalosStep Cases', 'TalosStep Run') { $pane = Pane $caption; if ($pane) { $pane.Close() } }
-    Start-Sleep 4
+    foreach ($name in 'Cases', 'Run') { $null = Choose $name; Start-Sleep 2; try { $dte.ExecuteCommand('Window.CloseToolWindow') } catch { Say "Close $name`: $($_.Exception.Message)" } }
+    Start-Sleep 3
     Film 'evidence'
     Start-Sleep 5
 }
@@ -231,10 +242,10 @@ Part 'inspect' {
     Close-All
     $app = Start-Process "$home1\App\Orders.exe" -PassThru
     Start-Sleep 4
-    $null = Choose 'Screen inspector'; $null = Wait-For 'Refresh list'
-    $pane = Pane 'TalosStep Inspector'; $pane.Activate()
-    Say "Inspector is $($pane.Width) x $($pane.Height)"
-    Size 'TalosStep Inspector' 1050 0
+    $automation::FromHandle($app.MainWindowHandle).GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Move(60, 200)
+    Open-File $feature
+    $null = Choose 'Screen inspector'; $null = Wait-For 'Refresh list'; Picture 'inspect-open'
+    Drag 1391 400 600 400
     Press (Any '^Refresh list$' $types::Button); Start-Sleep 5
     Press (Any '^Read controls$' $types::Button); Start-Sleep 5
     $null = (New-Object -ComObject WScript.Shell).AppActivate($app.Id); Start-Sleep 1
@@ -245,7 +256,7 @@ Part 'inspect' {
     $button = Find-Named ($automation::FromHandle($app.MainWindowHandle)) 'Save order' $types::Button
     $place = $button.Current.BoundingRectangle
     Say "Button of the application: $place"
-    Move ($place.X + 30) ($place.Y + 15); Start-Sleep 2
+    Slide ($place.X + 30) ($place.Y + 15); Start-Sleep 2
     Click ($place.X + 40) ($place.Y + 15)
     Start-Sleep 5
     $null = Click-On (Any '^Use$' $types::Button); Start-Sleep 2
@@ -257,7 +268,7 @@ Part 'inspect' {
 # Write a scenario with suggestions, and create a step that does not exist
 Part 'write' {
     Close-All
-    $null = $dte.ItemOperations.OpenFile($feature); Start-Sleep 8
+    Open-File $feature
     $selection = $dte.ActiveDocument.Selection
     $selection.EndOfDocument($false)
     Film 'write'
@@ -273,9 +284,8 @@ Part 'write' {
     Keys '{ENTER}' 6000
     Picture 'write-generated'
     Say "Active: $($dte.ActiveDocument.FullName)"
-    $null = $dte.ItemOperations.OpenFile("$home1\Orders.UiTests\StepDefinitions.cs"); Start-Sleep 8
+    Open-File "$home1\Orders.UiTests\StepDefinitions.cs" 12
     Cut; Picture 'code'
-    $dte.ExecuteCommand('Edit.Undo')
 }
 
 # A new project
@@ -293,7 +303,7 @@ Part 'create' {
 }
 Part 'template' {
     Keys '{ESC}' 500
-    $dte.ExecuteCommand('File.NewProject'); Start-Sleep 15
+    $null = Studio { $dte.ExecuteCommand('File.NewProject') }; Start-Sleep 15
     Film 'template'
     $search = Any 'Search for templates' $types::Edit
     if ($search) { $search.SetFocus() }
