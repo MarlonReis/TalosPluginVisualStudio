@@ -107,6 +107,10 @@ public sealed class PackageTests
         XDocument screen = XDocument.Load(content!);
         Assert.AreEqual("DataTemplate", screen.Root!.Name.LocalName);
 
+        // Without it, the text of a list inside the window is black, also in the dark theme.
+        XElement layout = screen.Root.Elements().Last();
+        StringAssert.Contains(layout.Attribute("TextElement.Foreground")!.Value, "ToolWindowTextBrushKey");
+
         // A screen reader says only the type of a control without a name.
         string[] unnamed = [.. screen.Descendants()
             .Where(item => item.Name.LocalName is "TextBox" or "ComboBox" or "ListBox" or "TreeView" or "Slider" or "Button" or "CheckBox")

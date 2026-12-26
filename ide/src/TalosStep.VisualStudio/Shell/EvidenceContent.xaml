@@ -9,13 +9,15 @@
             <Setter Property="Margin" Value="0,0,6,6" />
         </Style>
         <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.ComboBoxStyleKey}}" />
-        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.TextBlockEnvironmentForegroundStyleKey}}">
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.CheckBoxStyleKey}}" />
         <BooleanToVisibilityConverter x:Key="Visible" />
     </DataTemplate.Resources>
-    <DockPanel Background="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowBackgroundBrushKey}}" LastChildFill="True">
+    <DockPanel TextElement.Foreground="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}"
+               Background="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowBackgroundBrushKey}}" LastChildFill="True">
         <StackPanel DockPanel.Dock="Top" Margin="8,8,8,4">
             <TextBlock Text="{Binding Title}" FontWeight="Bold" Margin="0,0,0,6" AutomationProperties.LiveSetting="Polite" />
             <WrapPanel>
@@ -82,7 +84,8 @@
                                 <TextBlock Text="{Binding Sentence}" TextWrapping="Wrap" Opacity="0.7" />
                                 <TextBlock Text="{Binding Difference}" TextWrapping="Wrap">
                                     <TextBlock.Style>
-                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.TextBlockEnvironmentForegroundStyleKey}}">
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsFirstDifference}" Value="True">
                                                     <Setter Property="FontWeight" Value="Bold" />
@@ -112,6 +115,7 @@
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}" />
                         </Style>
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>

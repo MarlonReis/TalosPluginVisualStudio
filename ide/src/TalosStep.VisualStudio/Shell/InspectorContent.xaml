@@ -9,12 +9,14 @@
             <Setter Property="Margin" Value="0,0,6,6" />
         </Style>
         <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.ComboBoxStyleKey}}" />
-        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Static styles:VsResourceKeys.TextBlockEnvironmentForegroundStyleKey}}">
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <BooleanToVisibilityConverter x:Key="Visible" />
     </DataTemplate.Resources>
-    <DockPanel Background="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowBackgroundBrushKey}}" LastChildFill="True">
+    <DockPanel TextElement.Foreground="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowTextBrushKey}}"
+               Background="{DynamicResource {x:Static colors:EnvironmentColors.ToolWindowBackgroundBrushKey}}" LastChildFill="True">
         <StackPanel DockPanel.Dock="Top" Margin="8,8,8,4">
             <WrapPanel>
                 <ComboBox ItemsSource="{Binding Windows}" SelectedValuePath="Value" DisplayMemberPath="Text" MinWidth="260" Margin="0,0,8,6"

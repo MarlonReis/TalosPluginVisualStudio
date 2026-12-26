@@ -44,7 +44,8 @@ internal sealed class PictureBridge(VisualStudioExtensibility extensibility) : I
         IPictureBridge.Configuration.ServiceVersion,
         typeof(PictureBridge))
     {
-        ServiceAudience = BrokeredServiceAudience.Local,
+        // Visual Studio refuses the other process of the extension without Public.
+        ServiceAudience = BrokeredServiceAudience.Local | BrokeredServiceAudience.Public,
     };
 
     /// <inheritdoc/>

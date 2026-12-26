@@ -16,7 +16,8 @@ internal sealed class VisualStudioInfoService : IVisualStudioInfoService
         IVisualStudioInfoService.Configuration.ServiceVersion,
         typeof(VisualStudioInfoService))
     {
-        ServiceAudience = BrokeredServiceAudience.Local,
+        // Visual Studio refuses the other process of the extension without Public.
+        ServiceAudience = BrokeredServiceAudience.Local | BrokeredServiceAudience.Public,
     };
 
     /// <inheritdoc/>
