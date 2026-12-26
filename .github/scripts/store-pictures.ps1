@@ -50,7 +50,7 @@ function Wait-For([string]$pattern, [int]$seconds = 60) {
     while ([DateTime]::UtcNow -lt $limit) { $text = @(All-Texts | Where-Object { $_ -match $pattern }) | Select-Object -First 1; if ($text) { return $text }; Start-Sleep -Milliseconds 700 }
     Say "Not seen: $pattern"
 }
-function Type([string]$text) { foreach ($letter in $text.ToCharArray()) { [System.Windows.Forms.SendKeys]::SendWait(("$letter" -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep -Milliseconds 70 } }
+function Write-Keys([string]$text) { foreach ($letter in $text.ToCharArray()) { [System.Windows.Forms.SendKeys]::SendWait(("$letter" -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep -Milliseconds 70 } }
 function Keys([string]$keys, [int]$wait = 600) { [System.Windows.Forms.SendKeys]::SendWait($keys); Start-Sleep -Milliseconds $wait }
 function Part([string]$name, [scriptblock]$work) {
     try { & $work } catch { Say "Part $name stopped: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
@@ -246,7 +246,6 @@ Part 'inspect' {
     Open-File $feature
     $null = Choose 'Screen inspector'; $null = Wait-For 'Refresh list'; Picture 'inspect-open'
     Drag 1391 400 600 400
-    Press (Any '^Refresh list$' $types::Button); Start-Sleep 5
     Press (Any '^Read controls$' $types::Button); Start-Sleep 5
     $null = (New-Object -ComObject WScript.Shell).AppActivate($app.Id); Start-Sleep 1
     Picture 'inspect-start'
@@ -272,14 +271,14 @@ Part 'write' {
     $selection = $dte.ActiveDocument.Selection
     $selection.EndOfDocument($false)
     Film 'write'
-    Type '  @ORDER-004'; Keys '{ENTER}' 300
+    Write-Keys '  @ORDER-004'; Keys '{ENTER}' 300
     Keys '{HOME}+{END}{DEL}' 200
-    Type '  Scenario: Cancel an order'; Keys '{ENTER}' 400
+    Write-Keys '  Scenario: Cancel an order'; Keys '{ENTER}' 400
     Keys '{HOME}+{END}{DEL}' 200
-    Type '    Given the'; Start-Sleep 2; Keys '^ ' 2500; Picture 'write-list'; Keys '{TAB}' 1200
+    Write-Keys '    Given the'; Start-Sleep 2; Keys '^ ' 2500; Picture 'write-list'; Keys '{TAB}' 1200
     Picture 'write-accepted'
     Keys '{END}{ENTER}' 300; Keys '{HOME}+{END}{DEL}' 200
-    Type '    When I cancel the order'; Start-Sleep 5; Picture 'write-missing'
+    Write-Keys '    When I cancel the order'; Start-Sleep 5; Picture 'write-missing'
     Keys '^.' 4000; Picture 'write-bulb'
     Keys '{ENTER}' 6000
     Picture 'write-generated'
@@ -294,7 +293,7 @@ Part 'create' {
     $null = Choose 'New TalosStep test project...'; $null = Wait-For 'Title of the main window'; Start-Sleep 2
     Film 'create'
     foreach ($field in ('Project name', 'Orders.Smoke'), ('Application (.exe)', "$home1\App\Orders.exe"), ('Title of the main window', 'Orders')) {
-        $null = Click-On (Any "^$([regex]::Escape($field[0]))$" $types::Edit); Keys '^a' 200; Type $field[1]; Start-Sleep -Milliseconds 500
+        $null = Click-On (Any "^$([regex]::Escape($field[0]))$" $types::Edit); Keys '^a' 200; Write-Keys $field[1]; Start-Sleep -Milliseconds 500
     }
     $null = Click-On (Any '^Create$' $types::Button)
     Start-Sleep 10
@@ -307,7 +306,7 @@ Part 'template' {
     Film 'template'
     $search = Any 'Search for templates' $types::Edit
     if ($search) { $search.SetFocus() }
-    Type 'TalosStep'; Start-Sleep 8
+    Write-Keys 'TalosStep'; Start-Sleep 8
 }
 Set-Content "$frames/stop" 'yes'
 Start-Sleep 2
