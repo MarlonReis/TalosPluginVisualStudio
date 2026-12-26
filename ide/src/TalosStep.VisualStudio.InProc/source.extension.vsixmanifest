@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
   <Metadata>
-    <Identity Id="TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11" Version="0.1.0" Language="en-US" Publisher="TalosStep" />
+    <Identity Id="TalosStep.VisualStudio.7d0a4c52-6f0e-4b52-9d59-0c6d1f7a3b11" Version="0.1.1" Language="en-US" Publisher="TalosStep" />
     <DisplayName>TalosStep</DisplayName>
     <Description xml:space="preserve">Write, run and investigate TalosStep tests: Gherkin editor, case explorer, live run, evidence with synchronized video, screen inspector and test recorder.</Description>
     <MoreInfo>https://github.com/MarlonReis/TalosPluginVisualStudio</MoreInfo>

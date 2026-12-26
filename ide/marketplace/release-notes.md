@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.1 (preview)
+
+- **Pick on screen** brings the chosen application to the front, so Visual Studio no longer covers it.
+- The list of windows keeps your choice when you press **Refresh list**.
+- A new store page, with recordings of the extension at work.
+
+The manual tests are not complete.
+
 ## 0.1.0 (preview)
 
 The manual tests are not complete. Automated tests install the extension in Visual Studio 2022 and 2026, open its windows and run sample cases.

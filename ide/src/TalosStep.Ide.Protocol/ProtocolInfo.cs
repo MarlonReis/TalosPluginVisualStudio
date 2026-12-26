@@ -7,7 +7,7 @@ public static class ProtocolInfo
     /// The version of the extension. Both programs come in the same package, so there is one version for the extension and for the messages.
     /// A test compares it with <c>Directory.Build.props</c> and with the manifest of the package.
     /// </summary>
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.1";
 
     public const string InitializeMethod = "initialize";
     public const string ListFeaturesMethod = "features/list";

@@ -13,7 +13,7 @@
     <TalosStepRoot>$([MSBuild]::EnsureTrailingSlash('$(TalosStepRoot)'))</TalosStepRoot>
     <IdeRoot>$(MSBuildThisFileDirectory)</IdeRoot>
 
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Company>TalosStep</Company>
     <Product>TalosStep</Product>
     <IsPackable>false</IsPackable>

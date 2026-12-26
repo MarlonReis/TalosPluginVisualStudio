@@ -31,7 +31,7 @@ public sealed class AboutServiceTests
         PromptContent content = await Create(host, WithTalosStep).DescribeAsync(CancellationToken.None);
 
         string[] expected =
-            ["Extension: 0.1.0.0", "Helper process: 1.0.0 (.NET 10.0.1)", "Visual Studio: 17.14.9", ".NET SDK: 10.0.404"];
+            ["Extension: 0.1.1.0", "Helper process: 1.0.0 (.NET 10.0.1)", "Visual Studio: 17.14.9", ".NET SDK: 10.0.404"];
         CollectionAssert.AreEqual(expected, content.Text.Split(Environment.NewLine));
         Assert.IsFalse(content.CanRestart);
     }
@@ -143,5 +143,5 @@ public sealed class AboutServiceTests
         new FakeSolutions(solution),
         new FakeDotnet("/dotnet", "10.0.404\n"),
         _ => Task.FromResult<string?>("17.14.9"),
-        "0.1.0.0");
+        "0.1.1.0");
 }

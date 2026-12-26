@@ -75,15 +75,17 @@ internal static partial class NativeMethods
     public static partial nint GetModuleHandle(nint name);
 
     /// <summary>
-    /// Shows a window over the other ones, without making it active. Windows lets only the active application put a window first, but every
-    /// application can make one stay on top, and end that at once.
+    /// Keeps a window over the other ones, without making it active. Windows lets only the active application put a window first, but every
+    /// application can make one stay on top. Returns the order that <see cref="Reorder"/> gives back.
     /// </summary>
-    public static void Raise(nint window)
+    public static nint KeepOnTop(nint window)
     {
         bool isTopmost = (GetWindowLong(window, ExtendedStyle) & Topmost) != 0;
-        SetWindowPos(window, FirstOfAll, 0, 0, 0, 0, OnlyOrder);
-        SetWindowPos(window, isTopmost ? FirstOfAll : FirstOfNormal, 0, 0, 0, 0, OnlyOrder);
+        Reorder(window, FirstOfAll);
+        return isTopmost ? FirstOfAll : FirstOfNormal;
     }
+
+    public static void Reorder(nint window, nint order) => SetWindowPos(window, order, 0, 0, 0, 0, OnlyOrder);
 
     /// <summary>How long ago the user last used the mouse or the keyboard.</summary>
     public static TimeSpan SinceInput()

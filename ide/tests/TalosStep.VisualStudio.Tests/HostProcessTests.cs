@@ -28,7 +28,7 @@ public sealed class HostProcessTests
         InitializeResult result = await session.InitializeAsync(Request(ProtocolInfo.Version), CancellationToken.None);
 
         Assert.AreEqual(ProtocolInfo.Version, result.ProtocolVersion);
-        Assert.AreEqual("0.1.0", result.HostVersion);
+        Assert.AreEqual("0.1.1", result.HostVersion);
         StringAssert.StartsWith(result.RuntimeVersion, "10.");
         Assert.IsTrue(session.IsAlive);
 

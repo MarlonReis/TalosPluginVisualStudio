@@ -176,11 +176,18 @@ internal sealed class WindowsScreen(IScreenWorker worker, OverlayThread overlay,
         nint handle = await worker.InvokeAsync(() => Open(window), cancellationToken).ConfigureAwait(false);
 
         // The button to choose is in Visual Studio, which can cover the application.
-        NativeMethods.Raise(handle);
-        using ControlPicker picker = new(handle, worker, overlay);
-        AutomationElement? found = await picker.RunAsync(cancellationToken).ConfigureAwait(false);
-        return found is null ? null : await worker.InvokeAsync(
-            () => Remember(found.GetUpdatedCache(ElementReader.Request(TreeScope.Element))).Id, cancellationToken).ConfigureAwait(false);
+        nint order = NativeMethods.KeepOnTop(handle);
+        try
+        {
+            using ControlPicker picker = new(handle, worker, overlay);
+            AutomationElement? found = await picker.RunAsync(cancellationToken).ConfigureAwait(false);
+            return found is null ? null : await worker.InvokeAsync(
+                () => Remember(found.GetUpdatedCache(ElementReader.Request(TreeScope.Element))).Id, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            NativeMethods.Reorder(handle, order);
+        }
     }
 
     private ControlDetail? Read(nint window, AutomationElement element)
